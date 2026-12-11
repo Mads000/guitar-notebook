@@ -1662,4 +1662,6 @@ export default {
   "Notfall-Paket der ganzen App": "Emergency package of the whole app",
   "Neu unter Einstellungen → Backups: „App-Paket herunterladen (Notfall)“. Eine ZIP mit dem kompletten App-Code und deinem aktuellen Backup. Ist die Website einmal weg, entpackst du sie am PC und startest Plekto mit „Plekto starten.bat“.": "New under Settings → Backups: “Download app package (emergency)”. A ZIP with the complete app code and your current backup. If the website is ever gone, unzip it on a PC and start Plekto with “Plekto starten.bat”.",
   "Das Paket wird nur auf Knopfdruck und nur mit Internet geladen (ca. 2 MB, am besten im WLAN). Im Offline-Speicher der App landet davon nichts.": "The package is only downloaded when you tap the button and only with internet (about 2 MB, best on Wi-Fi). Nothing of it is kept in the app's offline storage.",
+  "Sehen, wie weit du im Abschnitt bist": "See how far into a section you are",
+  "Bist du mitten in einem Abschnitt, hat der Name oben einen leichten Schatten und darunter einen Balken in der Farbe des Abschnitts. Der Balken zeigt, wie weit du schon bist. Am Anfang eines Abschnitts ist beides weg.": "When you're in the middle of a section, its name at the top gets a light shadow and a bar in the section's colour showing how far you are. At the start of a section both are gone.",
 };

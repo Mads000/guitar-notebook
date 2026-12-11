@@ -141,6 +141,23 @@ export async function showEditor(song, { mount, goHome, setlist = null, sidebar 
   wideEdit.addEventListener?.('change', onWideEdit);
   view.append(nav, main, jump, inspector);
   view.addEventListener('scroll', () => nav.classList.toggle('scrolled', view.scrollTop > 10), { passive: true });
+  // Mitten im Abschnitt? Klebt der Abschnittsname oben, bekommt er einen Schatten und darunter einen
+  // Fortschrittsbalken, wie weit man im Abschnitt schon ist. Am Anfang des Abschnitts ist beides weg.
+  let stuckRaf = 0;
+  function markStuck() {
+    stuckRaf = 0;
+    if (mode !== 'view') return;
+    const line = view.getBoundingClientRect().top + jumpOffset() - 10;
+    for (const sec of main.querySelectorAll('.sv-sec, .sv-lyrics')) {
+      const head = sec.querySelector(':scope > .sv-sec-name, :scope > .lyr-cap');
+      if (!head) continue;
+      const r = sec.getBoundingClientRect();
+      const stuck = r.top < line - 2 && r.bottom > line + head.offsetHeight;
+      head.classList.toggle('stuck', stuck);
+      if (stuck) head.style.setProperty('--sec-prog', Math.min(1, (line - r.top) / Math.max(1, r.height - head.offsetHeight)).toFixed(3));
+    }
+  }
+  view.addEventListener('scroll', () => { if (!stuckRaf) stuckRaf = requestAnimationFrame(markStuck); }, { passive: true });
   // Nach Song-Reihenfolge (in zwei Spalten weicht die Reihenfolge im Dokument davon ab)
   const secEls = () => [...main.querySelectorAll('.sv-sec')].sort((a, b) => a.dataset.idx - b.dataset.idx);
   main.addEventListener('click', (e) => {

@@ -5,6 +5,9 @@ import * as db from './storage.js';
 import { h, sheet, icon } from './ui.js';
 
 export const NEWS = [
+  { v: '1.53', date: tr("Dezember 2026"), title: tr("Sehen, wie weit du im Abschnitt bist"), items: [
+    tr("Bist du mitten in einem Abschnitt, hat der Name oben einen leichten Schatten und darunter einen Balken in der Farbe des Abschnitts. Der Balken zeigt, wie weit du schon bist. Am Anfang eines Abschnitts ist beides weg."),
+  ] },
   { v: '1.52', date: tr("Dezember 2026"), title: tr("Notfall-Paket der ganzen App"), items: [
     tr("Neu unter Einstellungen → Backups: „App-Paket herunterladen (Notfall)“. Eine ZIP mit dem kompletten App-Code und deinem aktuellen Backup. Ist die Website einmal weg, entpackst du sie am PC und startest Plekto mit „Plekto starten.bat“."),
     tr("Das Paket wird nur auf Knopfdruck und nur mit Internet geladen (ca. 2 MB, am besten im WLAN). Im Offline-Speicher der App landet davon nichts."),
