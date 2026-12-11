@@ -1667,4 +1667,6 @@ export default {
   "Die Linie „weiter“ erscheint jetzt auch, wenn du selbst ein gutes Stück nach unten scrollst. Sie zeigt, bis wohin vorher zu sehen war.": "The “continue” line now also appears when you scroll down a good bit yourself, showing how far you could see before.",
   "Fortschrittsbalken": "Progress bar",
   "zeigt, wie weit du im Abschnitt bist": "shows how far into the section you are",
+  "Auch im Song unter ••• → Darstellung & Tonart.": "Also in a song under ••• → Display & key.",
+  "Auch im Song unter •••.": "Also in a song under •••.",
 };

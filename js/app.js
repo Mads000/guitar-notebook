@@ -1021,6 +1021,13 @@ async function openSettings() {
   const syncStatus = await syncStatusText();
   const trashCount = (await db.getAll('trash')).length;
   const version = await appVersion();
+  // Beim Spielen (dieselben Schalter wie im Song unter ··· → Darstellung & Tonart)
+  const play = {
+    chordPin: (await db.getSetting('chordPin', false)) === true,
+    jumpBar: (await db.getSetting('jumpBar', true)) !== false,
+    tapNext: (await db.getSetting('tapNext', true)) !== false,
+    secProgress: (await db.getSetting('secProgress', true)) !== false,
+  };
   let usage = '–';
   try { const e = await navigator.storage?.estimate?.(); if (e && e.usage != null) usage = `${(e.usage / 1048576).toFixed(1)} MB`; } catch { /* ignorieren */ }
   let persisted = false;
@@ -1091,6 +1098,13 @@ async function openSettings() {
       formRow(tr("Akkorde"), segmented([{ value: 'inline', label: tr("Nebeneinander") }, { value: 'rows', label: tr("Untereinander") }], chordLayoutPref(), (v) => setChordLayoutPref(v)), null, 'guitar'),
       sorell && formRow(tr("Abschnitte"), segmented([{ value: 'pill', label: tr("Pille") }, { value: 'band', label: tr("Kopfband") }, { value: 'dot', label: tr("Punkt") }], secStyleChoice(), (v) => applySecStyle(v)), null, 'bars')),
     note(tr("Ein einzelner Song kann abweichen: im Song unter ••• → Darstellung."), tr("Pro Song änderbar unter •••."), { tag: 'p', cls: 'form-foot' }),
+    label(tr("Beim Spielen")),
+    h('div', { class: 'form-group' },
+      formRow(tr("Griffe fixieren"), toggle(play.chordPin, (v) => { play.chordPin = v; db.setSetting('chordPin', v); }), tr("bleiben beim Scrollen oben"), 'pin'),
+      formRow(tr("Abschnitte unten"), toggle(play.jumpBar, (v) => { play.jumpBar = v; db.setSetting('jumpBar', v); }), tr("zum Springen beim Spielen"), 'list'),
+      formRow(tr("Antippen blättert weiter"), toggle(play.tapNext, (v) => { play.tapNext = v; db.setSetting('tapNext', v); }), tr("auch auf Tabs und Akkorden"), 'down'),
+      formRow(tr("Fortschrittsbalken"), toggle(play.secProgress, (v) => { play.secProgress = v; db.setSetting('secProgress', v); }), tr("zeigt, wie weit du im Abschnitt bist"), 'bars')),
+    note(tr("Auch im Song unter ••• → Darstellung & Tonart."), tr("Auch im Song unter •••."), { tag: 'p', cls: 'form-foot' }),
     label(tr("Große Bildschirme")),
     h('div', { class: 'form-group' },
       formRow(tr("Abschnitte"), segmented([{ value: true, label: tr("Nebeneinander") }, { value: false, label: tr("Untereinander") }], wideMode(), (v) => setWideMode(v)), null, 'app')),
