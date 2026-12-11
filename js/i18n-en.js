@@ -1640,4 +1640,8 @@ export default {
   "auch auf Tabs und Akkorden": "on tabs and chords too",
   "Beim Spielen reicht ein Tipp irgendwo in den Song, auch auf einen Tab oder eine lange Akkordliste: Plekto blättert eine Seite weiter. Ist ein Abschnitt zu Ende, rückt der nächste nach oben. Das gilt auch für den Songtext unten.": "While playing, one tap anywhere in the song – on a tab or a long list of chords too – pages down. When a section ends, the next one moves up. The lyrics at the bottom page the same way.",
   "Dafür öffnet ein Tipp auf einen Akkordnamen nicht mehr das große Griffbild. Das geht weiter über die Griffbilder oben. Ausschalten kannst du das Blättern unter „···“ → Darstellung & Tonart.": "In return, tapping a chord name no longer opens the big diagram – use the diagrams at the top for that. You can turn paging off under “···” → Display & key.",
+  "weiter": "continue",
+  "Bessere Orientierung beim Spielen": "Easier to keep your place while playing",
+  "Der Name des Abschnitts (Verse, Chorus …) bleibt beim Scrollen oben stehen, bis die ganze Karte vorbei ist. So weißt du immer, wo du gerade bist.": "The section name (Verse, Chorus …) stays at the top while you scroll until the whole card has passed, so you always know where you are.",
+  "Nach dem Blättern per Tippen zeigt eine gestrichelte Linie mit „weiter“ kurz an, bis wohin du vorher gelesen hast.": "After tapping to page, a dashed “continue” line briefly shows how far you had read.",
 };

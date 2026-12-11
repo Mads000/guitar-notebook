@@ -5,6 +5,10 @@ import * as db from './storage.js';
 import { h, sheet, icon } from './ui.js';
 
 export const NEWS = [
+  { v: '1.50', date: tr("Dezember 2026"), title: tr("Bessere Orientierung beim Spielen"), items: [
+    tr("Der Name des Abschnitts (Verse, Chorus …) bleibt beim Scrollen oben stehen, bis die ganze Karte vorbei ist. So weißt du immer, wo du gerade bist."),
+    tr("Nach dem Blättern per Tippen zeigt eine gestrichelte Linie mit „weiter“ kurz an, bis wohin du vorher gelesen hast."),
+  ] },
   { v: '1.49', date: tr("Dezember 2026"), title: tr("Antippen blättert weiter"), items: [
     tr("Beim Spielen reicht ein Tipp irgendwo in den Song, auch auf einen Tab oder eine lange Akkordliste: Plekto blättert eine Seite weiter. Ist ein Abschnitt zu Ende, rückt der nächste nach oben. Das gilt auch für den Songtext unten."),
     tr("Dafür öffnet ein Tipp auf einen Akkordnamen nicht mehr das große Griffbild. Das geht weiter über die Griffbilder oben. Ausschalten kannst du das Blättern unter „···“ → Darstellung & Tonart."),

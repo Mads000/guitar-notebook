@@ -155,11 +155,14 @@ export async function showEditor(song, { mount, goHome, setlist = null, sidebar 
     const top = vr.top + jumpOffset();
     const bottom = vr.bottom - (view.classList.contains('has-jump') ? jump.offsetHeight + 16 : 0);
     const r = sec.getBoundingClientRect();
-    const page = Math.max(80, bottom - top - 64);
-    let step;
+    // Der Abschnittsname bleibt oben stehen (sticky) und verdeckt dort Platz
+    const head = sec.querySelector(':scope > .sv-sec-name')?.offsetHeight || 0;
+    const page = Math.max(80, bottom - top - head - 40);
+    let step, mark = false;
     if (r.bottom > bottom + 2) {
-      // Eine Seite weiter, zwei Zeilen bleiben zur Orientierung stehen; am Ende genau bis zum Abschnittsende
+      // Eine Seite weiter; die Linie „weiter“ zeigt, wo es nach dem Blättern weitergeht
       step = Math.min(r.bottom - bottom, page);
+      mark = true;
     } else {
       // Abschnitt ist ganz zu sehen: Der nächste rückt nach oben, damit weiteres Tippen nicht ins Leere geht
       const list = [...secEls(), ...main.querySelectorAll('.sv-lyrics')];
@@ -170,8 +173,21 @@ export async function showEditor(song, { mount, goHome, setlist = null, sidebar 
     // Schon ganz unten: nichts zu tun
     if (step < 4 || view.scrollTop + view.clientHeight >= view.scrollHeight - 2) return;
     haptic();
+    if (mark) showTapMark(bottom - main.getBoundingClientRect().top);
     view.scrollBy({ top: step, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   });
+  // Markierung nach dem Blättern: Bis hier war vorher zu sehen, darunter geht es weiter. Blendet sich nach kurzer Zeit aus.
+  let tapMark = null, tapMarkTimer = 0;
+  function showTapMark(y) {
+    tapMark?.remove();
+    clearTimeout(tapMarkTimer);
+    tapMark = h('div', { class: 'tap-mark', style: `top:${Math.round(y)}px`, 'aria-hidden': 'true' }, h('span', null, tr("weiter")));
+    main.append(tapMark);
+    tapMarkTimer = setTimeout(() => { tapMark?.classList.add('gone'); tapMarkTimer = setTimeout(() => { tapMark?.remove(); tapMark = null; }, 600); }, 2600);
+  }
+  // Abschnittsnamen kleben beim Scrollen oben unter der Kopfleiste (und den fixierten Griffen)
+  const setStickyTop = () => view.style.setProperty('--sec-sticky', `${jumpOffset() - 10}px`);
+  if (typeof ResizeObserver === 'function') new ResizeObserver(setStickyTop).observe(nav);
   const jumpOffset = () => {
     const pin = main.querySelector('.sv-chords-wrap.pinned');
     return nav.offsetHeight + (pin && getComputedStyle(pin).position === 'sticky' ? pin.offsetHeight : 0) + 10;
@@ -346,6 +362,7 @@ export async function showEditor(song, { mount, goHome, setlist = null, sidebar 
       seenReady = true;
     } else { fill(main, head(), extras(), chordStrip(), editSections(), song.sections.length ? addSectionEl() : quickStart(), media); seenReady = true; }
     drawInspector();
+    setStickyTop();
     view.scrollTop = st;
     drawJump();
   }
