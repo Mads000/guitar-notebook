@@ -414,4 +414,4 @@ button.sj-now:active { background: var(--fill); }
 .sv-lyrics .lyr-msg { margin: 0; color: var(--text-2); }
 .sv-lyrics .lyr-retry { margin-top: 10px; display: inline-flex; align-items: center; gap: 6px; }
 .sv-lyrics .lyr-src { margin: 4px 0 0; font-size: 12px; color: var(--text-2); }
-:root[data-design="sorell"] .sv-lyrics { background: var(--surface); box-shadow: var(--shadow-card); border-radius: 18px; }
+:root[data-design="sorell"] .sv-lyrics { background: var(--surface); box-shadow: var(--shadow-card); border-radius: 12px; }

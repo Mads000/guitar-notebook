@@ -70,6 +70,13 @@ function applyZoom(z) {
 }
 // Design: Plekto (Standard) oder das klassische Design. Beide Stylesheets sind immer geladen, das Attribut schaltet um.
 const designChoice = () => (document.documentElement.dataset.design === 'sorell' ? 'sorell' : 'classic');
+// Ecken: „Neu“ (kantiger, ab 1.49) oder „Rund“ = das gesicherte Design von 1.48 (styles/sorell-rund.css)
+const shapeChoice = () => { try { return localStorage.getItem('gn-shape') === 'round' ? 'round' : 'new'; } catch { return 'new'; } };
+function applyShape(v) {
+  try { if (v === 'round') localStorage.setItem('gn-shape', 'round'); else localStorage.removeItem('gn-shape'); } catch { /* egal */ }
+  const link = document.getElementById('sorell-css');
+  if (link) link.href = v === 'round' ? 'styles/sorell-rund.css' : 'styles/sorell.css';
+}
 function applyDesign(v) {
   const on = v !== 'classic' && CSS.supports('selector(&)');
   if (on) document.documentElement.dataset.design = 'sorell';
@@ -1056,7 +1063,8 @@ async function openSettings() {
   const lookCard = () => h('div', { class: 'form-group look-card' },
     CLASSIC_IN_APP && formRow(tr("Design"), segmented([{ value: 'sorell', label: tr("Plekto") }, { value: 'classic', label: tr("Klassisch") }], designChoice(), (v) => { applyDesign(v); updateSplit(sideSong); }), desk ? tr("Plekto ist schwarz-weiß, Klassisch nutzt Farbakzente.") : null),
     formRow(tr("Erscheinungsbild"), segmented([{ value: 'system', label: tr("Automatisch") }, { value: 'light', label: tr("Hell") }, { value: 'dark', label: tr("Dunkel") }], theme, (v) => { applyTheme(v); db.setSetting('theme', v); })),
-    h('div', { class: 'form-row' }, h('span', { class: 'lbl' }, tr("Akzentfarbe")), swatches()));
+    h('div', { class: 'form-row' }, h('span', { class: 'lbl' }, tr("Akzentfarbe")), swatches()),
+    formRow(tr("Ecken"), segmented([{ value: 'new', label: tr("Neu") }, { value: 'round', label: tr("Rund (bisher)") }], shapeChoice(), applyShape)));
   // Plekto: Beispiel-Abschnitt im aktuellen Stil. Er folgt Erscheinungsbild, Akzentfarbe und Schriftgröße sofort.
   let prevEl = null;
   const preview = () => (prevEl = h('div', { class: 'song-view set-preview', style: `--ts:${sizes.view}` },
