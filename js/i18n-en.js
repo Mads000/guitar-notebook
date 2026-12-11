@@ -1674,4 +1674,10 @@ export default {
   "Sync nimmt automatisch die neuere Version": "Sync takes the newer version automatically",
   "Haben beide Geräte denselben Song geändert, nimmt der Sync jetzt ohne Rückfrage die neuere Version. Was nur auf einem Gerät geändert wurde, bleibt trotzdem erhalten. Am Ende haben beide Geräte denselben, neuesten Stand.": "If both devices changed the same song, sync now takes the newer version without asking. Changes made on only one device are still kept. Afterwards both devices have the same, newest state.",
   "Bei gelöschten Songs fragt Plekto weiterhin nach. Wer lieber selbst entscheidet: Sync → Optionen → „Neuere Version automatisch“ ausschalten.": "Plekto still asks about deleted songs. If you'd rather decide yourself: Sync → Options → turn off “Newer version automatically”.",
+  "Strumming": "Strumming",
+  "für den ganzen Song": "for the whole song",
+  "z. B. D DU UDU": "e.g. D DU UDU",
+  "Strumming für den ganzen Song": "Strumming for the whole song",
+  "+ Strumming": "+ Strumming",
+  "Neu in den Details eines Songs: „Strumming“ für den ganzen Song, z. B. „D DU UDU“. Es steht in der Song-Ansicht oben unter dem Titel. Abschnitte können weiterhin ein eigenes Strumming haben.": "New in a song's details: “Strumming” for the whole song, e.g. “D DU UDU”. It shows at the top of the song view under the title. Sections can still have their own strumming.",
 };

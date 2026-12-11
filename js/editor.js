@@ -455,7 +455,7 @@ export async function showEditor(song, { mount, goHome, setlist = null, sidebar 
     fill(inspector,
       song.sample && h('div', { class: 'sample-note' }, tr("Beispieldaten – in den Einstellungen mit einem Tipp entfernbar.")),
       h('div', { class: 'insp-cap' }, tr("Song")),
-      field(tr("Titel"), title), field(tr("Künstler"), artist), field(tr("Instrument"), instrument), field(tr("Capo"), capo), field(tr("Tempo"), bpm),
+      field(tr("Titel"), title), field(tr("Künstler"), artist), field(tr("Instrument"), instrument), field(tr("Capo"), capo), field(tr("Tempo"), bpm), field(tr("Strumming"), songPlayInput()),
       // Die Griffe stehen wie am Handy groß im Inhalt unter dem Titel
       h('div', { class: 'insp-cap' }, tr("Anhänge")),
       h('div', { class: 'insp-media' },
@@ -661,7 +661,8 @@ export async function showEditor(song, { mount, goHome, setlist = null, sidebar 
         song.artist ? h('span', { class: 'meta-chip s-only' }, song.artist) : h('span', { class: 'meta-chip dash s-only' }, tr("+ Künstler")),
         parts.filter((p) => p !== INSTRUMENTS[inst()].label).map((p) => h('span', { class: 'meta-chip s-only' }, p)),
         !song.capo && h('span', { class: 'meta-chip dash s-only' }, tr("+ Capo")),
-        !song.bpm && h('span', { class: 'meta-chip dash s-only' }, tr("+ Tempo"))),
+        !song.bpm && h('span', { class: 'meta-chip dash s-only' }, tr("+ Tempo")),
+        song.play ? h('span', { class: 'meta-chip s-only' }, song.play) : h('span', { class: 'meta-chip dash s-only' }, tr("+ Strumming"))),
       notes);
   }
 
@@ -1030,6 +1031,13 @@ export async function showEditor(song, { mount, goHome, setlist = null, sidebar 
     removeAnimated(main, `[data-sec], [data-sec="${sec.id}"] [data-block]`, main.querySelector(`[data-block="${b.id}"]`), (x) => x.dataset.block || 's' + x.dataset.sec, render);
   }
 
+  // Strumming für den ganzen Song. Abschnitte können weiter ein eigenes haben (Spielweise der Akkordfolge).
+  function songPlayInput(attrs = {}) {
+    const el = h('input', { type: 'text', value: song.play || '', placeholder: tr("z. B. D DU UDU"), autocomplete: 'off', autocapitalize: 'characters', 'aria-label': tr("Strumming für den ganzen Song"), ...attrs });
+    el.addEventListener('input', () => { const v = el.value.replace(/\s+/g, ' ').trim(); if (v) song.play = v.slice(0, 120); else delete song.play; save(); });
+    return el;
+  }
+
   // ---------- Details ----------
   function openDetails() {
     const tuningSel = h('select', { 'aria-label': tr("Stimmung") });
@@ -1069,6 +1077,7 @@ export async function showEditor(song, { mount, goHome, setlist = null, sidebar 
     const bpm = h('input', { type: 'number', inputmode: 'numeric', min: '20', max: '400', value: song.bpm || '', placeholder: '–', 'aria-label': tr("Tempo in BPM") });
     bpm.addEventListener('input', () => { const v = parseInt(bpm.value, 10); song.bpm = v > 0 && v < 1000 ? v : null; save(); });
     const ts = h('select', { 'aria-label': tr("Taktart") }, h('option', { value: '' }, tr("Keine")), TIME_SIGS.map((t) => h('option', { value: t }, t)));
+    const play = songPlayInput();
     ts.value = song.timeSig || '';
     ts.addEventListener('change', () => { song.timeSig = ts.value; save(); });
     const title = h('input', { type: 'text', value: song.title, 'aria-label': tr("Titel") });
@@ -1084,7 +1093,8 @@ export async function showEditor(song, { mount, goHome, setlist = null, sidebar 
         tuningRow,
         formRow(tr("Capo"), stepper({ value: song.capo || 0, min: 0, max: 12, format: (v) => (v ? tr('{0}. Bund', v) : tr("Ohne")), onChange: (v) => { song.capo = v; save(); } })),
         formRow(tr("Tempo (BPM)"), bpm),
-        formRow(tr("Taktart"), ts)),
+        formRow(tr("Taktart"), ts),
+        formRow(tr("Strumming"), play, tr("für den ganzen Song"))),
       h('div', { class: 'form-group' },
         formRow(tr("Songtext anzeigen"), toggle(!!song.showLyrics, (v) => setLyrics(v, false)), tr("wird aus dem Internet geladen und unten angezeigt"))),
       h('div', { class: 'form-group' },

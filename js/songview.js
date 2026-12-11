@@ -259,6 +259,8 @@ export function songView(song, tabs, { tapScroll = false, media, pinned = false,
       h('h1', { class: 'sv-title' }, song.title, song.favorite && h('span', { class: 'sv-fav c-only', 'aria-label': tr("Favorit") }, '★')),
       meta.length > 0 && h('div', { class: 'sv-meta c-only' }, meta.join('  ·  ')),
       h('div', { class: 'sv-pills s-only' }, [INSTRUMENTS[inst].label, song.artist, ...metaParts(song).filter((p) => p !== INSTRUMENTS[inst].label)].filter(Boolean).map((p) => h('span', { class: 'sv-pill' }, p))),
+      // Strumming für den ganzen Song (song.play); Abschnitte mit eigenem Anschlag zeigen weiter ihren
+      song.play && h('div', { class: 'sv-songplay' }, h('span', { class: 'sv-songplay-cap' }, tr("Strumming")), h('span', { class: 'sv-songplay-val' }, song.play)),
       extra),
     notice,
     top,

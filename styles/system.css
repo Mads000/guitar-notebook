@@ -437,3 +437,8 @@ button.sj-now:active { background: var(--fill); }
 .song-view .sv-sec > .sv-sec-name.stuck::after, .sv-lyrics .lyr-cap.stuck::after { opacity: 0.55; }
 .sv-lyrics .lyr-cap { position: sticky; }
 .no-sec-prog .song-view .sv-sec > .sv-sec-name::after, .no-sec-prog .sv-lyrics .lyr-cap::after { display: none; }
+
+/* Strumming für den ganzen Song, unter Titel und Pillen */
+.sv-songplay { display: flex; align-items: baseline; gap: 8px; margin-top: 8px; }
+.sv-songplay-cap { font-size: 11px; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; color: var(--muted, #6b6b6b); }
+.sv-songplay-val { font-family: var(--mono, ui-monospace, monospace); font-size: calc(15px * var(--vs, 1)); font-weight: 600; letter-spacing: 0.06em; white-space: pre-wrap; }

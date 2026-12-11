@@ -180,6 +180,7 @@ export function normSong(s) {
     ...(s.simplified === true ? { simplified: true } : {}),
     ...(s.reharmonized === true ? { reharmonized: true } : {}),
     ...(s.showLyrics === true ? { showLyrics: true } : {}),
+    ...(str(s.play, 120).trim() ? { play: str(s.play, 120).trim() } : {}),
     // Schlagworte und Versionen: nur gespeichert, wenn gesetzt
     ...(normTags(s.tags).length ? { tags: normTags(s.tags) } : {}),
     ...(hasId(s.versionOf) && s.versionOf !== s.id ? { versionOf: s.versionOf.slice(0, 100) } : {}),

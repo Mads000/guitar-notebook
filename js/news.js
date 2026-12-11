@@ -5,6 +5,9 @@ import * as db from './storage.js';
 import { h, sheet, icon } from './ui.js';
 
 export const NEWS = [
+  { v: '1.55', date: tr("Dezember 2026"), title: tr("Strumming für den ganzen Song"), items: [
+    tr("Neu in den Details eines Songs: „Strumming“ für den ganzen Song, z. B. „D DU UDU“. Es steht in der Song-Ansicht oben unter dem Titel. Abschnitte können weiterhin ein eigenes Strumming haben."),
+  ] },
   { v: '1.54', date: tr("Dezember 2026"), title: tr("Sync nimmt automatisch die neuere Version"), items: [
     tr("Haben beide Geräte denselben Song geändert, nimmt der Sync jetzt ohne Rückfrage die neuere Version. Was nur auf einem Gerät geändert wurde, bleibt trotzdem erhalten. Am Ende haben beide Geräte denselben, neuesten Stand."),
     tr("Bei gelöschten Songs fragt Plekto weiterhin nach. Wer lieber selbst entscheidet: Sync → Optionen → „Neuere Version automatisch“ ausschalten."),
