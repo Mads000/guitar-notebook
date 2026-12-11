@@ -530,3 +530,12 @@ button.sj-now:active { background: var(--fill); }
 .song-view .prog-wrap.rep-group { position: relative; display: block; padding-right: 40px; }
 .song-view .prog-wrap.rep-group::before { content: ""; position: absolute; right: 16px; top: 8px; bottom: 8px; width: 8px; border: 2px solid var(--sec, var(--text, #111)); border-left: 0; border-radius: 0 5px 5px 0; opacity: 0.5; }
 :root .song-view .prog-wrap.rep-group > .repeat-badge.group { position: absolute; right: 0; top: 50%; transform: translateY(-50%); height: 22px; min-height: 22px; min-width: 30px; padding: 0 5px; justify-content: center; border: 1.5px solid var(--sec, var(--text, #111)); border-radius: 11px; background: var(--surface, var(--bg, #fff)); color: var(--ink, var(--sec, var(--text, #111))); font-size: 12px; font-weight: 700; }
+
+/* Handy quer: Akkorde laufen in Spalten – feine graue Pfeile zeigen die Leserichtung (links → rechts, dann nächste Zeile) */
+@media (orientation: landscape) and (max-height: 560px) {
+  :root[data-design="sorell"][data-design] .song-view .prog-list:not(.inline) .pl-row { position: relative; }
+  :root[data-design="sorell"][data-design] .song-view .prog-list:not(.inline) .pl-row:not(:last-child)::after {
+    content: "→"; position: absolute; right: -15px; top: 50%; transform: translateY(-50%);
+    font-family: var(--font-ui, sans-serif); font-size: 12px; line-height: 1; color: var(--muted, #8a8a8a); opacity: 0.45; pointer-events: none;
+  }
+}
