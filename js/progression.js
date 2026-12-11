@@ -37,12 +37,13 @@ export function progressionView(block, inst = 'guitar', labels = null, layout = 
       h('span', { class: 'pl-note' }, it.note || '', it.note && durLabel(it.dur) && ' · ', durLabel(it.dur) && h('span', { class: 'pl-dur' }, durLabel(it.dur)), it.rep > 1 && h('span', { class: 'pl-rep' }, '×' + it.rep), inRow && i === block.items.length - 1 && badge()));
   }));
   if (near && !group && !inRow) list.append(badge());
+  // Klammer knapp rechts neben den Akkorden: eigene Spalte über alle Zeilen, „×3“ daneben (CSS: .rep-bracket)
+  if (group) list.append(h('span', { class: 'rep-bracket', style: `grid-row: 1 / span ${block.items.length}`, 'aria-label': tr("Ganze Folge {0}× spielen", block.repeat) },
+    h('span', { class: 'repeat-badge' }, '×' + block.repeat)));
   return h('div', { class: 'prog-block' },
     block.name && h('div', { class: 'prog-name' }, block.name),
     block.play && h('div', { class: 'prog-play' }, block.play),
-    h('div', { class: 'prog-wrap' + (group ? ' rep-group' : '') }, list,
-      group && h('span', { class: 'repeat-badge group', title: tr("Ganze Folge {0}× spielen", block.repeat), 'aria-label': tr("Ganze Folge {0}× spielen", block.repeat) }, '×' + block.repeat),
-      !near && block.repeat > 1 && badge()));
+    h('div', { class: 'prog-wrap' }, list, !near && block.repeat > 1 && badge()));
 }
 
 // Mehrere Akkorde auf einmal: „G D Em C“, „Fm → Db → Ab“, „Am, F, C“

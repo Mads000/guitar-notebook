@@ -525,12 +525,14 @@ button.sj-now:active { background: var(--fill); }
 :root[data-design="sorell"][data-design] .chord-strip-wrap, :root[data-design="sorell"][data-design] .editor .chord-strip-wrap,
 :root[data-design="sorell"][data-design] .sv-notes-card, :root[data-design="sorell"][data-design] .song-view .sv-lyrics { border-radius: 10px; }
 
-/* Wiederholung einer ganzen Folge (Akkorde untereinander): Klammer rechts über alle Akkorde,
-   „×3“ sitzt mittig auf der Klammer in der Farbe des Abschnitts. Die Akkorde bleiben links bündig. */
-.song-view .prog-wrap.rep-group { position: relative; display: block; padding-right: 40px; }
-.song-view .prog-wrap.rep-group::before { content: ""; position: absolute; right: 16px; top: 8px; bottom: 8px; width: 8px; border: 2px solid var(--sec, var(--text, #111)); border-left: 0; border-radius: 0 5px 5px 0; opacity: 0.5; }
-:root .song-view .prog-wrap.rep-group > .repeat-badge.group { position: absolute; right: 0; top: 50%; transform: translateY(-50%); height: 22px; min-height: 22px; min-width: 30px; padding: 0 5px; justify-content: center; border: 1.5px solid var(--sec, var(--text, #111)); border-radius: 11px; background: var(--surface, var(--bg, #fff)); color: var(--ink, var(--sec, var(--text, #111))); font-size: 12px; font-weight: 700; }
-
+/* Wiederholung einer ganzen Folge (Akkorde untereinander): graue Klammer knapp rechts neben den Akkorden,
+   „×3“ daneben im selben Stil wie bei einem einzelnen Akkord. Eigene Spalte zwischen Akkord und Spielweise. */
+:root .song-view .prog-list:not(.inline):has(> .rep-bracket) { grid-template-columns: minmax(54px, max-content) auto minmax(0, 1fr); }
+.song-view .prog-list:not(.inline):has(> .rep-bracket) .pl-chord { grid-column: 1; }
+.song-view .prog-list:not(.inline):has(> .rep-bracket) .pl-note { grid-column: 3; }
+.song-view .prog-list .rep-bracket { grid-column: 2; position: relative; display: flex; align-items: center; margin: 7px 12px 7px 2px; padding-left: 14px; pointer-events: none; }
+.song-view .prog-list .rep-bracket::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 7px; border: 1.5px solid var(--muted, #8a8a8a); border-left: 0; border-radius: 0 4px 4px 0; opacity: 0.6; }
+:root .song-view .prog-list .rep-bracket > .repeat-badge { margin: 0; }
 /* Handy quer: Akkorde laufen in Spalten – feine graue Pfeile zeigen die Leserichtung (links → rechts, dann nächste Zeile) */
 @media (orientation: landscape) and (max-height: 560px) {
   :root[data-design="sorell"][data-design] .song-view .prog-list:not(.inline) .pl-row { position: relative; }
