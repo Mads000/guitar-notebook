@@ -228,8 +228,32 @@ export async function showEditor(song, { mount, goHome, setlist = null, sidebar 
     tapMarkTimer = setTimeout(() => { tapMark?.classList.add('gone'); tapMarkTimer = setTimeout(() => { tapMark?.remove(); tapMark = null; }, 600); }, 2600);
   }
   // Abschnittsnamen kleben beim Scrollen oben unter der Kopfleiste (und den fixierten Griffen)
-  const setStickyTop = () => view.style.setProperty('--sec-sticky', `${jumpOffset() - 10}px`);
+  const setStickyTop = () => { view.style.setProperty('--sec-sticky', `${jumpOffset() - 10}px`); layoutLyrics(); };
   if (typeof ResizeObserver === 'function') new ResizeObserver(setStickyTop).observe(nav);
+  // Songtext daneben: Ist genug Platz (PC ab 860 px Inhaltsbreite, Handy quer ab 520 px), steht er als feste
+  // Spalte rechts und scrollt für sich. Die Akkorde links scrollen mit der Seite – beide unabhängig voneinander.
+  function layoutLyrics() {
+    if (!view.isConnected) return;
+    const panel = mode === 'view' && main.querySelector('.song-view > .sv-lyrics');
+    const landscape = matchMedia('(orientation: landscape) and (max-height: 560px)').matches;
+    view.classList.remove('lyr-side');
+    if (!panel) return;
+    // Breite ohne getBoundingClientRect: Beim Hereinschieben der Seite (Animation) wären die Werte verschoben
+    const width = main.clientWidth;
+    if (width < (landscape ? 520 : 860)) return;
+    const w = Math.round(Math.min(440, Math.max(230, width * (landscape ? 0.4 : 0.34))));
+    const jumpTop = view.classList.contains('has-jump') && jump.offsetHeight ? jump.getBoundingClientRect().top : window.innerHeight;
+    const probe = h('div', { style: 'position:fixed;visibility:hidden;padding-right:var(--sar)' });
+    document.body.append(probe);
+    const sar = parseFloat(getComputedStyle(probe).paddingRight) || 0;
+    probe.remove();
+    view.style.setProperty('--lyr-w', `${w}px`);
+    view.style.setProperty('--lyr-top', `${Math.round(nav.getBoundingClientRect().bottom + 6)}px`);
+    view.style.setProperty('--lyr-bottom', `${Math.round(window.innerHeight - jumpTop + 12)}px`);
+    view.style.setProperty('--lyr-right', `${Math.round(Math.max(16, sar + 12))}px`);
+    view.classList.add('lyr-side');
+  }
+  window.addEventListener('resize', () => requestAnimationFrame(layoutLyrics));
   const jumpOffset = () => {
     const pin = main.querySelector('.sv-chords-wrap.pinned');
     return nav.offsetHeight + (pin && getComputedStyle(pin).position === 'sticky' ? pin.offsetHeight : 0) + 10;
@@ -408,6 +432,7 @@ export async function showEditor(song, { mount, goHome, setlist = null, sidebar 
     view.classList.toggle('no-sec-prog', !secProg);
     view.scrollTop = st;
     drawJump();
+    layoutLyrics();
   }
 
   // Plekto: ein gemeinsamer Container, damit die Abschnitte am PC wie in der Song-Ansicht in zwei Spalten laufen.
