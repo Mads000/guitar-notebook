@@ -431,7 +431,7 @@ button.sj-now:active { background: var(--fill); }
 .sv-lyrics .lyr-cap { position: sticky; top: var(--sec-sticky, 0px); z-index: 3; margin: -14px -16px 10px; padding: 12px 16px 8px; background: inherit; }
 
 /* Mitten im Abschnitt: Schatten unter dem klebenden Namen und Fortschritt im Abschnitt */
-.song-view .sv-sec > .sv-sec-name.stuck, .sv-lyrics .lyr-cap.stuck { box-shadow: 0 6px 12px -6px rgba(0, 0, 0, 0.28); }
-.song-view .sv-sec > .sv-sec-name::after, .sv-lyrics .lyr-cap::after { content: ""; position: absolute; left: 0; bottom: 0; height: 3px; width: calc(var(--sec-prog, 0) * 100%); background: var(--sec, var(--accent, #111)); opacity: 0; transition: opacity 0.2s; pointer-events: none; }
-.song-view .sv-sec > .sv-sec-name.stuck::after, .sv-lyrics .lyr-cap.stuck::after { opacity: 0.9; }
+.song-view .sv-sec > .sv-sec-name.stuck, .sv-lyrics .lyr-cap.stuck { box-shadow: 0 5px 10px -7px rgba(0, 0, 0, 0.16); }
+.song-view .sv-sec > .sv-sec-name::after, .sv-lyrics .lyr-cap::after { content: ""; position: absolute; left: 0; bottom: 0; height: 2px; width: calc(var(--sec-prog, 0) * 100%); border-radius: 0 1px 1px 0; background: var(--sec, var(--accent, #111)); box-shadow: 0 1px 3px color-mix(in srgb, var(--sec, #111) 35%, transparent); opacity: 0; transition: opacity 0.2s; pointer-events: none; }
+.song-view .sv-sec > .sv-sec-name.stuck::after, .sv-lyrics .lyr-cap.stuck::after { opacity: 0.55; }
 .sv-lyrics .lyr-cap { position: sticky; }
