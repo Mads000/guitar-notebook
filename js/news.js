@@ -5,6 +5,10 @@ import * as db from './storage.js';
 import { h, sheet, icon } from './ui.js';
 
 export const NEWS = [
+  { v: '1.57', date: tr("Dezember 2026"), title: tr("Akkorde aufräumen"), items: [
+    tr("Neu beim Bearbeiten unter „···“: „Akkorde aufräumen“. Lange Akkordreihen werden wie beim Import zu Mustern zusammengefasst, z. B. „G D Em C ×4“ plus abweichender Schluss. Läuft ohne KI und lässt sich mit ↶ rückgängig machen."),
+    tr("Griffkarte, Notizen und Songtext haben jetzt dieselben Ecken wie die Abschnitte."),
+  ] },
   { v: '1.56', date: tr("Dezember 2026"), title: tr("Songtext am PC und quer daneben"), items: [
     tr("Am PC und auf großen Bildschirmen steht der Songtext rechts neben den Akkorden und scrollt für sich. So hast du beides gleichzeitig im Blick. Am Handy auch, wenn du es quer hältst; hochkant bleibt er unten."),
     tr("Handy quer: Kopf, Griffbilder und Abschnittsleiste sind flacher, Akkorde untereinander laufen in mehreren Spalten, und nichts liegt mehr unter der Notch."),
@@ -24,7 +28,7 @@ export const NEWS = [
     tr("Das Paket wird nur auf Knopfdruck und nur mit Internet geladen (ca. 2 MB, am besten im WLAN). Im Offline-Speicher der App landet davon nichts."),
   ] },
   { v: '1.51', date: tr("Dezember 2026"), title: tr("Kompaktere Akkordblätter beim Import"), items: [
-    tr("„Aus Text erstellen“ erkennt wiederkehrende Akkordmuster: Aus 30 Akkorden über dem Liedtext wird z. B. „G D Em C ×3“ und danach der abweichende Schluss. Gleiche Akkorde hintereinander werden zu „C ×2“."),
+    tr("„Aus Text erstellen“ erkennt wiederkehrende Akkordmuster: Aus 30 Akkorden über dem Liedtext wird z. B. „G D Em C ×3“ und danach der abweichende Schluss."),
     tr("Im Songtext bleibt die Überschrift beim Scrollen oben stehen, und die Linie „weiter“ zeigt auch dort, wo es nach dem Blättern weitergeht."),
   ] },
   { v: '1.50', date: tr("Dezember 2026"), title: tr("Bessere Orientierung beim Spielen"), items: [

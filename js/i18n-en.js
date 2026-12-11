@@ -1684,4 +1684,10 @@ export default {
   "Songtext am PC und quer daneben": "Lyrics beside the chords on PC and in landscape",
   "Am PC und auf großen Bildschirmen steht der Songtext rechts neben den Akkorden und scrollt für sich. So hast du beides gleichzeitig im Blick. Am Handy auch, wenn du es quer hältst; hochkant bleibt er unten.": "On PC and large screens, the lyrics sit to the right of the chords and scroll on their own, so you can see both at once. On the phone too when you hold it sideways; upright they stay at the bottom.",
   "Handy quer: Kopf, Griffbilder und Abschnittsleiste sind flacher, Akkorde untereinander laufen in mehreren Spalten, und nichts liegt mehr unter der Notch.": "Phone in landscape: header, chord diagrams and section bar are flatter, chords listed below each other run in several columns, and nothing sits under the notch anymore.",
+  "Akkorde aufräumen": "Tidy up chords",
+  "Nichts aufzuräumen – die Akkorde sind schon kompakt.": "Nothing to tidy – the chords are already compact.",
+  "1 Akkordfolge aufgeräumt. Mit ↶ rückgängig.": "1 progression tidied. Undo with ↶.",
+  "{0} Akkordfolgen aufgeräumt. Mit ↶ rückgängig.": "{0} progressions tidied. Undo with ↶.",
+  "Neu beim Bearbeiten unter „···“: „Akkorde aufräumen“. Lange Akkordreihen werden wie beim Import zu Mustern zusammengefasst, z. B. „G D Em C ×4“ plus abweichender Schluss. Läuft ohne KI und lässt sich mit ↶ rückgängig machen.": "New while editing under “···”: “Tidy up chords”. Long chord lists are grouped into patterns like on import, e.g. “G D Em C ×4” plus a different ending. Works without AI and can be undone with ↶.",
+  "Griffkarte, Notizen und Songtext haben jetzt dieselben Ecken wie die Abschnitte.": "Chord card, notes and lyrics now have the same corners as the sections.",
 };

@@ -519,3 +519,8 @@ button.sj-now:active { background: var(--fill); }
   :root .view.lyr-side .sv-lyrics .lyr-stanza { font-size: 17px; line-height: 1.7; margin: 0 0 22px; }
   :root .view.lyr-side .sv-lyrics .lyr-stanza + .lyr-stanza { padding-top: 18px; }
 }
+
+/* Einheitliche Ecken in der Song-Ansicht und beim Bearbeiten: Griffkarte, Notizen und Songtext wie die Abschnitte */
+:root[data-design="sorell"][data-design] .song-view .sv-chords-wrap, :root[data-design="sorell"][data-design] .song-view .sv-chords-wrap:not(.pinned),
+:root[data-design="sorell"][data-design] .chord-strip-wrap, :root[data-design="sorell"][data-design] .editor .chord-strip-wrap,
+:root[data-design="sorell"][data-design] .sv-notes-card, :root[data-design="sorell"][data-design] .song-view .sv-lyrics { border-radius: 10px; }

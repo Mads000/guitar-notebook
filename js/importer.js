@@ -770,7 +770,6 @@ export function collapse(names) {
 
 // Lange Akkordreihen (z. B. Akkorde über 8 Liedzeilen) in kurze Folgen mit Wiederholung zerlegen:
 // „G D Em C G D Em C G D Em C G D C C“ → [G D Em C] ×3 und [G D C C].
-// Gleiche Akkorde direkt hintereinander werden zu „C ×2“ am Akkord, statt die Folge zu zerreißen.
 // Ergebnis: Liste von { items: [{ name, rep }], repeat }
 export function compressChords(names) {
   const n = names.length;
@@ -808,15 +807,8 @@ export function compressChords(names) {
 }
 const same = (a, i, j, p) => { for (let x = 0; x < p; x++) if (a[i + x] !== a[j + x]) return false; return true; };
 const sameItems = (a, b) => a.length === b.length && a.every((x, k) => x.name === b[k].name && (x.rep || 1) === (b[k].rep || 1));
-// „C C C“ → C ×3
-function runs(list) {
-  const out = [];
-  for (const name of list) {
-    const last = out[out.length - 1];
-    if (last && last.name === name) last.rep = (last.rep || 1) + 1; else out.push({ name });
-  }
-  return out;
-}
+// Akkorde einzeln lassen: „C ×2“ am Akkord sähe in der Ansicht aus wie „ganze Folge ×2“ und verwirrt
+const runs = (list) => list.map((name) => ({ name }));
 
 // Erzeugt Abschnitte, Blöcke und Tabs für einen (neuen oder vorhandenen) Song.
 export function buildSections(parsed, songId, { lyrics = true, inline = true } = {}) {

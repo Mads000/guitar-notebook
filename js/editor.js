@@ -13,7 +13,7 @@ import { findChord, diagramSVG, openDiagramEditor, songChordList, chordLabels, l
 import { exportSongsPDF } from './pdf.js';
 import { songView } from './songview.js';
 import { mediaSection, addPhotoMenu, openRecorder } from './media.js';
-import { openImporter } from './importer.js';
+import { openImporter, compressChords } from './importer.js';
 import { openSync } from './sync.js';
 import { closePlayer } from './tabplayer.js';
 // Zurück aus der Musiktheorie: wieder im Bearbeiten öffnen, wenn man von dort kam
@@ -1070,6 +1070,38 @@ export async function showEditor(song, { mount, goHome, setlist = null, sidebar 
     return el;
   }
 
+  // Akkorde aufräumen: lange Reihen wie beim Import in Muster ×n zerlegen („G D Em C G D Em C …“ → „G D Em C ×4“).
+  // Läuft lokal ohne KI. Folgen mit Spielweise oder Dauer je Akkord bleiben unangetastet. Rückgängig mit ↶.
+  function tidyChords() {
+    record();
+    let changed = 0;
+    for (const sec of song.sections) {
+      const out = [];
+      for (const b of sec.blocks) {
+        if (b.type !== 'chords' || !b.items.length || b.items.some((it) => it.note || it.dur)) { out.push(b); continue; }
+        const names = [], ids = new Map();
+        for (let r = 0; r < (b.repeat || 1); r++) for (const it of b.items) {
+          if (it.chordId && !ids.has(it.name)) ids.set(it.name, it.chordId);
+          for (let k = 0; k < (it.rep || 1); k++) names.push(it.name);
+        }
+        const groups = compressChords(names);
+        const count = groups.reduce((n, g) => n + g.items.length, 0);
+        if (count >= b.items.length) { out.push(b); continue; } // wird nicht kürzer
+        groups.forEach((g, gi) => {
+          const items = g.items.map((x) => { const it = newChordItem(x.name, ids.get(x.name)); if (x.rep > 1) it.rep = Math.min(16, x.rep); return it; });
+          if (gi === 0) { b.items = items; b.repeat = Math.min(16, g.repeat); out.push(b); }
+          else out.push(newBlock('chords', { items, repeat: Math.min(16, g.repeat), ...(b.play ? { play: b.play } : {}) }));
+        });
+        changed++;
+      }
+      sec.blocks = out;
+    }
+    if (!changed) { toast(tr("Nichts aufzuräumen – die Akkorde sind schon kompakt."), 2200); return; }
+    save();
+    render();
+    toast(changed === 1 ? tr("1 Akkordfolge aufgeräumt. Mit ↶ rückgängig.") : tr("{0} Akkordfolgen aufgeräumt. Mit ↶ rückgängig.", changed), 2800);
+  }
+
   // ---------- Details ----------
   function openDetails() {
     const tuningSel = h('select', { 'aria-label': tr("Stimmung") });
@@ -1208,6 +1240,7 @@ export async function showEditor(song, { mount, goHome, setlist = null, sidebar 
       { label: tr("Foto"), quick: tr("Foto"), icon: 'photo', onClick: () => addPhotoMenu(song.id, () => media.refresh()) },
       { label: tr("Audio aufnehmen"), quick: tr("Audio"), icon: 'mic', onClick: () => openRecorder(song.id, () => media.refresh()) },
       { label: tr("Aus Text, Foto oder KI-Idee …"), icon: 'magic', onClick: importMenu },
+      { label: tr("Akkorde aufräumen"), icon: 'magic', onClick: tidyChords },
       { section: 'KI' },
       { label: tr("Mit KI überarbeiten …"), icon: 'magic', onClick: async () => { await db.flush(); openAiEdit(song.id, { onDone: () => window.dispatchEvent(new HashChangeEvent('hashchange')) }); } },
       { section: ' ' },
