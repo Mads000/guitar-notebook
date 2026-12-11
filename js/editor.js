@@ -194,36 +194,8 @@ export async function showEditor(song, { mount, goHome, setlist = null, sidebar 
     if (step < 4 || view.scrollTop + view.clientHeight >= view.scrollHeight - 2) return;
     haptic();
     if (markY != null) showTapMark(markY - main.getBoundingClientRect().top);
-    tapScrolling = Date.now();
     view.scrollBy({ top: step, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   });
-  // „weiter“ auch beim eigenen Scrollen: Zu Beginn wird gemerkt, welche Zeile unten gerade nicht mehr ganz
-  // zu sehen war. Hat man danach ein gutes Stück nach unten gescrollt und die Zeile ist jetzt oben im Bild,
-  // erscheint die Linie dort. Beim Hochscrollen oder kleinen Bewegungen passiert nichts.
-  let tapScrolling = 0, manual = null, manualTimer = 0;
-  view.addEventListener('scroll', () => {
-    if (mode !== 'view' || Date.now() - tapScrolling < 900) { manual = null; return; }
-    if (!manual) {
-      const vr = view.getBoundingClientRect();
-      const bottom = vr.bottom - (view.classList.contains('has-jump') ? jump.offsetHeight + 16 : 0);
-      // Stand zu Beginn dieser Bewegung: Zeile am unteren Rand
-      const sec = [...main.querySelectorAll('.sv-sec, .sv-lyrics')].find((x) => { const r = x.getBoundingClientRect(); return r.top < bottom && r.bottom > bottom; });
-      const y = sec ? firstHiddenLine(sec, bottom) : null;
-      manual = { start: view.scrollTop, y: y == null ? null : y - main.getBoundingClientRect().top };
-    }
-    clearTimeout(manualTimer);
-    manualTimer = setTimeout(endManual, 220);
-  }, { passive: true });
-  function endManual() {
-    const m = manual;
-    manual = null;
-    const moved = view.scrollTop - (m?.start ?? view.scrollTop);
-    if (!m || m.y == null || moved < view.clientHeight * 0.35) return;
-    const vr = view.getBoundingClientRect();
-    const yNow = m.y + main.getBoundingClientRect().top;
-    // Nur wenn die Zeile jetzt in der oberen Bildhälfte steht – sonst hilft die Linie nicht
-    if (yNow > vr.top + jumpOffset() && yNow < vr.top + vr.height * 0.6) showTapMark(m.y - 5);
-  }
   // Oberkante der ersten Zeile, die über den unteren Rand hinausragt (Zeilen nebeneinander zählen als eine)
   function firstHiddenLine(sec, bottom) {
     const LINES = '.pl-row, .pl-chord, .pl-note, .tab-row, .lyr-line, .cl-line, .cl-gap, .prog-play, .prog-name, .sv-text, .sv-block';
