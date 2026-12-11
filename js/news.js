@@ -5,6 +5,10 @@ import * as db from './storage.js';
 import { h, sheet, icon } from './ui.js';
 
 export const NEWS = [
+  { v: '1.49', date: tr("Dezember 2026"), title: tr("Antippen blättert weiter"), items: [
+    tr("Beim Spielen reicht ein Tipp irgendwo in den Song, auch auf einen Tab oder eine lange Akkordliste: Plekto blättert eine Seite weiter. Ist ein Abschnitt zu Ende, rückt der nächste nach oben."),
+    tr("Dafür öffnet ein Tipp auf einen Akkordnamen nicht mehr das große Griffbild. Das geht weiter über die Griffbilder oben. Ausschalten kannst du das Blättern unter „···“ → Darstellung & Tonart."),
+  ] },
   { v: '1.48', date: tr("Dezember 2026"), title: tr("Bessere Suche und Songtext auf Wunsch"), items: [
     tr("Die Suche versteht Stichwörter: „Gitarre“, „Ukulele“, „Capo“ (auch „Capo 2“ oder „ohne Capo“), „Favoriten“, „Tabs“, „Songtext“ sowie deine Schlagworte und Ordner. Kombinieren geht auch, z. B. „Oasis Capo“. Beim Suchen erscheinen darunter Chips zum Antippen."),
     tr("Treffer sind jetzt sinnvoll sortiert: Titel, die mit dem Suchwort anfangen, stehen oben. Ein einzelner Buchstabe findet nur noch Titel und Künstler, die damit anfangen. Umlaute und ein kleiner Tippfehler sind egal."),

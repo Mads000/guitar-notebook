@@ -1637,4 +1637,7 @@ export default {
   "Akkorde eingeben: Die Akkord-Knöpfe springen nicht mehr. Ein benutzter Akkord bleibt an seinem Platz, so tippst du nicht mehr daneben.": "Entering chords: the chord buttons no longer jump around. A chord you've used stays in place, so you don't mis-tap anymore.",
   "Ein leerer Abschnitt zeigt direkt „+ Akkorde“ – ein Tipp und du gibst Akkorde ein. Tab und Notiz stehen klein daneben.": "An empty section now shows “+ Chords” – one tap and you're entering chords. Tab and note sit next to it.",
   "Beim Bearbeiten stehen „+ Version“ und „+ Schlagwort“ in einer Zeile, damit die Akkorde weiter oben beginnen.": "While editing, “+ Version” and “+ Tag” share one row so the chords start higher up.",
+  "auch auf Tabs und Akkorden": "on tabs and chords too",
+  "Beim Spielen reicht ein Tipp irgendwo in den Song, auch auf einen Tab oder eine lange Akkordliste: Plekto blättert eine Seite weiter. Ist ein Abschnitt zu Ende, rückt der nächste nach oben.": "While playing, one tap anywhere in the song – on a tab or a long list of chords too – pages down. When a section ends, the next one moves up.",
+  "Dafür öffnet ein Tipp auf einen Akkordnamen nicht mehr das große Griffbild. Das geht weiter über die Griffbilder oben. Ausschalten kannst du das Blättern unter „···“ → Darstellung & Tonart.": "In return, tapping a chord name no longer opens the big diagram – use the diagrams at the top for that. You can turn paging off under “···” → Display & key.",
 };

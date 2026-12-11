@@ -154,9 +154,20 @@ export async function showEditor(song, { mount, goHome, setlist = null, sidebar 
     const top = vr.top + jumpOffset();
     const bottom = vr.bottom - (view.classList.contains('has-jump') ? jump.offsetHeight + 16 : 0);
     const r = sec.getBoundingClientRect();
-    if (r.bottom <= bottom + 2) return; // Abschnitt ist ganz zu sehen
-    // Eine Seite weiter, zwei Zeilen bleiben zur Orientierung stehen; am Ende genau bis zum Abschnittsende
-    const step = Math.min(r.bottom - bottom, Math.max(80, bottom - top - 64));
+    const page = Math.max(80, bottom - top - 64);
+    let step;
+    if (r.bottom > bottom + 2) {
+      // Eine Seite weiter, zwei Zeilen bleiben zur Orientierung stehen; am Ende genau bis zum Abschnittsende
+      step = Math.min(r.bottom - bottom, page);
+    } else {
+      // Abschnitt ist ganz zu sehen: Der nächste rückt nach oben, damit weiteres Tippen nicht ins Leere geht
+      const list = secEls();
+      const next = list[list.indexOf(sec) + 1];
+      if (!next) return;
+      step = Math.min(next.getBoundingClientRect().top - top, page);
+    }
+    // Schon ganz unten: nichts zu tun
+    if (step < 4 || view.scrollTop + view.clientHeight >= view.scrollHeight - 2) return;
     haptic();
     view.scrollBy({ top: step, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   });
@@ -327,7 +338,7 @@ export async function showEditor(song, { mount, goHome, setlist = null, sidebar 
     if (mode === 'view') {
       const shown = shownSong();
       const changed = shown.song !== song;
-      fill(main, songView(shown.song, shown.tabs, { media, pinned, onPin: () => setPinned(!pinned), scale, onMissing: changed ? null : addMissingGrip, notice: changed ? shownNotice(shown.song) : null, extra: extras() }));
+      fill(main, songView(shown.song, shown.tabs, { tapScroll: tapNext, media, pinned, onPin: () => setPinned(!pinned), scale, onMissing: changed ? null : addMissingGrip, notice: changed ? shownNotice(shown.song) : null, extra: extras() }));
     } else if (useInspector()) {
       // Der große Titel steht auch hier oben im Inhalt, an derselben Stelle wie in der Ansicht
       fill(main, h('div', { class: 'insp-head' }, head()), extras(), chordStrip(), editSections(), song.sections.length ? addSectionEl() : quickStart());
@@ -498,7 +509,7 @@ export async function showEditor(song, { mount, goHome, setlist = null, sidebar 
         })),
         formRow(tr("Griffe fixieren"), toggle(pinned, (v) => setPinned(v)), tr("bleiben beim Scrollen oben")),
         formRow(tr("Abschnitte unten"), toggle(jumpOn, (v) => { jumpOn = v; db.setSetting('jumpBar', v); drawJump(); }), tr("zum Springen beim Spielen")),
-        formRow(tr("Antippen blättert weiter"), toggle(tapNext, (v) => { tapNext = v; db.setSetting('tapNext', v); }), tr("in langen Abschnitten"))),
+        formRow(tr("Antippen blättert weiter"), toggle(tapNext, (v) => { tapNext = v; db.setSetting('tapNext', v); render(); }), tr("auch auf Tabs und Akkorden"))),
       h('div', { class: 'form-label' }, tr("Nur für die Anzeige")),
       h('div', { class: 'form-group' },
         formRow(tr("Tonart"), stepper({ value: showSemis, min: -11, max: 11, format: (v) => (v > 0 ? `+${v}` : String(v)) + ' HT', onChange: (v) => { showSemis = v; render(); drawCapoHint(); } })),

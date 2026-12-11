@@ -176,7 +176,7 @@ function fitPinned(wrap) {
 
 // scale: gewählte Textgröße (Tabs wachsen mit). onMissing(name): Griff anlegen. notice: Hinweis über dem Song.
 // extra: Zeile unter dem Kopf (Versionen, Schlagworte)
-export function songView(song, tabs, { media, pinned = false, onPin, scale = 1, onMissing = null, notice = null, extra = null } = {}) {
+export function songView(song, tabs, { tapScroll = false, media, pinned = false, onPin, scale = 1, onMissing = null, notice = null, extra = null } = {}) {
   const meta = [song.artist, ...metaParts(song)].filter(Boolean);
   const inst = instrumentOf(song);
   const used = songChordList(song, inst, { unused: false });
@@ -212,7 +212,9 @@ export function songView(song, tabs, { media, pinned = false, onPin, scale = 1, 
 
   // Tipp auf ein Griffbild oder einen Akkord in einer Folge öffnet ihn groß
   const onTap = (e) => {
-    const el = e.target.closest('.chord-card.mini, .prog-chord');
+    // „Antippen blättert weiter“: Ein Tipp auf einen Akkordnamen blättert (wie überall im Abschnitt),
+    // groß zeigen geht dann über die Griffbilder oben
+    const el = e.target.closest(tapScroll ? '.chord-card.mini' : '.chord-card.mini, .prog-chord');
     if (!el) return;
     const id = el.dataset.chord;
     const idx = used.findIndex((x) => x.ch.id === id);
