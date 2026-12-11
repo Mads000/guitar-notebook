@@ -1665,4 +1665,6 @@ export default {
   "Sehen, wie weit du im Abschnitt bist": "See how far into a section you are",
   "Bist du mitten in einem Abschnitt, hat der Name oben einen leichten Schatten und darunter einen Balken in der Farbe des Abschnitts. Der Balken zeigt, wie weit du schon bist. Am Anfang eines Abschnitts ist beides weg.": "When you're in the middle of a section, its name at the top gets a light shadow and a bar in the section's colour showing how far you are. At the start of a section both are gone.",
   "Die Linie „weiter“ erscheint jetzt auch, wenn du selbst ein gutes Stück nach unten scrollst. Sie zeigt, bis wohin vorher zu sehen war.": "The “continue” line now also appears when you scroll down a good bit yourself, showing how far you could see before.",
+  "Fortschrittsbalken": "Progress bar",
+  "zeigt, wie weit du im Abschnitt bist": "shows how far into the section you are",
 };

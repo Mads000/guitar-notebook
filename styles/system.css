@@ -436,3 +436,4 @@ button.sj-now:active { background: var(--fill); }
 .song-view .sv-sec > .sv-sec-name::after, .sv-lyrics .lyr-cap::after { content: ""; position: absolute; left: 0; bottom: 0; height: 2px; width: calc(var(--sec-prog, 0) * 100%); border-radius: 0 1px 1px 0; background: var(--sec, var(--accent, #111)); box-shadow: 0 1px 3px color-mix(in srgb, var(--sec, #111) 35%, transparent); opacity: 0; transition: opacity 0.2s; pointer-events: none; }
 .song-view .sv-sec > .sv-sec-name.stuck::after, .sv-lyrics .lyr-cap.stuck::after { opacity: 0.55; }
 .sv-lyrics .lyr-cap { position: sticky; }
+.no-sec-prog .song-view .sv-sec > .sv-sec-name::after, .no-sec-prog .sv-lyrics .lyr-cap::after { display: none; }

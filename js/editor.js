@@ -106,6 +106,8 @@ export async function showEditor(song, { mount, goHome, setlist = null, sidebar 
   let jumpOn = (await db.getSetting('jumpBar', true)) !== false;
   // Beim Spielen: Tipp in einen zu langen Abschnitt blättert ihn weiter (Einstellung „Antippen blättert weiter“)
   let tapNext = (await db.getSetting('tapNext', true)) !== false;
+  // Balken unter dem klebenden Abschnittsnamen: wie weit man im Abschnitt ist
+  let secProg = (await db.getSetting('secProgress', true)) !== false;
   // Kopfzeile: links nur der Zurück-Pfeil, in der Mitte der Titel (erscheint beim Scrollen), rechts ein Menü.
   // Beim Bearbeiten kommen Rückgängig und „Fertig“ dazu.
   const undoBtn = h('button', { class: 'glass-btn nav-icon nav-undo', 'aria-label': tr("Rückgängig"), onClick: () => undo() }, icon('undo', 'small'));
@@ -396,6 +398,7 @@ export async function showEditor(song, { mount, goHome, setlist = null, sidebar 
     } else { fill(main, head(), extras(), chordStrip(), editSections(), song.sections.length ? addSectionEl() : quickStart(), media); seenReady = true; }
     drawInspector();
     setStickyTop();
+    view.classList.toggle('no-sec-prog', !secProg);
     view.scrollTop = st;
     drawJump();
   }
@@ -560,7 +563,8 @@ export async function showEditor(song, { mount, goHome, setlist = null, sidebar 
         })),
         formRow(tr("Griffe fixieren"), toggle(pinned, (v) => setPinned(v)), tr("bleiben beim Scrollen oben")),
         formRow(tr("Abschnitte unten"), toggle(jumpOn, (v) => { jumpOn = v; db.setSetting('jumpBar', v); drawJump(); }), tr("zum Springen beim Spielen")),
-        formRow(tr("Antippen blättert weiter"), toggle(tapNext, (v) => { tapNext = v; db.setSetting('tapNext', v); render(); }), tr("auch auf Tabs und Akkorden"))),
+        formRow(tr("Antippen blättert weiter"), toggle(tapNext, (v) => { tapNext = v; db.setSetting('tapNext', v); render(); }), tr("auch auf Tabs und Akkorden")),
+        formRow(tr("Fortschrittsbalken"), toggle(secProg, (v) => { secProg = v; db.setSetting('secProgress', v); view.classList.toggle('no-sec-prog', !v); }), tr("zeigt, wie weit du im Abschnitt bist"))),
       h('div', { class: 'form-label' }, tr("Nur für die Anzeige")),
       h('div', { class: 'form-group' },
         formRow(tr("Tonart"), stepper({ value: showSemis, min: -11, max: 11, format: (v) => (v > 0 ? `+${v}` : String(v)) + ' HT', onChange: (v) => { showSemis = v; render(); drawCapoHint(); } })),
