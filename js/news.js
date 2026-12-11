@@ -8,6 +8,7 @@ export const NEWS = [
   { v: '1.58', date: tr("Dezember 2026"), title: tr("Aufgeräumt"), items: [
     tr("Weniger Einstellungen: Akzentfarbe, Stil der Abschnittsköpfe, Schriftart und „Bereich oben“ sind jetzt fest so, wie die App am besten aussieht. Hell und Dunkel bleiben wählbar."),
     tr("Unter der Haube aufgeräumt: Die Hilfen beim Spielen haben eigene Dateien bekommen. An der Bedienung ändert sich nichts."),
+    tr("Menüs sortiert: Beim Ansehen stehen Metronom, Stimmgerät, Transponieren und Teilen oben als Kacheln, darunter „Anzeige“. Beim Bearbeiten ist alles zu Tonart und Akkorden beisammen, Versionen stehen am Ende. In „Meine Songs“ liegen Backups und „Zuletzt gelöscht“ unter „Sicherung“."),
   ] },
   { v: '1.57', date: tr("Dezember 2026"), title: tr("Akkorde aufräumen"), items: [
     tr("Neu beim Bearbeiten unter „···“: „Akkorde aufräumen“. Lange Akkordreihen werden wie beim Import zu Mustern zusammengefasst, z. B. „G D Em C ×4“ plus abweichender Schluss. Läuft ohne KI und lässt sich mit ↶ rückgängig machen."),

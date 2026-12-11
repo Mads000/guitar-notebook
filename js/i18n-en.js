@@ -1695,4 +1695,9 @@ export default {
   "Aufgeräumt": "Tidied up",
   "Weniger Einstellungen: Akzentfarbe, Stil der Abschnittsköpfe, Schriftart und „Bereich oben“ sind jetzt fest so, wie die App am besten aussieht. Hell und Dunkel bleiben wählbar.": "Fewer settings: accent colour, section header style, font and “top area” are now fixed to how the app looks best. Light and dark remain selectable.",
   "Unter der Haube aufgeräumt: Die Hilfen beim Spielen haben eigene Dateien bekommen. An der Bedienung ändert sich nichts.": "Tidied up under the hood: the playing aids now live in their own files. Nothing changes in how you use the app.",
+  "Anzeige": "Display",
+  "Werkzeuge": "Tools",
+  "Tonart & Akkorde": "Key & chords",
+  "Kopieren & Teilen": "Copy & share",
+  "Menüs sortiert: Beim Ansehen stehen Metronom, Stimmgerät, Transponieren und Teilen oben als Kacheln, darunter „Anzeige“. Beim Bearbeiten ist alles zu Tonart und Akkorden beisammen, Versionen stehen am Ende. In „Meine Songs“ liegen Backups und „Zuletzt gelöscht“ unter „Sicherung“.": "Menus sorted: when viewing a song, metronome, tuner, transpose and share sit on top as tiles, with “Display” below. When editing, everything about key and chords is grouped, versions come last. In “My songs”, backups and “Recently deleted” are under “Backup”.",
 };

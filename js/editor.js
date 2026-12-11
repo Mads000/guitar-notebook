@@ -1113,13 +1113,15 @@ export async function showEditor(song, { mount, goHome, setlist = null, sidebar 
       const s = isSorell();
       actionSheet(song.title, [
         !s && { label: tr("Bearbeiten"), quick: tr("Bearbeiten"), icon: 'pencil', onClick: () => setMode('edit') },
-        { section: tr("Beim Spielen") },
+        // Kacheln: Metronom, Stimmgerät, Transponieren, Teilen – darunter Anzeige und Theorie
+        { label: tr("Metronom"), quick: tr("Metronom"), icon: 'clock', onClick: () => { closePlayer(); openMetronome({ host: view, bpm: song.bpm, timeSig: song.timeSig }); } },
+        { label: tr("Stimmgerät"), ...(s ? { quick: tr("Stimmgerät") } : {}), icon: 'fork', onClick: tuner },
+        s ? { ...transpose, quick: tr("Transpo\u00adnieren") } : transpose, // weiches Trennzeichen: bricht in der Kachel sauber um
+        { section: tr("Anzeige") },
         { label: tr("Darstellung & Tonart …"), icon: 'text', onClick: displaySheet },
         { label: song.showLyrics ? tr("Songtext ausblenden") : tr("Songtext einblenden"), icon: 'doc', onClick: () => setLyrics(!song.showLyrics) },
-        { label: tr("Metronom"), quick: tr("Metronom"), icon: 'clock', onClick: () => { closePlayer(); openMetronome({ host: view, bpm: song.bpm, timeSig: song.timeSig }); } },
         { label: wantWake ? tr("Display darf ausgehen") : tr("Display anlassen"), icon: 'sun', onClick: async () => { await setWake(!wantWake); if (wantWake) toast(sx(tr("Das Display bleibt an, solange der Song geöffnet ist."), tr("Display bleibt an"))); } },
-        { label: tr("Stimmgerät"), ...(s ? { quick: tr("Stimmgerät") } : {}), icon: 'fork', onClick: tuner },
-        s ? { ...transpose, quick: tr("Transpo­nieren") } : transpose, // weiches Trennzeichen: bricht in der Kachel sauber um
+        { section: tr("Werkzeuge") },
         theory,
         { section: ' ' },
         !s && { label: song.favorite ? tr("Aus Favoriten entfernen") : tr("Zu Favoriten"), quick: tr("Favorit"), icon: 'star', onClick: toggleFavorite },
@@ -1130,18 +1132,19 @@ export async function showEditor(song, { mount, goHome, setlist = null, sidebar 
     actionSheet(song.title, [
       { label: tr("Details: Capo, Stimmung, Tempo …"), quick: tr("Details"), icon: 'info', onClick: openDetails },
       { label: song.tags?.length ? tr("Schlagworte: {0}", song.tags.join(', ')) : tr("Schlagworte …"), icon: 'tag', onClick: editTags },
-      { label: tr("Neue Version …"), icon: 'copy', onClick: newVersion },
-      versions.length > 1 && { label: tr("Version umbenennen („{0}“) …", versionLabel(song)), icon: 'rename', onClick: renameVersion },
       song.sections.length > 1 && { label: tr("Abschnitte ordnen"), icon: 'sort', onClick: openReorder },
-      transpose,
-      theory,
       { section: tr("Ergänzen") },
       { label: tr("Foto"), quick: tr("Foto"), icon: 'photo', onClick: () => addPhotoMenu(song.id, () => media.refresh()) },
       { label: tr("Audio aufnehmen"), quick: tr("Audio"), icon: 'mic', onClick: () => openRecorder(song.id, () => media.refresh()) },
-      { label: tr("Aus Text, Foto oder KI-Idee …"), icon: 'magic', onClick: importMenu },
-      { label: tr("Akkorde aufräumen"), icon: 'magic', onClick: tidyChords },
-      { section: 'KI' },
+      { label: tr("Aus Text, Foto oder KI-Idee …"), icon: 'doc', onClick: importMenu },
+      { section: tr("Tonart & Akkorde") },
+      transpose,
+      { label: tr("Akkorde aufräumen"), icon: 'rows', onClick: tidyChords },
+      theory,
       { label: tr("Mit KI überarbeiten …"), icon: 'magic', onClick: async () => { await db.flush(); openAiEdit(song.id, { onDone: () => window.dispatchEvent(new HashChangeEvent('hashchange')) }); } },
+      { section: tr("Versionen") },
+      { label: tr("Neue Version …"), icon: 'copy', onClick: newVersion },
+      versions.length > 1 && { label: tr("Version umbenennen („{0}“) …", versionLabel(song)), icon: 'rename', onClick: renameVersion },
       { section: ' ' },
       { label: versions.length > 1 ? tr("Version „{0}“ löschen", versionLabel(song)) : tr("Song löschen"), icon: 'trash', destructive: true, onClick: async () => {
         await trashWithUndo([song], () => window.dispatchEvent(new HashChangeEvent('hashchange')));

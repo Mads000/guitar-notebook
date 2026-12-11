@@ -267,7 +267,7 @@ function openSongMenu(s, ctx) {
     { label: tr("Zu Setlist hinzufügen …"), icon: 'list', more: true, onClick: () => addToSetlist([s]) },
     { label: s.tags?.length ? tr("Schlagworte: {0}", s.tags.join(', ')) : tr("Schlagworte …"), icon: 'tag', more: true, onClick: () => openTagEditor([s], { onDone: () => ctx.render() }) },
     s.folderId && folderName && { label: tr("Aus Ordner „{0}“ entfernen", folderName), icon: 'close', onClick: async () => { moveToFolder(s, null); await db.flush(); toast(sx(tr("Aus Ordner entfernt – der Song bleibt erhalten"), tr("Aus Ordner entfernt"))); ctx.render(); } },
-    { section: tr("Bearbeiten & Teilen") },
+    { section: tr("Kopieren & Teilen") },
     { label: tr("Duplizieren"), quick: tr("Duplizieren"), icon: 'copy', onClick: async () => { const c = await duplicateSong(s); ctx.songs.push(c); ctx.render(); toast(tr("Kopie erstellt")); } },
     { label: tr("Teilen …"), quick: tr("Teilen"), icon: 'share', onClick: () => actionSheet(tr("Teilen"), [
       { label: tr("Als Text oder ChordPro"), quick: tr("Text"), icon: 'note', onClick: () => openTextShare([s]) },
@@ -485,10 +485,11 @@ async function showLibrary(dir = null) {
       { label: tr("Sortieren & Filtern …"), quick: tr("Sortieren"), icon: 'sort', onClick: () => sortMenu() },
       { label: tr("Setlisten"), quick: tr("Setlisten"), icon: 'list', onClick: () => openSetlists() },
       { label: tr("Musiktheorie"), quick: tr("Theorie"), icon: 'key', onClick: () => openTheoryPage() },
-      { label: tr("Zuletzt gelöscht"), icon: 'trash', onClick: () => openTrash(() => showLibrary()) },
-      { section: ' ' },
+      { section: tr("Sicherung") },
       { label: tr("Backup sichern"), icon: 'download', onClick: backupNow },
       { label: tr("Backup per Mail"), icon: 'mail', onClick: mailBackup },
+      { label: tr("Zuletzt gelöscht"), icon: 'trash', onClick: () => openTrash(() => showLibrary()) },
+      { section: ' ' },
       { label: tr("Einstellungen"), icon: 'settings', onClick: openSettings },
     ]);
   }
