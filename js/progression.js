@@ -22,7 +22,10 @@ export function progressionView(block, inst = 'guitar', labels = null, layout = 
   if (!block.items.length) return h('div', { class: 'prog empty-hint' }, tr("Tippen, um Akkorde hinzuzufügen"));
   const badge = () => h('span', { class: 'repeat-badge', title: tr("Ganze Folge wiederholen") }, '×' + block.repeat);
   const near = isSorell() && block.repeat > 1;
-  const inRow = near && viewing && layout !== 'inline';
+  // Song-Ansicht, Akkorde untereinander: Die Wiederholung gilt für die ganze Folge. Eine Klammer links fasst alle
+  // Akkorde zusammen, „×3“ steht gefüllt oben rechts – nicht mehr nur beim letzten Akkord.
+  const group = near && viewing && layout !== 'inline';
+  const inRow = false;
   const list = h('div', { class: 'prog-list' + (layout === 'inline' ? ' inline' : '') }, block.items.map((it, i) => {
     const ch = findChord(it.name, it.chordId, inst);
     const label = (ch && labels?.get(ch.id)) || it.name;
@@ -32,11 +35,13 @@ export function progressionView(block, inst = 'guitar', labels = null, layout = 
         h('b', null, m ? m[1] : label, m && h('sup', { class: 'prog-var', 'aria-label': tr("Variante {0}", m[2]) }, m[2]))),
       h('span', { class: 'pl-note' }, it.note || '', it.note && durLabel(it.dur) && ' · ', durLabel(it.dur) && h('span', { class: 'pl-dur' }, durLabel(it.dur)), it.rep > 1 && h('span', { class: 'pl-rep' }, '×' + it.rep), inRow && i === block.items.length - 1 && badge()));
   }));
-  if (near && !inRow) list.append(badge());
+  if (near && !group) list.append(badge());
   return h('div', { class: 'prog-block' },
     block.name && h('div', { class: 'prog-name' }, block.name),
     block.play && h('div', { class: 'prog-play' }, block.play),
-    h('div', { class: 'prog-wrap' }, list, !near && block.repeat > 1 && badge()));
+    h('div', { class: 'prog-wrap' + (group ? ' rep-group' : '') }, list,
+      group && h('span', { class: 'repeat-badge group', title: tr("Ganze Folge {0}× spielen", block.repeat), 'aria-label': tr("Ganze Folge {0}× spielen", block.repeat) }, '×' + block.repeat),
+      !near && block.repeat > 1 && badge()));
 }
 
 // Mehrere Akkorde auf einmal: „G D Em C“, „Fm → Db → Ab“, „Am, F, C“
