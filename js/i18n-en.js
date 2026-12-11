@@ -1637,10 +1637,4 @@ export default {
   "Akkorde eingeben: Die Akkord-Knöpfe springen nicht mehr. Ein benutzter Akkord bleibt an seinem Platz, so tippst du nicht mehr daneben.": "Entering chords: the chord buttons no longer jump around. A chord you've used stays in place, so you don't mis-tap anymore.",
   "Ein leerer Abschnitt zeigt direkt „+ Akkorde“ – ein Tipp und du gibst Akkorde ein. Tab und Notiz stehen klein daneben.": "An empty section now shows “+ Chords” – one tap and you're entering chords. Tab and note sit next to it.",
   "Beim Bearbeiten stehen „+ Version“ und „+ Schlagwort“ in einer Zeile, damit die Akkorde weiter oben beginnen.": "While editing, “+ Version” and “+ Tag” share one row so the chords start higher up.",
-  "Ecken": "Corners",
-  "Rund (bisher)": "Round (previous)",
-  "Neue Ecken und Kopfzeile": "New corners and header",
-  "Knöpfe, Karten, Menüs und Fenster sind weniger rund. Plekto sieht dadurch eigenständiger aus.": "Buttons, cards, menus and windows are less round, giving Plekto a look of its own.",
-  "Die Kopfzeile der Songliste ist ruhiger: „Songs“ ist kleiner, „+“ ist ein abgerundetes Quadrat und steht ganz rechts.": "The song list header is calmer: “Songs” is smaller, and “+” is a rounded square on the far right.",
-  "Das bisherige runde Design bleibt erhalten: Einstellungen → Darstellung → Ecken → „Rund (bisher)“.": "The previous round design is still there: Settings → Appearance → Corners → “Round (previous)”.",
 };

@@ -37,10 +37,8 @@
   <link rel="stylesheet" href="styles/tabs.css">
   <link rel="stylesheet" href="styles/view.css">
   <link rel="stylesheet" href="styles/system.css">
-  <link rel="stylesheet" href="styles/sorell.css" id="sorell-css">
+  <link rel="stylesheet" href="styles/sorell.css">
   <script>
-    // Ecken (Einstellungen → Darstellung): „Rund (bisher)“ lädt das gesicherte Design von Version 1.48
-    try { if (localStorage.getItem('gn-shape') === 'round') document.getElementById('sorell-css').href = 'styles/sorell-rund.css'; } catch (e) {}
     // Design (Einstellungen → Darstellung): Plekto, außer es wurde „Klassisch“ gewählt. Sehr alte Browser bleiben beim klassischen Design.
     // Klassisch ist aus der App genommen (Code bleibt), nur ohne CSS-Verschachtelung fällt sie darauf zurück
     try { if (CSS.supports('selector(&)')) document.documentElement.dataset.design = 'sorell'; } catch (e) {}

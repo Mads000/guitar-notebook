@@ -5,11 +5,6 @@ import * as db from './storage.js';
 import { h, sheet, icon } from './ui.js';
 
 export const NEWS = [
-  { v: '1.49', date: tr("Dezember 2026"), title: tr("Neue Ecken und Kopfzeile"), items: [
-    tr("Knöpfe, Karten, Menüs und Fenster sind weniger rund. Plekto sieht dadurch eigenständiger aus."),
-    tr("Die Kopfzeile der Songliste ist ruhiger: „Songs“ ist kleiner, „+“ ist ein abgerundetes Quadrat und steht ganz rechts."),
-    tr("Das bisherige runde Design bleibt erhalten: Einstellungen → Darstellung → Ecken → „Rund (bisher)“."),
-  ] },
   { v: '1.48', date: tr("Dezember 2026"), title: tr("Bessere Suche und Songtext auf Wunsch"), items: [
     tr("Die Suche versteht Stichwörter: „Gitarre“, „Ukulele“, „Capo“ (auch „Capo 2“ oder „ohne Capo“), „Favoriten“, „Tabs“, „Songtext“ sowie deine Schlagworte und Ordner. Kombinieren geht auch, z. B. „Oasis Capo“. Beim Suchen erscheinen darunter Chips zum Antippen."),
     tr("Treffer sind jetzt sinnvoll sortiert: Titel, die mit dem Suchwort anfangen, stehen oben. Ein einzelner Buchstabe findet nur noch Titel und Künstler, die damit anfangen. Umlaute und ein kleiner Tippfehler sind egal."),
