@@ -35,7 +35,7 @@ Abschnitte auf großen Bildschirmen, App-Größe und Vibration.
 - Akkorde in **Monospace**, untereinander mit feiner Linie zwischen den Zeilen.
 - **„×n“ immer im gleichen Kästchen** (Rahmen, kein Füllen):
   - einzelner Akkord: direkt dahinter,
-  - ganze Folge: **„×n“ im Abschnittskopf** rechts neben dem Strumming, ohne Strumming an dessen Stelle. Keine Klammern. Hat ein Abschnitt mehrere Akkordfolgen, steht „×n“ hinter dem letzten Akkord der jeweiligen Folge.
+  - ganze Folge: **„×n“ im Abschnittskopf** rechts neben dem Strumming, ohne Strumming an dessen Stelle. Keine Klammern. Hat ein Abschnitt mehrere Akkordfolgen, steht „×n“ oben neben dem Strumming der jeweiligen Folge (ohne Strumming an dessen Stelle).
 - Im Querformat laufen Akkorde in Spalten; feine graue **→** zeigen die Leserichtung.
 
 ## 5. Lesen beim Spielen
