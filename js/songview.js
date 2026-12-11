@@ -188,8 +188,11 @@ export function songView(song, tabs, { tapScroll = false, media, pinned = false,
 
   // Abschnitt mit langem Tab (mehr als 2 Takte) – steht in der breiten Ansicht über die volle Breite
   const isWide = (sec) => sec.blocks.some((b) => b.type === 'tab' && (tabs.get(b.tabId)?.measures.length || 0) > 2);
+  // Strumming des ganzen Songs gilt für jede Akkordfolge ohne eigenes – so steht es in jedem Abschnitt
+  const songPlay = String(song.play || '').trim();
+  const withPlay = (b) => (songPlay && !String(b.play || '').trim() ? { ...b, play: songPlay } : b);
   const block = (b, sec) => {
-    if (b.type === 'chords') return b.items.length && !chordsShownInText(sec) ? h('div', { class: 'sv-block' }, progressionView(b, inst, labels, layout, { viewing: true })) : null;
+    if (b.type === 'chords') return b.items.length && !chordsShownInText(sec) ? h('div', { class: 'sv-block' }, progressionView(withPlay(b), inst, labels, layout, { viewing: true })) : null;
     if (b.type === 'strum') return b.strokes.length ? h('div', { class: 'sv-block' }, strumView(b)) : null;
     if (b.type === 'tab') {
       const t = tabs.get(b.tabId);
@@ -231,7 +234,7 @@ export function songView(song, tabs, { tapScroll = false, media, pinned = false,
   // Es steht dann nicht noch einmal in der Folge (CSS: .play-in-head).
   const headPlay = (sec) => {
     const progs = sec.blocks.filter((b) => b.type === 'chords' && b.items.length);
-    return progs.length === 1 ? String(progs[0].play || '').trim() : '';
+    return progs.length === 1 ? String(withPlay(progs[0]).play || '').trim() : '';
   };
 
   const chordBar = (chords.length > 0 || missing.length > 0) && h('div', { class: 'sv-chords-wrap' + (pinned ? ' pinned' : '') },

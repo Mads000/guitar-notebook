@@ -255,7 +255,7 @@ export function progressionEditor(block, song, { state, onChange, onDone }) {
   input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); fromInput(); } });
   const repeat = stepper({ value: block.repeat || 1, min: 1, max: 16, format: (v) => '×' + v, onChange: (v) => { block.repeat = v; onChange(); } });
   // Spielweise für die ganze Folge (z. B. Anschlagmuster) – steht in der Ansicht über den Akkorden
-  const play = h('input', { class: 'field pe-play', value: block.play || '', placeholder: tr("Anschlag für alle Akkorde, z. B. DDU UDU"), autocomplete: 'off', autocapitalize: 'off', enterkeyhint: 'done', 'aria-label': tr("Spielweise für die ganze Folge") });
+  const play = h('input', { class: 'field pe-play', value: block.play || '', placeholder: song.play ? tr("Wie im Song: {0}", song.play) : tr("Anschlag für alle Akkorde, z. B. DDU UDU"), autocomplete: 'off', autocapitalize: 'off', enterkeyhint: 'done', 'aria-label': tr("Spielweise für die ganze Folge") });
   play.addEventListener('input', () => { if (play.value.trim()) block.play = play.value; else delete block.play; onChange(); });
   play.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); play.blur(); } });
   const help = helpHint('gn-hint-prog', tr("Akkord antippen zum Ersetzen oder Verschieben. Gedrückt halten und ziehen sortiert um."), 'pe-hint');

@@ -1679,5 +1679,6 @@ export default {
   "z. B. D DU UDU": "e.g. D DU UDU",
   "Strumming für den ganzen Song": "Strumming for the whole song",
   "+ Strumming": "+ Strumming",
-  "Neu in den Details eines Songs: „Strumming“ für den ganzen Song, z. B. „D DU UDU“. Es steht in der Song-Ansicht oben unter dem Titel. Abschnitte können weiterhin ein eigenes Strumming haben.": "New in a song's details: “Strumming” for the whole song, e.g. “D DU UDU”. It shows at the top of the song view under the title. Sections can still have their own strumming.",
+  "Neu in den Details eines Songs: „Strumming“ für den ganzen Song, z. B. „D DU UDU“. Es steht in der Song-Ansicht oben unter dem Titel und automatisch in jedem Abschnitt. Trägst du in einem Abschnitt ein eigenes Strumming ein, gilt dort das eigene.": "New in a song's details: “Strumming” for the whole song, e.g. “D DU UDU”. It shows at the top of the song view under the title and automatically in every section. If you enter a section's own strumming, that one applies there.",
+  "Wie im Song: {0}": "As in the song: {0}",
 };
