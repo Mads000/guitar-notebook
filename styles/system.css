@@ -535,7 +535,7 @@ button.sj-now:active { background: var(--fill); }
 @media (orientation: landscape) and (max-height: 560px) {
   :root[data-design="sorell"][data-design] .song-view .prog-list:not(.inline) .pl-row { position: relative; }
   :root[data-design="sorell"][data-design] .song-view .prog-list:not(.inline) .pl-row:not(:last-child)::after {
-    content: "→"; position: absolute; right: -15px; top: 50%; transform: translateY(-50%);
+    content: "→"; position: static; margin: 0 auto; padding-right: 8px;
     font-family: var(--font-ui, sans-serif); font-size: 12px; line-height: 1; color: var(--muted, #8a8a8a); opacity: 0.45; pointer-events: none;
   }
 }
