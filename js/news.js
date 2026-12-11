@@ -6,6 +6,7 @@ import { h, sheet, icon } from './ui.js';
 
 export const NEWS = [
   { v: '1.58', date: tr("Dezember 2026"), title: tr("Aufgeräumt"), items: [
+    tr("Auch in den Unterseiten der Einstellungen stehen die Aktionen jetzt als Kacheln oben: Backups (Als Datei, Per Mail, Importieren, Notfallpaket), Instrumente (Stimmgerät, Akkorde), Import & Export und Über Plekto."),
     tr("Einstellungen am Handy: Darstellung, Sync, Backups und Gelöscht stehen oben als Kacheln, wie in den Menüs. Ein roter Punkt auf „Backups“ heißt: Es ist Zeit für eine neue Backup-Datei."),
     tr("Die App startet jetzt standardmäßig mit 90 % App-Größe. Wer es größer mag, stellt unter Einstellungen → Darstellung → App-Größe wieder 100 % ein."),
     tr("Weniger Einstellungen: Akzentfarbe, Stil der Abschnittsköpfe, Schriftart und „Bereich oben“ sind jetzt fest so, wie die App am besten aussieht. Hell und Dunkel bleiben wählbar."),

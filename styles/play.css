@@ -121,5 +121,5 @@
 /* Einstellungen am Handy: Kacheln oben wie in den Menüs */
 :root[data-design="sorell"] .set-tiles { padding: 4px 0 8px; }
 :root[data-design="sorell"] .set-tiles[hidden], :root[data-design="sorell"] .set-tile[hidden] { display: none; }
-:root[data-design="sorell"] .set-tile[data-keys] { position: relative; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+:root[data-design="sorell"] .set-tile { position: relative; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
 :root[data-design="sorell"] .set-tile.warn::after { content: ''; position: absolute; top: 8px; right: 10px; width: 7px; height: 7px; border-radius: 50%; background: #e5484d; }

@@ -1075,6 +1075,15 @@ async function openSettings() {
   ];
 
   // Unterseiten wie in iOS: Übersicht mit Kategorien, jede Kategorie öffnet eine eigene Seite
+  // Plekto am Handy: Aktionen einer Seite als Kacheln oben (wie in den Menüs), sonst wie bisher als Zeilen.
+  // Eintrag: [Kachel-Text, Symbol, Aktion, langer Text für die Zeile]
+  const tileRow = (items) => (sorell && !desk)
+    ? h('div', { class: 'as-tiles set-tiles', style: `--n:${items.length}` }, items.map(([t, ic, fn]) => h('button', { class: 'as-tile set-tile', onClick: fn }, icon(ic), h('span', null, t))))
+    : h('div', { class: 'form-group' }, items.map(([t, ic, fn, long]) => actionRow(long || t, fn, { iconName: ic })));
+  const appPack = async () => {
+    if (!navigator.onLine) { alertDialog(tr("Keine Internetverbindung"), tr("Das App-Paket wird frisch aus dem Internet geladen. Verbinde dich mit dem WLAN und versuch es dann noch einmal.")); return; }
+    try { (await import('./apppack.js')).downloadAppPack(); } catch (e) { alertDialog(tr("App-Paket fehlgeschlagen"), tr("Bitte später noch einmal versuchen. ({0})", String(e.message || e))); }
+  };
   const PAGES = {
     look: { title: tr("Darstellung"), icon: sorell ? 'palette' : 'sun', keys: tr("design erscheinungsbild hell dunkel automatisch vorschau griffbilder größe schrift app-größe zoom vibration haptik song-ansicht akkorde nebeneinander untereinander abschnitte spielen blättern fortschritt spalten ipad pc"), sub: { system: tr("Automatisch"), light: tr("Hell"), dark: tr("Dunkel") }[theme], build: () => (sorell ? [
       label(tr("Vorschau")), preview(),
@@ -1091,22 +1100,21 @@ async function openSettings() {
       ...zoomPart(), ...songPart(), ...feelPart(),
     ]) },
     inst: { title: tr("Instrumente & Akkorde"), icon: sorell ? 'music' : 'grid', keys: tr("gitarre ukulele stimmgerät akkorde griffe"), sub: INSTRUMENTS[lastInst].label, build: () => [
+      tileRow([[tr("Stimmgerät"), 'fork', () => openTuner({ instrument: lastInst })], [tr("Akkorde"), 'grid', () => openChordLibrary()]]),
       h('div', { class: 'form-group' },
-        formRow(tr("Neue Songs"), segmented(Object.entries(INSTRUMENTS).map(([value, i]) => ({ value, label: i.label })), lastInst, (v) => db.setSetting('lastInstrument', v)), null, 'guitar'),
-        actionRow(tr("Stimmgerät"), () => openTuner({ instrument: lastInst }), { iconName: 'fork' }),
-        actionRow(tr("Akkorde"), () => openChordLibrary(), { iconName: 'grid' })),
+        formRow(tr("Neue Songs"), segmented(Object.entries(INSTRUMENTS).map(([value, i]) => ({ value, label: i.label })), lastInst, (v) => db.setSetting('lastInstrument', v)), null, 'guitar')),
       h('p', { class: 'form-foot' }, tr("Griffe nur für einen Song legst du im Song über „+ Griff“ an.")),
     ] },
     backup: { title: tr("Backups"), icon: 'download', keys: tr("sichern datei wiederherstellen import ordner speicher mail email e-mail"), sub: lastFile ? relDay(lastFile) : tr("noch keine Datei"), warn: fileAge > 14, build: () => [
+      tileRow([
+        [tr("Als Datei"), 'download', backupNow, tr("Backup als Datei sichern")],
+        [tr("Per Mail"), 'mail', mailBackup, tr("Backup per Mail senden")],
+        [tr("Importieren"), 'doc', () => fileInput.click(), tr("Backup oder Song-Datei importieren …")],
+        [tr("Notfall\u00adpaket"), 'app', appPack, tr("App-Paket herunterladen (Notfall)")],
+      ]),
+      note(tr("Importieren führt immer zusammen: Nichts wird gelöscht, Konflikte entscheidest du vorher."), tr("Import löscht nichts."), { tag: 'p', cls: 'form-foot' }),
       label(tr("Sichern")),
       h('div', { class: 'form-group' },
-        actionRow(tr("Backup als Datei sichern"), backupNow, { iconName: 'download' }),
-        actionRow(tr("Backup per Mail senden"), mailBackup, { iconName: 'mail' }),
-        // Notfall-Paket: wird nur bei Bedarf online geladen und nicht im Offline-Speicher abgelegt
-        actionRow(tr("App-Paket herunterladen (Notfall)"), async () => {
-          if (!navigator.onLine) { alertDialog(tr("Keine Internetverbindung"), tr("Das App-Paket wird frisch aus dem Internet geladen. Verbinde dich mit dem WLAN und versuch es dann noch einmal.")); return; }
-          try { (await import('./apppack.js')).downloadAppPack(); } catch (e) { alertDialog(tr("App-Paket fehlgeschlagen"), tr("Bitte später noch einmal versuchen. ({0})", String(e.message || e))); }
-        }, { iconName: 'app' }),
         h('button', { class: 'form-row action', onClick: async () => { if (await editBackupEmail() != null) { refresh(); openSettings(); } } }, icon('mail', 'row-icon'), h('span', { class: 'action-label' }, tr("E-Mail für Backups")), h('span', { class: 'muted' }, backupEmail || tr("nicht hinterlegt")), icon('chevron', 'small chev')),
         formRow(tr("Letzte Datei"), h('span', { class: 'muted' }, lastFile ? fullDate(lastFile) : tr("noch keine")), null, 'doc'),
         formRow(tr("Fotos & Aufnahmen im Backup"), toggle(withMedia, (v) => { withMedia = v; db.setSetting('backupMedia', v); }), media.count ? tr("{0} Dateien, {1} MB", media.count, (media.bytes / 1048576).toFixed(1)) : tr("noch keine"), 'photo'),
@@ -1118,11 +1126,9 @@ async function openSettings() {
         !canPickFolder() && actionRow(tr("Fester Backup-Ordner auf dem iPhone …"), shortcutGuide, { iconName: 'folder' }),
         actionRow(tr("Vor dem Löschen der App …"), deleteAppInfo, { iconName: 'info' })),
       note(tr("Plekto speichert alles nur auf diesem Gerät. Eine Backup-Datei in iCloud Drive oder per Mail in deinem Postfach schützt deine Songs, auch wenn die App gelöscht wird. „Per Mail“ öffnet das Teilen-Menü mit der Datei – dort „Mail“ wählen."), tr("Eine Backup-Datei schützt deine Songs."), { tag: 'p', cls: 'form-foot' }),
-      label(tr("Wiederherstellen")),
-      h('div', { class: 'form-group' },
-        actionRow(tr("Backup oder Song-Datei importieren …"), () => fileInput.click(), { iconName: 'doc' }),
-        backups.length > 0 && actionRow(tr("Ordner aus Sicherung wiederherstellen …"), () => restoreFolders(backups), { iconName: 'folder' })),
-      note(tr("Importieren führt immer zusammen: Nichts wird gelöscht, Konflikte entscheidest du vorher."), tr("Import löscht nichts."), { tag: 'p', cls: 'form-foot' }),
+      backups.length > 0 && label(tr("Wiederherstellen")),
+      backups.length > 0 && h('div', { class: 'form-group' },
+        actionRow(tr("Ordner aus Sicherung wiederherstellen …"), () => restoreFolders(backups), { iconName: 'folder' })),
       backups.length > 0 && label(tr("Interne Sicherungen")),
       backups.length > 0 && h('div', { class: 'form-group' }, backups.map((b) => actionRow(`${fullDate(b.createdAt)} – ${b.reason}`, () => actionSheet(describeCounts(counts(b.data)), [
         { label: tr("Als Datei exportieren"), icon: 'download', onClick: () => { const f = internalBackupFile(b); offerFile(f.blob, f.filename, { title: tr("Sicherung"), onSaved: () => markFileExported() }); } },
@@ -1143,16 +1149,22 @@ async function openSettings() {
         }, { danger: true, iconName: 'trash' })),
     ] },
     io: { title: tr("Import & Export"), icon: sorell ? 'swap' : 'doc', keys: 'text pdf songbook json export import', build: () => [
-      h('div', { class: 'form-group' },
-        actionRow(tr("Aus Text erstellen (Apple Notizen …)"), () => { closeAll(); importFlow(); }, { iconName: 'magic' }),
-        actionRow(tr("Alle Songs als JSON exportieren"), async () => { const f = await exportSongsFile(songs); offerFile(f.blob, f.filename, { title: tr("Songs-Datei") }); }, { iconName: 'download' }),
-        actionRow(tr("Songbook als PDF …"), () => { closeAll(); openSongbook(); }, { iconName: 'doc' })),
+      tileRow([
+        [tr("Aus Text"), 'magic', () => { closeAll(); importFlow(); }, tr("Aus Text erstellen (Apple Notizen …)")],
+        [tr("Alle als JSON"), 'download', async () => { const f = await exportSongsFile(songs); offerFile(f.blob, f.filename, { title: tr("Songs-Datei") }); }, tr("Alle Songs als JSON exportieren")],
+        [tr("Songbook"), 'doc', () => { closeAll(); openSongbook(); }, tr("Songbook als PDF …")],
+      ]),
       note(tr("Du siehst eine Vorschau, bevor ein neuer Song gespeichert wird. Einzelne Songs teilst du über ihr Menü."), tr("Mit Vorschau vor dem Speichern."), { tag: 'p', cls: 'form-foot' }),
     ] },
     ai: { title: tr('KI-Funktionen'), icon: 'magic', keys: tr("gemini schlüssel modell"), sub: aiConfig().key ? (sorell ? tr("An") : tr("Aktiv")) : tr("Aus"), build: () => [aiSettings()] },
     info: { title: tr("Über Plekto"), icon: 'info', keys: tr("version neuigkeiten beispiel offline datenformat"), sub: version, build: () => [
+      tileRow([
+        [tr("Neuigkeiten"), 'star', openNews, tr("Neuigkeiten (Version {0})", NEWS[0].v)],
+        [tr("QR App"), 'app', () => openQr(tr("Plekto-App"), appUrl(), sx(tr("Mit der Kamera scannen – Plekto öffnet sich direkt im Browser. Auf dem iPhone dann „Teilen → Zum Home-Bildschirm“ wählen."), tr("Scannen, Plekto öffnet sich. Dann „Zum Home-Bildschirm“."))), tr("QR-Code zur App")],
+        [tr("QR Website"), 'globe', () => openQr(tr("Plekto-Website"), SITE_URL, sx(tr("Mit der Kamera scannen, um die Plekto-Website zu öffnen."), tr("Scannen, die Website öffnet sich."))), tr("QR-Code zur Website")],
+        [tr("Website"), 'open', () => window.open(SITE_URL, '_blank', 'noopener'), tr("Website öffnen")],
+      ]),
       h('div', { class: 'form-group' },
-        actionRow(tr("Neuigkeiten (Version {0})", NEWS[0].v), openNews, { iconName: 'star' }),
         formRow(tr("App-Version"), h('span', { class: 'muted' }, version), null, 'tag'),
         formRow(tr("Datenformat"), h('span', { class: 'muted' }, 'v' + db.DATA_VERSION), null, 'doc'),
         formRow(tr("Offline verfügbar"), h('span', { class: 'muted' }, offlineReady ? tr("Ja") : tr("Noch nicht")), null, 'check'),
@@ -1165,10 +1177,6 @@ async function openSettings() {
           }, { danger: true, iconName: 'trash' })
           : actionRow(tr("Beispiel-Songs hinzufügen"), async () => { await seedSamples(); toast(tr("Beispiel-Songs hinzugefügt")); refresh(); }, { iconName: 'music' })),
       note(tr("Keine Konten, keine Cloud. Alle Songs liegen ausschließlich in der lokalen Datenbank dieses Geräts. Nur wenn du eine KI-Funktion benutzt, wird der jeweils abgeschickte Text an Google Gemini gesendet."), tr("Alles lokal. KI-Texte gehen an Google."), { tag: 'p', cls: 'form-foot' }),
-      h('div', { class: 'form-group' },
-        actionRow(tr("QR-Code zur App"), () => openQr(tr("Plekto-App"), appUrl(), sx(tr("Mit der Kamera scannen – Plekto öffnet sich direkt im Browser. Auf dem iPhone dann „Teilen → Zum Home-Bildschirm“ wählen."), tr("Scannen, Plekto öffnet sich. Dann „Zum Home-Bildschirm“."))), { iconName: 'app' }),
-        actionRow(tr("QR-Code zur Website"), () => openQr(tr("Plekto-Website"), SITE_URL, sx(tr("Mit der Kamera scannen, um die Plekto-Website zu öffnen."), tr("Scannen, die Website öffnet sich."))), { iconName: 'globe' }),
-        actionRow(tr("Website öffnen"), () => window.open(SITE_URL, '_blank', 'noopener'), { iconName: 'open' })),
     ] },
   };
   // Ordner und Ordner-Zuordnungen aus der neuesten passenden Sicherung zurückholen (ändert sonst nichts)

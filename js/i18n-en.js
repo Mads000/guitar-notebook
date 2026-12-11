@@ -1704,4 +1704,12 @@ export default {
   "Gelöscht": "Deleted",
   "zuletzt gelöscht papierkorb": "recently deleted trash",
   "Einstellungen am Handy: Darstellung, Sync, Backups und Gelöscht stehen oben als Kacheln, wie in den Menüs. Ein roter Punkt auf „Backups“ heißt: Es ist Zeit für eine neue Backup-Datei.": "Settings on the phone: Display, Sync, Backups and Deleted sit on top as tiles, like in the menus. A red dot on “Backups” means it’s time for a new backup file.",
+  "Per Mail": "By mail",
+  "Notfall­paket": "Emer­gency pack",
+  "Alle als JSON": "All as JSON",
+  "Songbook": "Songbook",
+  "QR App": "QR app",
+  "QR Website": "QR website",
+  "Website": "Website",
+  "Auch in den Unterseiten der Einstellungen stehen die Aktionen jetzt als Kacheln oben: Backups (Als Datei, Per Mail, Importieren, Notfallpaket), Instrumente (Stimmgerät, Akkorde), Import & Export und Über Plekto.": "Settings sub-pages now show their actions as tiles on top too: Backups (as file, by mail, import, emergency pack), Instruments (tuner, chords), Import & Export and About Plekto.",
 };
