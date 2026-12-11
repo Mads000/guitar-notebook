@@ -147,7 +147,8 @@ export async function showEditor(song, { mount, goHome, setlist = null, sidebar 
     if (mode !== 'view' || !tapNext) return;
     if (e.target.closest(tr("button, a, input, textarea, select, label, [role=\"button\"], .chord-card, .sv-chords-wrap"))) return;
     if (String(window.getSelection?.() || '')) return;
-    const sec = e.target.closest('.sv-sec');
+    // Der Songtext unten blättert genauso wie ein Abschnitt
+    const sec = e.target.closest('.sv-sec, .sv-lyrics');
     if (!sec) return;
     // Sichtbarer Bereich: unter Kopfleiste und fixierten Griffen, über der Abschnittsleiste
     const vr = view.getBoundingClientRect();
@@ -161,7 +162,7 @@ export async function showEditor(song, { mount, goHome, setlist = null, sidebar 
       step = Math.min(r.bottom - bottom, page);
     } else {
       // Abschnitt ist ganz zu sehen: Der nächste rückt nach oben, damit weiteres Tippen nicht ins Leere geht
-      const list = secEls();
+      const list = [...secEls(), ...main.querySelectorAll('.sv-lyrics')];
       const next = list[list.indexOf(sec) + 1];
       if (!next) return;
       step = Math.min(next.getBoundingClientRect().top - top, page);

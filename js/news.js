@@ -6,7 +6,7 @@ import { h, sheet, icon } from './ui.js';
 
 export const NEWS = [
   { v: '1.49', date: tr("Dezember 2026"), title: tr("Antippen blättert weiter"), items: [
-    tr("Beim Spielen reicht ein Tipp irgendwo in den Song, auch auf einen Tab oder eine lange Akkordliste: Plekto blättert eine Seite weiter. Ist ein Abschnitt zu Ende, rückt der nächste nach oben."),
+    tr("Beim Spielen reicht ein Tipp irgendwo in den Song, auch auf einen Tab oder eine lange Akkordliste: Plekto blättert eine Seite weiter. Ist ein Abschnitt zu Ende, rückt der nächste nach oben. Das gilt auch für den Songtext unten."),
     tr("Dafür öffnet ein Tipp auf einen Akkordnamen nicht mehr das große Griffbild. Das geht weiter über die Griffbilder oben. Ausschalten kannst du das Blättern unter „···“ → Darstellung & Tonart."),
   ] },
   { v: '1.48', date: tr("Dezember 2026"), title: tr("Bessere Suche und Songtext auf Wunsch"), items: [
