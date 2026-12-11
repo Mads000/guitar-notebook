@@ -1691,5 +1691,5 @@ export default {
   "Neu beim Bearbeiten unter „···“: „Akkorde aufräumen“. Lange Akkordreihen werden wie beim Import zu Mustern zusammengefasst, z. B. „G D Em C ×4“ plus abweichender Schluss. Läuft ohne KI und lässt sich mit ↶ rückgängig machen.": "New while editing under “···”: “Tidy up chords”. Long chord lists are grouped into patterns like on import, e.g. “G D Em C ×4” plus a different ending. Works without AI and can be undone with ↶.",
   "Griffkarte, Notizen und Songtext haben jetzt dieselben Ecken wie die Abschnitte.": "Chord card, notes and lyrics now have the same corners as the sections.",
   "Ganze Folge {0}× spielen": "Play the whole progression {0}×",
-  "Wird eine Akkordfolge mehrmals gespielt, fasst eine Klammer links alle Akkorde zusammen, und „×3“ steht gefüllt oben rechts – nicht mehr nur beim letzten Akkord.": "When a progression is played several times, a bracket on the left groups all its chords and a filled “×3” sits at the top right – no longer only next to the last chord.",
+  "Wird eine Akkordfolge mehrmals gespielt, fasst eine Klammer links alle Akkorde zusammen, und „×3“ sitzt mittig auf der Klammer – nicht mehr nur beim letzten Akkord.": "When a progression is played several times, a bracket on the left groups all its chords and “×3” sits in the middle of the bracket – no longer only next to the last chord.",
 };

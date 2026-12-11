@@ -8,7 +8,7 @@ export const NEWS = [
   { v: '1.57', date: tr("Dezember 2026"), title: tr("Akkorde aufräumen"), items: [
     tr("Neu beim Bearbeiten unter „···“: „Akkorde aufräumen“. Lange Akkordreihen werden wie beim Import zu Mustern zusammengefasst, z. B. „G D Em C ×4“ plus abweichender Schluss. Läuft ohne KI und lässt sich mit ↶ rückgängig machen."),
     tr("Griffkarte, Notizen und Songtext haben jetzt dieselben Ecken wie die Abschnitte."),
-    tr("Wird eine Akkordfolge mehrmals gespielt, fasst eine Klammer links alle Akkorde zusammen, und „×3“ steht gefüllt oben rechts – nicht mehr nur beim letzten Akkord."),
+    tr("Wird eine Akkordfolge mehrmals gespielt, fasst eine Klammer links alle Akkorde zusammen, und „×3“ sitzt mittig auf der Klammer – nicht mehr nur beim letzten Akkord."),
   ] },
   { v: '1.56', date: tr("Dezember 2026"), title: tr("Songtext am PC und quer daneben"), items: [
     tr("Am PC und auf großen Bildschirmen steht der Songtext rechts neben den Akkorden und scrollt für sich. So hast du beides gleichzeitig im Blick. Am Handy auch, wenn du es quer hältst; hochkant bleibt er unten."),
