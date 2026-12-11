@@ -1220,9 +1220,24 @@ async function openSettings() {
       navRow(PAGES.info)]],
   ];
   const groups = GROUPS.map(([, rows]) => rows);
+  // Plekto am Handy: die vier meistgenutzten Seiten als Kacheln oben, wie in den Menüs; in der Liste stehen sie dann nicht mehr
+  const phoneTiles = sorell && !desk;
+  const tile = (label, iconName, onClick, keys = '', warn = false) => {
+    const b = h('button', { class: 'as-tile set-tile' + (warn ? ' warn' : ''), onClick }, icon(iconName), h('span', null, label));
+    b.dataset.keys = keys;
+    return b;
+  };
+  const tiles = phoneTiles ? [
+    tile(PAGES.look.title, PAGES.look.icon, (e) => openPage(PAGES.look, e.currentTarget), PAGES.look.keys),
+    tile(tr("Sync"), 'sync', () => openSync({ onDone: async () => { await loadUserChords(); refresh(); } }), 'sync geräte'),
+    tile(PAGES.backup.title, PAGES.backup.icon, (e) => openPage(PAGES.backup, e.currentTarget), PAGES.backup.keys, PAGES.backup.warn),
+    tile(tr("Gelöscht"), 'trash', () => openTrash(() => refresh()), tr("zuletzt gelöscht papierkorb")),
+  ] : [];
+  const tileBox = phoneTiles && h('div', { class: 'as-tiles set-tiles', style: '--n:4' }, tiles);
+  const tiled = new Set(phoneTiles ? [PAGES.look.row, PAGES.backup.row, GROUPS[1][1][0], GROUPS[1][1][3]] : []);
   const navBox = desk ? h('nav', { class: 'form-group set-nav' }, GROUPS.map(([title, rows]) => [h('div', { class: 'set-nav-cap' }, title), rows])) : null;
   // Plekto am Handy: Suchfeld filtert die Zeilen (auch nach Begriffen auf der jeweiligen Seite)
-  const groupEls = sorell && !desk ? GROUPS.map(([title, rows]) => h('section', { class: 'set-group' }, label(title), h('div', { class: 'form-group' }, rows))) : [];
+  const groupEls = sorell && !desk ? GROUPS.map(([title, rows]) => h('section', { class: 'set-group' }, label(title), h('div', { class: 'form-group' }, rows.filter((r) => !tiled.has(r))))) : [];
   const findIn = h('input', { type: 'search', placeholder: tr("Einstellung suchen"), 'aria-label': tr("Einstellung suchen"), autocomplete: 'off', enterkeyhint: 'search' });
   findIn.addEventListener('input', () => {
     const q = findIn.value.trim().toLowerCase();
@@ -1235,6 +1250,9 @@ async function openSettings() {
       }
       g.hidden = !any;
     }
+    let anyTile = false;
+    for (const t of tiles) { const hit = !q || t.textContent.toLowerCase().includes(q) || t.dataset.keys.includes(q); t.hidden = !hit; anyTile = anyTile || hit; }
+    if (tileBox) { tileBox.hidden = !anyTile; tileBox.style.setProperty('--n', String(Math.max(1, tiles.filter((t) => !t.hidden).length))); }
   });
   findIn.addEventListener('keydown', (e) => { if (e.key === 'Enter') findIn.blur(); });
   const body = desk
@@ -1243,6 +1261,7 @@ async function openSettings() {
       ? h('div', { class: 'set-home' },
         h('div', { class: 'set-top' }, backBtn(() => closeAll()), h('h1', { class: 'set-big' }, tr("Einstellungen"))),
         h('label', { class: 'set-find' }, icon('search', 'small'), findIn),
+        tileBox,
         groupEls,
         h('p', { class: 'set-version' }, tr("Plekto {0}", version)),
         fileInput)
