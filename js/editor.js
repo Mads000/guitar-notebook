@@ -241,7 +241,7 @@ export async function showEditor(song, { mount, goHome, setlist = null, sidebar 
     // Breite ohne getBoundingClientRect: Beim Hereinschieben der Seite (Animation) wären die Werte verschoben
     const width = main.clientWidth;
     if (width < (landscape ? 520 : 860)) return;
-    const w = Math.round(Math.min(440, Math.max(230, width * (landscape ? 0.4 : 0.34))));
+    const w = Math.round(Math.min(480, Math.max(230, width * (landscape ? 0.4 : 0.38))));
     const jumpTop = view.classList.contains('has-jump') && jump.offsetHeight ? jump.getBoundingClientRect().top : window.innerHeight;
     const probe = h('div', { style: 'position:fixed;visibility:hidden;padding-right:var(--sar)' });
     document.body.append(probe);
