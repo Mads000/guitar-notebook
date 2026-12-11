@@ -192,7 +192,7 @@ export function songView(song, tabs, { tapScroll = false, media, pinned = false,
   const songPlay = String(song.play || '').trim();
   const withPlay = (b) => (songPlay && !String(b.play || '').trim() ? { ...b, play: songPlay } : b);
   const block = (b, sec) => {
-    if (b.type === 'chords') return b.items.length && !chordsShownInText(sec) ? h('div', { class: 'sv-block' }, progressionView(withPlay(b), inst, labels, layout, { viewing: true })) : null;
+    if (b.type === 'chords') return b.items.length && !chordsShownInText(sec) ? h('div', { class: 'sv-block' }, progressionView(withPlay(b), inst, labels, layout, { viewing: true, repInHead: !!headRep(sec) })) : null;
     if (b.type === 'strum') return b.strokes.length ? h('div', { class: 'sv-block' }, strumView(b)) : null;
     if (b.type === 'tab') {
       const t = tabs.get(b.tabId);
@@ -237,6 +237,13 @@ export function songView(song, tabs, { tapScroll = false, media, pinned = false,
     return progs.length === 1 ? String(withPlay(progs[0]).play || '').trim() : '';
   };
 
+  // Plekto: Wird die einzige Akkordfolge mehrmals gespielt, steht „×n“ im Kopf neben dem Strumming (oder an dessen Stelle)
+  const headRep = (sec) => {
+    if (!isSorell() || chordsShownInText(sec)) return 0;
+    const progs = sec.blocks.filter((b) => b.type === 'chords' && b.items.length);
+    return progs.length === 1 && progs[0].repeat > 1 ? progs[0].repeat : 0;
+  };
+
   const chordBar = (chords.length > 0 || missing.length > 0) && h('div', { class: 'sv-chords-wrap' + (pinned ? ' pinned' : '') },
     h('div', { class: 'sv-chords-cap s-only', 'aria-hidden': 'true' }, tr("Akkorde")),
     h('div', { class: 'sv-chords' }, chords.map(({ it, ch }) => {
@@ -269,7 +276,7 @@ export function songView(song, tabs, { tapScroll = false, media, pinned = false,
     top,
     // Auf dem iPad (quer) und am PC stehen die Abschnitte in zwei Spalten nebeneinander
     masonry(h('div', { class: 'sv-secs' }, song.sections.map((sec, i) => h('section', { class: 'sv-sec' + (headPlay(sec) ? ' play-in-head' : ''), 'data-idx': i, 'data-kind': sectionKind(sec.name) || null, 'data-wide': isWide(sec) ? '1' : null },
-      h('button', { class: 'sv-sec-name', 'aria-expanded': 'true', onClick: (e) => { const s = e.currentTarget.parentElement; const c = s.classList.toggle('collapsed'); e.currentTarget.setAttribute('aria-expanded', String(!c)); } }, icon('chevron', 'small sec-chev c-only'), icon('bars', 'small sec-bars s-only'), h('span', { class: 'sec-label' }, sec.name), h('span', { class: 'sec-info s-only' }, headPlay(sec)), icon('fold', 'small sec-fold s-only')),
+      h('button', { class: 'sv-sec-name', 'aria-expanded': 'true', onClick: (e) => { const s = e.currentTarget.parentElement; const c = s.classList.toggle('collapsed'); e.currentTarget.setAttribute('aria-expanded', String(!c)); } }, icon('chevron', 'small sec-chev c-only'), icon('bars', 'small sec-bars s-only'), h('span', { class: 'sec-label' }, sec.name), h('span', { class: 'sec-info s-only' }, headPlay(sec)), headRep(sec) ? h('span', { class: 'sec-rep repeat-badge s-only', 'aria-label': tr("{0}× spielen", headRep(sec)) }, '×' + headRep(sec)) : null, icon('fold', 'small sec-fold s-only')),
       secBody(byKind(sec.blocks).map((b) => block(b, sec))))))),
     !song.sections.length && h('p', { class: 'hint' }, sx(tr("Dieser Song hat noch keine Abschnitte. Wechsle zu „Bearbeiten“, um etwas hinzuzufügen."), tr("Noch keine Abschnitte."))),
     // Songtext nur auf Wunsch (Schalter in den Details), immer ganz unten unter allen Abschnitten

@@ -17,34 +17,29 @@ export function durLabel(d) {
 // Über der Liste steht die Spielweise für die ganze Folge (block.play), z. B. das Anschlagmuster.
 // labels: optional Map(Griff-ID → „C#m (2)“), damit mehrere Varianten unterscheidbar sind
 // layout: 'inline' = Akkorde nebeneinander, 'rows' = jeder Akkord auf einer eigenen Zeile
-// viewing: Song-Ansicht. Im Plekto-Design steht „×2“ dort in der Zeile des letzten Akkords, sonst als Letztes in der Folge.
-export function progressionView(block, inst = 'guitar', labels = null, layout = 'rows', { viewing = false } = {}) {
+// viewing: Song-Ansicht. Im Plekto-Design steht „×2“ (Wiederholung der ganzen Folge) im Abschnittskopf neben dem Strumming
+// (repInHead, siehe songview.js). Geht das nicht (mehrere Folgen im Abschnitt), steht „×2“ hinter dem letzten Akkord.
+// Keine Klammern mehr (seit 1.58.5).
+export function progressionView(block, inst = 'guitar', labels = null, layout = 'rows', { viewing = false, repInHead = false } = {}) {
   if (!block.items.length) return h('div', { class: 'prog empty-hint' }, tr("Tippen, um Akkorde hinzuzufügen"));
   const badge = () => h('span', { class: 'repeat-badge', title: tr("Ganze Folge wiederholen") }, '×' + block.repeat);
-  const near = isSorell() && block.repeat > 1;
-  // Song-Ansicht, Akkorde untereinander: Die Wiederholung gilt für die ganze Folge. Eine Klammer links fasst alle
-  // Akkorde zusammen, „×3“ steht gefüllt oben rechts – nicht mehr nur beim letzten Akkord.
-  // Nur ein Akkord: keine Klammer, die Anzahl steht direkt dahinter
-  const group = near && viewing && layout !== 'inline' && block.items.length > 1;
-  const inRow = near && viewing && layout !== 'inline' && block.items.length === 1;
+  const near = isSorell() && block.repeat > 1 && !repInHead;
+  // Akkorde untereinander in der Song-Ansicht: „×n“ in der Zeile des letzten Akkords
+  const inRow = near && viewing && layout !== 'inline';
   const list = h('div', { class: 'prog-list' + (layout === 'inline' ? ' inline' : '') }, block.items.map((it, i) => {
     const ch = findChord(it.name, it.chordId, inst);
     const label = (ch && labels?.get(ch.id)) || it.name;
     const m = label.match(/^(.*) \((\d+)\)$/);
     return h('div', { class: 'pl-row' },
-      h('span', { class: 'prog-chord pl-chord' + (ch ? '' : ' nodiagram'), 'data-name': it.name, 'data-chord': ch?.id || null, style: group ? `grid-row:${i + 1}` : null },
+      h('span', { class: 'prog-chord pl-chord' + (ch ? '' : ' nodiagram'), 'data-name': it.name, 'data-chord': ch?.id || null },
         h('b', null, m ? m[1] : label, m && h('sup', { class: 'prog-var', 'aria-label': tr("Variante {0}", m[2]) }, m[2]))),
-      // Mit Klammer: feste Zeile je Akkord, damit die Linie unter der Klammer durchlaufen kann
-      h('span', { class: 'pl-note', style: group ? `grid-row:${i + 1}` : null }, it.note || '', it.note && durLabel(it.dur) && ' · ', durLabel(it.dur) && h('span', { class: 'pl-dur' }, durLabel(it.dur)), it.rep > 1 && h('span', { class: 'pl-rep' }, '×' + it.rep), inRow && i === block.items.length - 1 && badge()));
+      h('span', { class: 'pl-note' }, it.note || '', it.note && durLabel(it.dur) && ' · ', durLabel(it.dur) && h('span', { class: 'pl-dur' }, durLabel(it.dur)), it.rep > 1 && h('span', { class: 'pl-rep' }, '×' + it.rep), inRow && i === block.items.length - 1 && badge()));
   }));
-  if (near && !group && !inRow) list.append(badge());
-  // Klammer knapp rechts neben den Akkorden: eigene Spalte über alle Zeilen, „×3“ daneben (CSS: .rep-bracket)
-  if (group) list.append(h('span', { class: 'rep-bracket', style: `grid-row: 1 / span ${block.items.length}`, 'aria-label': tr("Ganze Folge {0}× spielen", block.repeat) },
-    h('span', { class: 'repeat-badge' }, '×' + block.repeat)));
+  if (near && !inRow) list.append(badge());
   return h('div', { class: 'prog-block' },
     block.name && h('div', { class: 'prog-name' }, block.name),
     block.play && h('div', { class: 'prog-play' }, block.play),
-    h('div', { class: 'prog-wrap' }, list, !near && block.repeat > 1 && badge()));
+    h('div', { class: 'prog-wrap' }, list, !isSorell() && block.repeat > 1 && badge()));
 }
 
 // Mehrere Akkorde auf einmal: „G D Em C“, „Fm → Db → Ab“, „Am, F, C“

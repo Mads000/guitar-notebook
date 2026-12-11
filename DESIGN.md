@@ -21,7 +21,7 @@ Abschnitte auf großen Bildschirmen, App-Größe und Vibration.
 ## 2. Farbe
 
 - **Farbe nur für Abschnittsarten** (Verse, Chorus, Bridge …): Punkt, Fortschrittsbalken, Abschnittsleiste unten.
-- **Alles Hilfsmäßige ist grau**: Wiederholungs-Klammer, Leserichtungs-Pfeile, Linien, Hinweistexte.
+- **Alles Hilfsmäßige ist grau**: Leserichtungs-Pfeile, Linien, Hinweistexte.
 - **Schwarz** für Hauptaktionen (Fertig, +) und Auswahl. Keine bunten Knöpfe.
 
 ## 3. Formen
@@ -35,7 +35,7 @@ Abschnitte auf großen Bildschirmen, App-Größe und Vibration.
 - Akkorde in **Monospace**, untereinander mit feiner Linie zwischen den Zeilen.
 - **„×n“ immer im gleichen Kästchen** (Rahmen, kein Füllen):
   - einzelner Akkord: direkt dahinter,
-  - ganze Folge (untereinander): **graue Klammer knapp rechts** neben den Akkorden, „×n“ daneben; die Linien laufen unter der Klammer durch.
+  - ganze Folge: **„×n“ im Abschnittskopf** rechts neben dem Strumming, ohne Strumming an dessen Stelle. Keine Klammern. Hat ein Abschnitt mehrere Akkordfolgen, steht „×n“ hinter dem letzten Akkord der jeweiligen Folge.
 - Im Querformat laufen Akkorde in Spalten; feine graue **→** zeigen die Leserichtung.
 
 ## 5. Lesen beim Spielen

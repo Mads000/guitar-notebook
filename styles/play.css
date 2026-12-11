@@ -51,15 +51,12 @@
 .sv-songplay-cap { font-size: 11px; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; color: var(--muted, #6b6b6b); }
 .sv-songplay-val { font-family: var(--mono, ui-monospace, monospace); font-size: calc(15px * var(--vs, 1)); font-weight: 600; letter-spacing: 0.06em; white-space: pre-wrap; }
 
-/* ---------- Wiederholung einer ganzen Folge (Akkorde untereinander) ----------
-   Graue Klammer knapp rechts neben den Akkorden, „×3“ daneben wie bei einem einzelnen Akkord.
-   Die Zeilenlinien laufen unter der Klammer durch (feste Zeilen, siehe progression.js). */
-:root .song-view .prog-list:not(.inline):has(> .rep-bracket) { grid-template-columns: minmax(54px, max-content) auto minmax(0, 1fr); }
-.song-view .prog-list:not(.inline):has(> .rep-bracket) .pl-chord { grid-column: 1; }
-.song-view .prog-list:not(.inline):has(> .rep-bracket) .pl-note { grid-column: 2 / 4; }
-.song-view .prog-list .rep-bracket { grid-column: 2; z-index: 1; position: relative; display: flex; align-items: center; margin: 7px 12px 7px 2px; padding-left: 14px; pointer-events: none; }
-.song-view .prog-list .rep-bracket::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 7px; border: 1.5px solid var(--muted, #8a8a8a); border-left: 0; border-radius: 0 4px 4px 0; opacity: 0.6; }
-:root .song-view .prog-list .rep-bracket > .repeat-badge { margin: 0; background: var(--surface, var(--bg, #fff)); }
+/* ---------- Wiederholung im Abschnittskopf ----------
+   „×4“ steht rechts neben dem Strumming; ohne Strumming an dessen Stelle (mit derselben Trennlinie). */
+:root[data-design="sorell"][data-design] .song-view .sv-sec-name .sec-rep { flex: none; margin-top: 0; margin-bottom: 0; margin-left: 8px; letter-spacing: 0.02em; }
+:root[data-design="sorell"][data-design] .song-view .sv-sec-name .sec-info:empty + .sec-rep { margin-left: 8px; }
+:root[data-design="sorell"][data-design] .song-view .sv-sec-name .sec-info:not(:empty):has(+ .sec-rep) { margin-right: 0; }
+:root[data-design="sorell"][data-design] .song-view .sv-sec-name .sec-rep { margin-right: auto; }
 
 /* ---------- Einheitliche Ecken: Griffkarte, Notizen und Songtext wie die Abschnitte ---------- */
 :root[data-design="sorell"][data-design] .song-view .sv-chords-wrap, :root[data-design="sorell"][data-design] .song-view .sv-chords-wrap:not(.pinned),
@@ -97,9 +94,6 @@
   :root[data-design="sorell"][data-design] .song-view .prog-list:not(.inline) .pl-row > * { border-top: 0 !important; min-height: 0 !important; }
   :root[data-design="sorell"][data-design] .song-view .prog-list:not(.inline) .pl-note { margin-left: 4px; }
   :root[data-design="sorell"][data-design] .song-view .prog-list:not(.inline) .pl-row:not(:last-child)::after { content: "→"; margin: 0 auto; padding-right: 8px; font-family: var(--font-ui, sans-serif); font-size: 12px; line-height: 1; color: var(--muted, #8a8a8a); opacity: 0.45; pointer-events: none; }
-  /* Wiederholung: in Spalten keine Klammer, „×4“ steht als letztes Feld hinter dem letzten Akkord */
-  :root[data-design="sorell"][data-design] .song-view .prog-list:not(.inline) > .rep-bracket { grid-row: auto !important; grid-column: auto; margin: 0; padding-left: 0; align-self: center; justify-self: start; }
-  :root[data-design="sorell"][data-design] .song-view .prog-list:not(.inline) > .rep-bracket::before { display: none; }
   :root[data-design="sorell"][data-design] .sec-jump { height: 36px; padding: 0 3px; bottom: calc(6px + var(--sab, 0px)); }
   :root[data-design="sorell"][data-design] .sec-jump .sj-btn { width: 32px; height: 32px; }
   :root[data-design="sorell"][data-design] .sj-chip, :root[data-design="sorell"][data-design] .sj-chips.short .sj-chip { height: 28px; font-size: 13px; }

@@ -1712,4 +1712,5 @@ export default {
   "QR Website": "QR website",
   "Website": "Website",
   "Auch in den Unterseiten der Einstellungen stehen die Aktionen jetzt als Kacheln oben: Backups (Als Datei, Per Mail, Importieren, Notfallpaket), Instrumente (Stimmgerät, Akkorde), Import & Export und Über Plekto.": "Settings sub-pages now show their actions as tiles on top too: Backups (as file, by mail, import, emergency pack), Instruments (tuner, chords), Import & Export and About Plekto.",
+  "Keine Klammern mehr bei Wiederholungen: „×4“ steht jetzt im Abschnittskopf neben dem Strumming, ohne Strumming an derselben Stelle. Hat ein Abschnitt mehrere Akkordfolgen, steht „×4“ hinter dem letzten Akkord.": "No more brackets for repeats: “×4” now sits in the section header next to the strumming, or in its place if there is none. If a section has several chord progressions, “×4” follows the last chord.",
 };
