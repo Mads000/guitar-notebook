@@ -29,10 +29,10 @@ export function hash(str) {
 }
 const hv = (v) => hash(canon(v ?? null, VOLATILE));
 
-export const SONG_FIELDS = ['title', 'artist', 'instrument', 'tuning', 'capo', 'bpm', 'timeSig', 'notes', 'sample', 'favorite', 'folder', 'chordLayout', 'transposed', 'simplified', 'reharmonized', 'tags', 'versionOf', 'versionName'];
+export const SONG_FIELDS = ['title', 'artist', 'instrument', 'tuning', 'capo', 'bpm', 'timeSig', 'notes', 'sample', 'favorite', 'folder', 'chordLayout', 'transposed', 'simplified', 'reharmonized', 'tags', 'versionOf', 'versionName', 'showLyrics'];
 // Hier fragt niemand nach: Es gilt die zuletzt geänderte Version des Songs.
-const LATEST_WINS = new Set(['favorite', 'folder', 'sample', 'chordLayout', 'transposed', 'simplified', 'reharmonized', 'tags', 'versionOf', 'versionName']);
-const OPTIONAL_FIELDS = new Set(['chordLayout', 'transposed', 'simplified', 'reharmonized', 'tags', 'versionOf', 'versionName']);
+const LATEST_WINS = new Set(['favorite', 'folder', 'sample', 'chordLayout', 'transposed', 'simplified', 'reharmonized', 'tags', 'versionOf', 'versionName', 'showLyrics']);
+const OPTIONAL_FIELDS = new Set(['chordLayout', 'transposed', 'simplified', 'reharmonized', 'tags', 'versionOf', 'versionName', 'showLyrics']);
 const FIELD_LABEL = { title: tr("Titel"), artist: tr("Künstler"), instrument: tr("Instrument"), tuning: tr("Stimmung"), capo: tr("Capo"), bpm: tr("Tempo"), timeSig: tr("Taktart"), notes: tr("Notizen") };
 export const ID_STORES = ['chords', 'patterns', 'folders', 'setlists'];
 const STORE_LABEL = { chords: tr("Griff"), patterns: tr("Muster"), folders: tr("Ordner"), setlists: tr("Setlist") };

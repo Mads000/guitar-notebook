@@ -173,12 +173,20 @@ export function progressionEditor(block, song, { state, onChange, onDone }) {
     }
     input.placeholder = it ? tr("{0} ersetzen durch …", it.name) : tr("Akkord, z. B. Am");
 
-    // Zuerst die Griffe des Songs (inkl. Varianten), dann gängige Akkorde
+    // Zuerst die Griffe des Songs (inkl. Varianten), dann gängige Akkorde.
+    // Die Reihenfolge wird beim Öffnen festgelegt und bleibt danach stehen: Ein benutzter Akkord rutscht nicht
+    // mehr nach vorne, sonst verschieben sich die Knöpfe unter dem Finger. Neue Song-Griffe kommen hinten dazu.
     const own = songChordList(song, inst);
-    const rest = commonNames(inst).filter((n) => !own.some((x) => x.name === n)).slice(0, Math.max(0, 18 - own.length));
-    quick.replaceChildren(
-      ...own.map((x) => h('button', { class: 'pill', onClick: () => apply([x.name], x.ch.builtin ? undefined : x.ch.id) }, x.label)),
-      ...rest.map((n) => h('button', { class: 'pill', onClick: () => apply([n]) }, n)));
+    const entries = [
+      ...own.map((x) => ({ key: 'g:' + (x.ch.builtin ? x.name : x.ch.id), label: x.label, go: () => apply([x.name], x.ch.builtin ? undefined : x.ch.id) })),
+      ...commonNames(inst).filter((n) => !own.some((x) => x.name === n && x.ch.builtin)).map((n) => ({ key: 'g:' + n, label: n, go: () => apply([n]) })),
+    ];
+    const byKey = new Map();
+    for (const e of entries) if (!byKey.has(e.key)) byKey.set(e.key, e);
+    if (!state.quick) state.quick = [...byKey.keys()].slice(0, Math.max(18, own.length));
+    for (const k of byKey.keys()) if (!state.quick.includes(k) && own.some((x) => 'g:' + (x.ch.builtin ? x.name : x.ch.id) === k)) state.quick.push(k);
+    quick.replaceChildren(...state.quick.map((k) => byKey.get(k)).filter(Boolean)
+      .map((e) => h('button', { class: 'pill', onClick: e.go }, e.label)));
   }
 
   // ---------- Ziehen: gedrückt halten, dann an die neue Stelle schieben ----------

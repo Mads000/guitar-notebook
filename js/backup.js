@@ -179,6 +179,7 @@ export function normSong(s) {
     ...(int(s.transposed, -11, 11, 0) ? { transposed: int(s.transposed, -11, 11, 0) } : {}),
     ...(s.simplified === true ? { simplified: true } : {}),
     ...(s.reharmonized === true ? { reharmonized: true } : {}),
+    ...(s.showLyrics === true ? { showLyrics: true } : {}),
     // Schlagworte und Versionen: nur gespeichert, wenn gesetzt
     ...(normTags(s.tags).length ? { tags: normTags(s.tags) } : {}),
     ...(hasId(s.versionOf) && s.versionOf !== s.id ? { versionOf: s.versionOf.slice(0, 100) } : {}),

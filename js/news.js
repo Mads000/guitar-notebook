@@ -5,6 +5,14 @@ import * as db from './storage.js';
 import { h, sheet, icon } from './ui.js';
 
 export const NEWS = [
+  { v: '1.48', date: tr("Dezember 2026"), title: tr("Bessere Suche und Songtext auf Wunsch"), items: [
+    tr("Die Suche versteht Stichwörter: „Gitarre“, „Ukulele“, „Capo“ (auch „Capo 2“ oder „ohne Capo“), „Favoriten“, „Tabs“, „Songtext“ sowie deine Schlagworte und Ordner. Kombinieren geht auch, z. B. „Oasis Capo“. Beim Suchen erscheinen darunter Chips zum Antippen."),
+    tr("Treffer sind jetzt sinnvoll sortiert: Titel, die mit dem Suchwort anfangen, stehen oben. Ein einzelner Buchstabe findet nur noch Titel und Künstler, die damit anfangen. Umlaute und ein kleiner Tippfehler sind egal."),
+    tr("Neu in den Details eines Songs: „Songtext anzeigen“. Der Text wird aus dem Internet geladen (LRCLIB, ohne KI) und steht ganz unten unter den Abschnitten. Er wird nicht im Song oder im Backup gespeichert. Schnell ein- und ausblenden geht auch im Menü „···“ beim Ansehen."),
+    tr("Akkorde eingeben: Die Akkord-Knöpfe springen nicht mehr. Ein benutzter Akkord bleibt an seinem Platz, so tippst du nicht mehr daneben."),
+    tr("Ein leerer Abschnitt zeigt direkt „+ Akkorde“ – ein Tipp und du gibst Akkorde ein. Tab und Notiz stehen klein daneben."),
+    tr("Beim Bearbeiten stehen „+ Version“ und „+ Schlagwort“ in einer Zeile, damit die Akkorde weiter oben beginnen."),
+  ] },
   { v: '1.47', date: tr("November 2026"), title: tr("KI stabiler, Video-Prompt und lange Videos"), items: [
     tr("Die KI bricht seltener ab: Ist Gemini kurz überlastet, die Verbindung weg oder das Minutenlimit erreicht, versucht Plekto es automatisch noch einmal – bei Überlastung zur Not mit Gemini Flash-Lite. Wechselst du während der Anfrage kurz die App, macht Plekto danach weiter."),
     tr("Auch lange YouTube-Videos lassen sich jetzt auswerten. Ist ein Video zu lang für das Kontingent, schaut die KI automatisch weniger Bilder pro Sekunde an – der Ton bleibt vollständig."),

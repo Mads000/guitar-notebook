@@ -8,6 +8,7 @@ import { progressionView } from './progression.js';
 import { strumView } from './strumming.js';
 import { tabView, isEmptyTab } from './tabs.js';
 import { openPlayer } from './tabplayer.js';
+import { lyricsPanel } from './lyrics.js';
 
 // In der Ansicht stehen die Akkorde oben, darunter Anschlag und Tabs, zuletzt Notizen und Liedtext
 const ORDER = { chords: 0, strum: 1, tab: 2, notes: 3 }; // strum nur noch in alten, nicht umgewandelten Daten
@@ -264,5 +265,7 @@ export function songView(song, tabs, { media, pinned = false, onPin, scale = 1, 
       h('button', { class: 'sv-sec-name', 'aria-expanded': 'true', onClick: (e) => { const s = e.currentTarget.parentElement; const c = s.classList.toggle('collapsed'); e.currentTarget.setAttribute('aria-expanded', String(!c)); } }, icon('chevron', 'small sec-chev c-only'), icon('bars', 'small sec-bars s-only'), h('span', { class: 'sec-label' }, sec.name), h('span', { class: 'sec-info s-only' }, headPlay(sec)), icon('fold', 'small sec-fold s-only')),
       secBody(byKind(sec.blocks).map((b) => block(b, sec))))))),
     !song.sections.length && h('p', { class: 'hint' }, sx(tr("Dieser Song hat noch keine Abschnitte. Wechsle zu „Bearbeiten“, um etwas hinzuzufügen."), tr("Noch keine Abschnitte."))),
+    // Songtext nur auf Wunsch (Schalter in den Details), immer ganz unten unter allen Abschnitten
+    song.showLyrics && lyricsPanel(song),
     media);
 }

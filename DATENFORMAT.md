@@ -28,6 +28,7 @@ Gilt für Backups (`plekto-backup-*.json`, früher `sorell-backup-*.json`, früh
   "transposed": 2,               // optional: Halbtöne gegenüber dem Original (-11 bis 11); fehlt = nicht transponiert
   "simplified": true,            // optional: Akkorde wurden vereinfacht; fehlt = nein
   "reharmonized": true,          // optional: Akkorde per KI-Vorschlag geändert; fehlt = nein
+  "showLyrics": true,            // optional: Songtext unten einblenden (wird live von lrclib.net geladen, nie gespeichert); fehlt = aus
   "tags": ["Lagerfeuer", "Zupfen"], // optional: Schlagworte (zusätzlich zum Ordner, bis zu 20); fehlt = keine
   "versionOf": "lq2x8k3abc00",   // optional: ID des Songs, von dem dies eine Version ist; fehlt = eigenständiger Song bzw. die erste Fassung
   "versionName": "Capo 2",       // optional: Name der Fassung im Umschalter; fehlt = „Original“ bzw. „Version“

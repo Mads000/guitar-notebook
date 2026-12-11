@@ -2,7 +2,8 @@
 import { tr, lang, langChosen, setLang, switchLang } from './i18n.js';
 import * as db from './storage.js';
 import { h, fill, icon, navBtn, sheet, actionSheet, ask, confirmDialog, alertDialog, toast, banner, segmented, actionRow, formRow, offerFile, relDate, relDay, fullDate, toggle, longPress, slideSel, note, sx } from './ui.js';
-import { createSong, duplicateSong, trashWithUndo, listTrash, restoreFromTrash, purgeTrashEntry, cleanTrash, TRASH_DAYS, songChordItems, songMatches, SORTS, touch, newSection, newBlock, newChordItem, groupedSongs, hasTag, allTags, INSTRUMENTS, instrumentOf, listFolders, createFolder, renameFolder, deleteFolder, moveToFolder } from './songs.js';
+import { createSong, duplicateSong, trashWithUndo, listTrash, restoreFromTrash, purgeTrashEntry, cleanTrash, TRASH_DAYS, songChordItems, SORTS, touch, newSection, newBlock, newChordItem, groupedSongs, hasTag, allTags, INSTRUMENTS, instrumentOf, listFolders, createFolder, renameFolder, deleteFolder, moveToFolder } from './songs.js';
+import { searchSongs, QUICK_KEYWORDS, toggleKeyword, keywordActive } from './search.js';
 import { showEditor } from './editor.js';
 import { loadUserChords, openChordLibrary } from './chords.js';
 import { exportBackupFile, importBackupFile, importRaw, restoreInternalBackup, internalBackupFile, describeCounts, counts, markFileExported, exportSongsFile, autoBackup, repairMissingFolders, folderRestorePlan, applyFolderRestore, canPickFolder, getBackupFolder, pickBackupFolder, clearBackupFolder, saveToBackupFolder } from './backup.js';
@@ -214,7 +215,8 @@ function setLibView(v) {
 // Schlagwort-Bereich: „tag:<Name>“. Suche trifft eine Gruppe, wenn eine ihrer Versionen passt.
 const isTagArea = (a) => typeof a === 'string' && a.startsWith('tag:');
 const tagOf = (a) => a.slice(4);
-const groupMatch = (s, q) => (s._versions || [s]).some((v) => songMatches(v, q));
+// Suche mit Stichwörtern (Gitarre, Capo, Schlagworte, Ordner …) und Sortierung nach Treffergüte, siehe search.js
+const searchCtx = (songs, folders = []) => ({ tags: allTags(songs).map((t) => t.name), folders });
 const versionsText = (s) => s._versions && tr("{0} Versionen", s._versions.length);
 const areaTitle = (area, folders) => (isTagArea(area) ? '#' + tagOf(area) : area === 'all' ? tr("Alle Songs") : area === 'fav' ? tr("Favoriten") : area === 'none' ? tr("Ohne Ordner") : folders.find((f) => f.id === area)?.name || tr("Alle Songs"));
 const countText = (n) => (n === 1 ? tr("1 Song") : tr("{0} Songs", n));
@@ -229,7 +231,8 @@ async function drawSongCol() {
   const days = PERIODS[filter.period]?.days || 0;
   const since = days ? Date.now() - days * 864e5 : 0;
   const inArea = (s) => filter.area === 'all' || (isTagArea(filter.area) ? hasTag(s, tagOf(filter.area)) : filter.area === 'fav' ? s.favorite : filter.area === 'none' ? !s.folderId || !folders.some((f) => f.id === s.folderId) : s.folderId === filter.area);
-  const items = all.filter((s) => (filter.inst === 'all' || instrumentOf(s) === filter.inst) && (!since || Date.parse(s.updatedAt) >= since) && (q ? groupMatch(s, q) : inArea(s))).sort(SORTS[sortKey].fn);
+  const base = all.filter((s) => (filter.inst === 'all' || instrumentOf(s) === filter.inst) && (!since || Date.parse(s.updatedAt) >= since));
+  const items = q ? searchSongs(base, q, searchCtx(all, folders), SORTS[sortKey].fn).hits : base.filter(inArea).sort(SORTS[sortKey].fn);
   const keep = songCol.querySelector('.side-list')?.scrollTop || 0;
   const list = h('ul', { class: 'side-list' }, items.map((s) => {
     const li = h('li', null, h('button', { class: 'side-item' + (s.id === sideSong ? ' on' : ''), onClick: () => { if (s.id !== sideSong) openSong(s); } },
@@ -360,11 +363,12 @@ async function drawSorellSidebar() {
 async function drawSidebar() {
   if (designChoice() === 'sorell') return drawSorellSidebar();
   const songs = groupedSongs(await db.getAll('songs')).sort(SORTS[sortKey].fn);
+  const sideFolders = await listFolders();
   const search = h('input', { type: 'search', placeholder: tr("Suchen"), value: sideQuery, 'aria-label': tr("Songs durchsuchen"), autocomplete: 'off' });
   const list = h('ul', { class: 'side-list' });
   const draw = () => {
-    const q = sideQuery.trim().toLowerCase();
-    list.replaceChildren(...songs.filter((s) => groupMatch(s, q)).map((s) => h('li', null,
+    const q = sideQuery.trim();
+    list.replaceChildren(...(q ? searchSongs(songs, q, searchCtx(songs, sideFolders), SORTS[sortKey].fn).hits : songs).map((s) => h('li', null,
       h('button', { class: 'side-item' + (s.id === sideSong ? ' on' : ''), onClick: () => { if (s.id !== sideSong) openSong(s); } },
         h('span', { class: 'side-title' }, s.title, s.favorite && h('span', { class: 'side-fav' }, ' ★')),
         h('span', { class: 'side-sub' }, [s.artist, instrumentOf(s) === 'ukulele' && tr("Ukulele")].filter(Boolean).join(' · ') || relDate(s.updatedAt))))));
@@ -433,6 +437,22 @@ async function showLibrary(dir = null) {
     h('button', { class: 'clear', 'aria-label': tr("Suche leeren"), onClick: () => { searchInput.value = ''; query = ''; searchBox.classList.remove('has-text'); renderList(); } }, icon('close', 'small')));
   searchInput.addEventListener('input', () => { query = searchInput.value; searchBox.classList.toggle('has-text', !!query); renderList(); });
   searchInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') searchInput.blur(); });
+  // Stichwort-Chips unter der Suche: antippen statt tippen. Erscheinen, sobald man sucht.
+  const kwRow = h('div', { class: 'pills kw-pills hidden', role: 'group', 'aria-label': tr("Schnellfilter") });
+  let searchFocus = false;
+  function drawKw() {
+    kwRow.classList.toggle('hidden', !songs.length || !(searchFocus || query.trim()));
+    fill(kwRow, QUICK_KEYWORDS.map((k) => {
+      const on = keywordActive(query, k.id);
+      return h('button', { class: 'pill' + (on ? ' on' : ''), 'aria-pressed': String(on),
+        // Fokus im Suchfeld behalten, sonst klappt die Tastatur bei jedem Chip zu
+        onPointerdown: (e) => e.preventDefault(),
+        onClick: () => { haptic(); query = toggleKeyword(query, k.id); searchInput.value = query; searchBox.classList.toggle('has-text', !!query); renderList(); } },
+      on && icon('check', 'small'), k.label());
+    }));
+  }
+  searchInput.addEventListener('focus', () => { searchFocus = true; drawKw(); });
+  searchInput.addEventListener('blur', () => { searchFocus = false; setTimeout(drawKw, 120); });
   const chips = slideSel(h('div', { class: 'pills folder-pills', role: 'tablist', 'aria-label': tr("Ordner") }), '.pill');
   const list = h('div');
   // Plekto am Handy: „Ordner“ klappt unter den Tabs die Ordnerliste aus
@@ -440,7 +460,7 @@ async function showLibrary(dir = null) {
   let foldersOpen = false;
   // Plekto am Handy: Das Suchfeld steht oben unter dem Titel, nicht in der schwebenden Leiste
   const searchSlot = h('div', { class: 'lib-search s-only' });
-  const content = h('main', { class: 'content' }, searchSlot, chips, folderDrop, list, h('div', { class: 'cols-empty s-only' }, icon('music'), h('p', null, tr("Wähle links einen Song aus"))));
+  const content = h('main', { class: 'content' }, searchSlot, kwRow, chips, folderDrop, list, h('div', { class: 'cols-empty s-only' }, icon('music'), h('p', null, tr("Wähle links einen Song aus"))));
   const count = h('span', { class: 'toolbar-info' });
   const toolbar = h('footer', { class: 'float-bar' });
   const filterBtn = h('button', { class: 'glass-btn', 'aria-label': tr("Sortieren und filtern"), onClick: () => sortMenu() }, icon('filter'));
@@ -641,6 +661,7 @@ async function showLibrary(dir = null) {
   const sortLink = () => h('button', { class: 'group-link', onClick: () => sortMenu() }, SORTS[sortKey].label);
   function drawList() {
     drawChips();
+    drawKw();
     const base = visible();
     const sorted = base.slice().sort(SORTS[sortKey].fn);
     const q = query.trim();
@@ -661,7 +682,7 @@ async function showLibrary(dir = null) {
       tr("Gefiltert: {0}.", [filter.inst !== 'all' && INSTRUMENTS[filter.inst].label, filter.period !== 'all' && tr("geändert in den letzten {0}", PERIODS[filter.period].label)].filter(Boolean).join(', ')));
     if (q) {
       // Die Suche durchsucht alle Ordner
-      const hits = sorted.filter((s) => groupMatch(s, q));
+      const hits = searchSongs(base, q, searchCtx(songs, folders), SORTS[sortKey].fn).hits;
       shown = hits;
       list.replaceChildren(hits.length ? group(tr("{0} Treffer in allen Ordnern", hits.length), hits)
         : h('div', { class: 'empty' }, h('h2', null, tr("Keine Treffer")), h('p', null, tr("Kein Song passt zu „{0}“.", q))), filterHint || '');

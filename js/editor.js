@@ -558,6 +558,12 @@ export async function showEditor(song, { mount, goHome, setlist = null, sidebar 
     const tagRow = (tags.length || edit) && h('div', { class: 'pills tag-row' },
       tags.map((t) => h('button', { class: 'pill tag-chip', onClick: () => (edit ? editTags() : openTag?.(t)) }, icon('tag', 'small'), t)),
       edit && h('button', { class: 'pill dash', onClick: editTags }, icon('plus', 'small'), tr("Schlagwort")));
+    // Beim Bearbeiten ohne Versionen und Schlagworte: beide „+“ in einer Zeile statt zwei, dann kommen die Akkorde früher
+    if (edit && versions.length <= 1 && !tags.length) {
+      return h('div', { class: 'song-extras' }, h('div', { class: 'pills extras-row' },
+        h('button', { class: 'pill dash', onClick: newVersion }, icon('plus', 'small'), tr("Version")),
+        h('button', { class: 'pill dash', onClick: editTags }, icon('plus', 'small'), tr("Schlagwort"))));
+    }
     return (verRow || tagRow) ? h('div', { class: 'song-extras' }, verRow, tagRow) : null;
   }
   const editTags = () => openTagEditor([song], { onDone: render });
@@ -632,7 +638,15 @@ export async function showEditor(song, { mount, goHome, setlist = null, sidebar 
     const filled = sec.blocks.filter((b) => !blockIsEmpty(b, tabs)).length;
     const sorell = isSorell(); // Plekto baut eingeklappte Abschnitte mit auf, damit das Aufklappen sofort und weich geht
     const doc = (!folded || sorell) && h('div', { class: 'sec-doc' }, sec.blocks.map((b, bi) => blockEl(sec, b, bi)));
-    const addBtn = (!folded || sorell) && h('button', { class: 'add-block-btn', 'aria-label': tr("Zu „{0}“ hinzufügen", sec.name), onClick: (e) => addMenu(sec, e.currentTarget) }, icon('plus', 'small'), !sec.blocks.length && h('span', null, tr("Akkorde, Tab, Notiz …")));
+    // Leerer Abschnitt: Meist kommen Akkorde rein – ein Tipp öffnet direkt die Akkordeingabe, Tab und Notiz daneben.
+    // Hat er schon Inhalt, fragt „+“ wie bisher, was dazukommen soll.
+    const addBtn = (!folded || sorell) && (sec.blocks.length
+      ? h('button', { class: 'add-block-btn', 'aria-label': tr("Zu „{0}“ hinzufügen", sec.name), onClick: (e) => addMenu(sec, e.currentTarget) }, icon('plus', 'small'))
+      : h('div', { class: 'add-first' },
+        h('button', { class: 'add-block-btn', 'aria-label': tr("Akkorde zu „{0}“ hinzufügen", sec.name), onClick: () => addBlock(sec, 'chords') }, icon('plus', 'small'), h('span', null, tr("Akkorde"))),
+        h('button', { class: 'add-block-btn soft', 'aria-label': tr("Tab zu „{0}“ hinzufügen", sec.name), onClick: () => addBlock(sec, 'tab') }, h('span', null, tr("Tab"))),
+        h('button', { class: 'add-block-btn soft', 'aria-label': tr("Notiz zu „{0}“ hinzufügen", sec.name), onClick: () => addBlock(sec, 'notes') }, h('span', null, tr("Notiz"))),
+        blockClip && h('button', { class: 'add-block-btn soft', 'aria-label': tr("Kopiertes einfügen"), onClick: () => pasteBlock(sec) }, icon('paste', 'small'), h('span', null, tr("Einfügen")))));
     // Plekto: Der Name steht direkt editierbar im Kopfband
     const nameEdit = sorell && h('input', { class: 'sec-name-input', value: sec.name || '', placeholder: tr("Abschnitt"), autocomplete: 'off', enterkeyhint: 'done', 'aria-label': tr("Name des Abschnitts"), style: `--len:${Math.max(4, (sec.name || tr("Abschnitt")).length)}` });
     if (nameEdit) {
@@ -1006,12 +1020,21 @@ export async function showEditor(song, { mount, goHome, setlist = null, sidebar 
         formRow(tr("Tempo (BPM)"), bpm),
         formRow(tr("Taktart"), ts)),
       h('div', { class: 'form-group' },
+        formRow(tr("Songtext anzeigen"), toggle(!!song.showLyrics, (v) => setLyrics(v, false)), tr("wird aus dem Internet geladen und unten angezeigt"))),
+      h('div', { class: 'form-group' },
         formRow(tr("Erstellt"), h('span', { class: 'muted' }, fullDate(song.createdAt))),
         formRow(tr("Geändert"), h('span', { class: 'muted' }, fullDate(song.updatedAt)))));
     sheet({ title: tr("Details"), body, right: { label: tr("Fertig"), bold: true }, onClose: render });
   }
 
   // ---------- Aktionen ----------
+  // Songtext ein/aus: nur ein Schalter je Song. Der Text selbst wird nie gespeichert (siehe lyrics.js).
+  function setLyrics(on, redraw = true) {
+    if (on) song.showLyrics = true; else delete song.showLyrics;
+    save();
+    if (redraw) render();
+    if (on && !navigator.onLine) toast(tr("Der Songtext erscheint, sobald du online bist."), 2200);
+  }
   function toggleFavorite() {
     song.favorite = !song.favorite;
     db.saveLater('songs', song);
@@ -1053,6 +1076,7 @@ export async function showEditor(song, { mount, goHome, setlist = null, sidebar 
         !s && { label: tr("Bearbeiten"), quick: tr("Bearbeiten"), icon: 'pencil', onClick: () => setMode('edit') },
         { section: tr("Beim Spielen") },
         { label: tr("Darstellung & Tonart …"), icon: 'text', onClick: displaySheet },
+        { label: song.showLyrics ? tr("Songtext ausblenden") : tr("Songtext einblenden"), icon: 'doc', onClick: () => setLyrics(!song.showLyrics) },
         { label: tr("Metronom"), quick: tr("Metronom"), icon: 'clock', onClick: () => { closePlayer(); openMetronome({ host: view, bpm: song.bpm, timeSig: song.timeSig }); } },
         { label: wantWake ? tr("Display darf ausgehen") : tr("Display anlassen"), icon: 'sun', onClick: async () => { await setWake(!wantWake); if (wantWake) toast(sx(tr("Das Display bleibt an, solange der Song geöffnet ist."), tr("Display bleibt an"))); } },
         { label: tr("Stimmgerät"), ...(s ? { quick: tr("Stimmgerät") } : {}), icon: 'fork', onClick: tuner },
