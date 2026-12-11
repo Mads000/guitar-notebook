@@ -1692,4 +1692,7 @@ export default {
   "Griffkarte, Notizen und Songtext haben jetzt dieselben Ecken wie die Abschnitte.": "Chord card, notes and lyrics now have the same corners as the sections.",
   "Ganze Folge {0}× spielen": "Play the whole progression {0}×",
   "Wird eine Akkordfolge mehrmals gespielt, fasst eine Klammer rechts alle Akkorde zusammen, und „×3“ sitzt mittig auf der Klammer – nicht mehr nur beim letzten Akkord.": "When a progression is played several times, a bracket on the right groups all its chords and “×3” sits in the middle of the bracket – no longer only next to the last chord.",
+  "Aufgeräumt": "Tidied up",
+  "Weniger Einstellungen: Akzentfarbe, Stil der Abschnittsköpfe, Schriftart und „Bereich oben“ sind jetzt fest so, wie die App am besten aussieht. Hell und Dunkel bleiben wählbar.": "Fewer settings: accent colour, section header style, font and “top area” are now fixed to how the app looks best. Light and dark remain selectable.",
+  "Unter der Haube aufgeräumt: Die Hilfen beim Spielen haben eigene Dateien bekommen. An der Bedienung ändert sich nichts.": "Tidied up under the hood: the playing aids now live in their own files. Nothing changes in how you use the app.",
 };

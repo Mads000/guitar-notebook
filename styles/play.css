@@ -1,0 +1,119 @@
+/* Plekto beim Spielen: alles, was die Song-Ansicht beim Spielen lesbarer macht.
+   Gesammelt aus den Versionen 1.48–1.57. Lädt nach sorell.css; doppelte Attribut-Selektoren
+   (:root[data-design="sorell"][data-design]) gewinnen gezielt gegen verschachtelte Plekto-Regeln. Gestaltungsregeln: DESIGN.md */
+
+/* ---------- Songtext ---------- */
+.sv-lyrics { margin: 22px 0 8px; border-radius: 10px; background: var(--fill); }
+:root[data-design="sorell"] .sv-lyrics { background: var(--surface); box-shadow: var(--shadow-card); }
+:root .song-view .sv-lyrics { overflow: clip; padding: 0 20px 20px; }
+.sv-lyrics .lyr-cap { position: sticky; top: var(--sec-sticky, 0px); z-index: 3; text-transform: uppercase; font-weight: 700; color: var(--text-2); background: inherit; }
+:root .song-view .sv-lyrics .lyr-cap { margin: 0 -20px 12px; padding: 14px 20px 10px; font-size: 11px; letter-spacing: 0.1em; border-bottom: 1px solid var(--line, rgba(0,0,0,.08)); }
+.sv-lyrics .lyr-line { display: block; }
+:root .song-view .sv-lyrics .lyr-line { padding: 1px 0; }
+:root .song-view .sv-lyrics .lyr-stanza { font-size: calc(16px * var(--vs, 1)); line-height: 1.65; margin: 0 0 16px; color: var(--text, #111); white-space: normal; }
+:root .song-view .sv-lyrics .lyr-stanza + .lyr-stanza { padding-top: 14px; border-top: 1px solid var(--line, rgba(0,0,0,.06)); }
+.sv-lyrics .lyr-msg { margin: 0; color: var(--text-2); }
+.sv-lyrics .lyr-retry { margin-top: 10px; display: inline-flex; align-items: center; gap: 6px; }
+:root .song-view .sv-lyrics .lyr-src { margin: 6px 0 0; padding-top: 12px; border-top: 1px solid var(--line, rgba(0,0,0,.08)); font-size: 12px; color: var(--text-2); }
+
+/* Songtext daneben (PC und Handy quer): feste rechte Spalte, die für sich scrollt.
+   Ob genug Platz ist, entscheidet playaids.js (Klasse .lyr-side, Maße als Variablen). */
+:root .view.lyr-side .editor { padding-right: var(--lyr-pad, calc(max(16px, calc(var(--sar) + 12px)) + var(--lyr-w, 300px) + 20px)) !important; }
+:root .view.lyr-side .song-view > .sv-lyrics { position: fixed; z-index: 5; top: var(--lyr-top, 60px); bottom: var(--lyr-bottom, 12px); right: var(--lyr-right, 16px); width: var(--lyr-w, 300px); margin: 0; padding: 0 16px 16px; overflow: hidden auto !important; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+.view.lyr-side .sv-lyrics .lyr-cap { top: 0; }
+@media (min-width: 1000px) {
+  :root .view.lyr-side .song-view > .sv-lyrics { padding: 0 28px 28px; }
+  :root .view.lyr-side .sv-lyrics .lyr-cap { margin: 0 -28px 14px; padding: 18px 28px 12px; }
+  :root .view.lyr-side .sv-lyrics .lyr-stanza { font-size: 17px; line-height: 1.7; margin: 0 0 22px; }
+  :root .view.lyr-side .sv-lyrics .lyr-stanza + .lyr-stanza { padding-top: 18px; }
+  :root .view.lyr-side .sv-lyrics .lyr-src { margin-top: 8px; padding-top: 14px; }
+  .view.lyr-side .sv-lyrics .lyr-msg { font-size: 15px; }
+}
+
+/* ---------- Abschnittsname klebt oben, Schatten und Fortschritt mitten im Abschnitt ---------- */
+:root .song-view .sv-sec { overflow: clip !important; }
+:root .song-view .sv-sec > .sv-sec-name { position: sticky !important; top: var(--sec-sticky, 0px); z-index: 3; background: var(--surface, var(--bg)) !important; }
+:root[data-design="sorell"]:not([data-sec-style]) .song-view .sv-sec > .sv-sec-name { background: var(--band) !important; }
+.song-view .sv-sec > .sv-sec-name.stuck, .sv-lyrics .lyr-cap.stuck { box-shadow: 0 10px 18px -6px rgba(0, 0, 0, 0.26), 0 1px 0 rgba(0, 0, 0, 0.06) !important; }
+:root[data-theme="dark"] .song-view .sv-sec > .sv-sec-name.stuck, :root[data-theme="dark"] .sv-lyrics .lyr-cap.stuck { box-shadow: 0 10px 18px -6px rgba(0, 0, 0, 0.6), 0 1px 0 rgba(255, 255, 255, 0.06) !important; }
+.song-view .sv-sec > .sv-sec-name::after, .sv-lyrics .lyr-cap::after { content: ""; position: absolute; left: 0; bottom: 0; height: 2px; width: calc(var(--sec-prog, 0) * 100%); border-radius: 0 1px 1px 0; background: var(--sec, var(--accent, #111)); box-shadow: 0 1px 3px color-mix(in srgb, var(--sec, #111) 35%, transparent); opacity: 0; transition: opacity 0.2s; pointer-events: none; }
+.song-view .sv-sec > .sv-sec-name.stuck::after, .sv-lyrics .lyr-cap.stuck::after { opacity: 0.55; }
+.no-sec-prog .song-view .sv-sec > .sv-sec-name::after, .no-sec-prog .sv-lyrics .lyr-cap::after { display: none; }
+
+/* ---------- „weiter“ nach dem Blättern per Tippen ---------- */
+.editor { position: relative; }
+.tap-mark { position: absolute; left: 0; right: 0; height: 0; border-top: 2px dashed var(--accent, #111); z-index: 4; pointer-events: none; transition: opacity 0.5s; }
+.tap-mark span { position: absolute; left: 8px; top: -11px; padding: 2px 8px; border-radius: 6px; background: var(--accent, #111); color: var(--on-accent, #fff); font-size: 11px; font-weight: 700; letter-spacing: 0.04em; }
+.tap-mark.gone { opacity: 0; }
+
+/* ---------- Strumming für den ganzen Song ---------- */
+.sv-songplay { display: flex; align-items: baseline; gap: 8px; margin-top: 8px; }
+.sv-songplay-cap { font-size: 11px; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; color: var(--muted, #6b6b6b); }
+.sv-songplay-val { font-family: var(--mono, ui-monospace, monospace); font-size: calc(15px * var(--vs, 1)); font-weight: 600; letter-spacing: 0.06em; white-space: pre-wrap; }
+
+/* ---------- Wiederholung einer ganzen Folge (Akkorde untereinander) ----------
+   Graue Klammer knapp rechts neben den Akkorden, „×3“ daneben wie bei einem einzelnen Akkord.
+   Die Zeilenlinien laufen unter der Klammer durch (feste Zeilen, siehe progression.js). */
+:root .song-view .prog-list:not(.inline):has(> .rep-bracket) { grid-template-columns: minmax(54px, max-content) auto minmax(0, 1fr); }
+.song-view .prog-list:not(.inline):has(> .rep-bracket) .pl-chord { grid-column: 1; }
+.song-view .prog-list:not(.inline):has(> .rep-bracket) .pl-note { grid-column: 2 / 4; }
+.song-view .prog-list .rep-bracket { grid-column: 2; z-index: 1; position: relative; display: flex; align-items: center; margin: 7px 12px 7px 2px; padding-left: 14px; pointer-events: none; }
+.song-view .prog-list .rep-bracket::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 7px; border: 1.5px solid var(--muted, #8a8a8a); border-left: 0; border-radius: 0 4px 4px 0; opacity: 0.6; }
+:root .song-view .prog-list .rep-bracket > .repeat-badge { margin: 0; background: var(--surface, var(--bg, #fff)); }
+
+/* ---------- Einheitliche Ecken: Griffkarte, Notizen und Songtext wie die Abschnitte ---------- */
+:root[data-design="sorell"][data-design] .song-view .sv-chords-wrap, :root[data-design="sorell"][data-design] .song-view .sv-chords-wrap:not(.pinned),
+:root[data-design="sorell"][data-design] .chord-strip-wrap, :root[data-design="sorell"][data-design] .editor .chord-strip-wrap,
+:root[data-design="sorell"][data-design] .sv-notes-card, :root[data-design="sorell"][data-design] .song-view .sv-lyrics { border-radius: 10px; }
+
+/* ---------- PC: Akkorde untereinander in schmalen Karten ---------- */
+@media (min-width: 1000px) {
+  :root[data-design="sorell"][data-design] .song-view .sv-secs:not(.two) > .sv-sec:not([data-wide]):has(.prog-list:not(.inline)) { max-width: 560px; }
+  :root[data-design="sorell"][data-design] .view.lyr-side .song-view .sv-secs:not(.two) > .sv-sec:not([data-wide]):has(.prog-list:not(.inline)) { max-width: var(--lyr-col, 560px); }
+}
+
+/* ---------- Handy quer: Platz für die Akkorde ----------
+   Kleinere Knöpfe, flacher Kopf, Griffe kleben nicht, Akkorde untereinander laufen in Spalten
+   mit feinen grauen Pfeilen für die Leserichtung. */
+@media (orientation: landscape) and (max-height: 560px) {
+  :root[data-design="sorell"][data-design] .song-nav .glass-btn, :root[data-design="sorell"][data-design] .song-nav:not(.editing) .glass-btn { width: 34px; height: 34px; min-height: 34px; border-radius: 12px; }
+  :root[data-design="sorell"][data-design] .song-nav:not(.editing) .nav-pill { height: 34px; border-radius: 12px; }
+  :root[data-design="sorell"][data-design] .song-nav:not(.editing) .nav-pill .glass-btn { width: 36px; }
+  :root[data-design="sorell"][data-design] .song-nav:not(.editing) .nav-edit, :root[data-design="sorell"][data-design] .song-nav .nav-done { width: auto; height: 34px; padding: 0 12px; font-size: 13px; border-radius: 12px; }
+  :root[data-design="sorell"][data-design] .song-nav .glass-btn .icon svg { width: 15px; height: 15px; }
+  :root[data-design="sorell"][data-design] .view.editor-view .song-nav .nav-row { min-height: 40px; }
+  :root[data-design="sorell"][data-design] .view .navbar, :root[data-design="sorell"][data-design] .view.paper .navbar { padding-top: 4px; }
+  :root[data-design="sorell"][data-design] .sv-title { font-size: calc(20px * var(--vs, 1)); line-height: 1.1; }
+  :root[data-design="sorell"][data-design] .sv-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 0 0 6px; }
+  :root[data-design="sorell"][data-design] .sv-pills { margin-top: 0; }
+  :root[data-design="sorell"][data-design] .sv-pill { min-height: 22px; font-size: 12px; }
+  :root[data-design="sorell"][data-design] .sv-songplay { margin-top: 0; }
+  :root[data-design="sorell"][data-design] .song-view .sv-chords-wrap, :root[data-design="sorell"][data-design] .song-view .sv-chords-wrap.pinned { position: relative !important; top: auto !important; box-shadow: var(--shadow-card); padding: 4px 8px; margin-bottom: 8px; }
+  :root[data-design="sorell"][data-design] .song-view .sv-chords-wrap .chord-card.mini { width: calc(40px * var(--cs, 1) * var(--dw, 1)) !important; }
+  :root[data-design="sorell"][data-design] .song-view .sv-chords { gap: 8px; }
+  :root[data-design="sorell"][data-design] .song-view .sv-sec-name { height: 30px; min-height: 30px; }
+  :root[data-design="sorell"][data-design] .song-view .prog-list:not(.inline) { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); column-gap: 18px; }
+  :root[data-design="sorell"][data-design] .song-view .prog-list:not(.inline) .pl-row { position: relative; display: flex; align-items: center; min-height: calc(32px * var(--ts, 1)); border-top: 1px solid var(--line); }
+  :root[data-design="sorell"][data-design] .song-view .prog-list:not(.inline) .pl-row > * { border-top: 0 !important; min-height: 0 !important; }
+  :root[data-design="sorell"][data-design] .song-view .prog-list:not(.inline) .pl-note { margin-left: 4px; }
+  :root[data-design="sorell"][data-design] .song-view .prog-list:not(.inline) .pl-row:not(:last-child)::after { content: "→"; margin: 0 auto; padding-right: 8px; font-family: var(--font-ui, sans-serif); font-size: 12px; line-height: 1; color: var(--muted, #8a8a8a); opacity: 0.45; pointer-events: none; }
+  /* Wiederholung: in Spalten keine Klammer, „×4“ steht als letztes Feld hinter dem letzten Akkord */
+  :root[data-design="sorell"][data-design] .song-view .prog-list:not(.inline) > .rep-bracket { grid-row: auto !important; grid-column: auto; margin: 0; padding-left: 0; align-self: center; justify-self: start; }
+  :root[data-design="sorell"][data-design] .song-view .prog-list:not(.inline) > .rep-bracket::before { display: none; }
+  :root[data-design="sorell"][data-design] .sec-jump { height: 36px; padding: 0 3px; bottom: calc(6px + var(--sab, 0px)); }
+  :root[data-design="sorell"][data-design] .sec-jump .sj-btn { width: 32px; height: 32px; }
+  :root[data-design="sorell"][data-design] .sj-chip, :root[data-design="sorell"][data-design] .sj-chips.short .sj-chip { height: 28px; font-size: 13px; }
+  :root .song-view .sv-lyrics { padding: 0 16px 16px; }
+  :root .song-view .sv-lyrics .lyr-cap { margin: 0 -16px 10px; padding: 12px 16px 8px; }
+  :root .song-view .sv-lyrics .lyr-stanza { font-size: 15px; line-height: 1.55; margin-bottom: 12px; }
+  :root .song-view .sv-lyrics .lyr-stanza + .lyr-stanza { padding-top: 10px; }
+}
+
+/* Handy quer: Notch und runde Ecken links/rechts freihalten (Safe Area) */
+@media (orientation: landscape) and (max-width: 999.98px) {
+  :root[data-design="sorell"][data-design] .view.editor-view .editor { max-width: none; padding-left: max(16px, calc(var(--sal) + 12px)) !important; }
+  :root[data-design="sorell"][data-design] .view.editor-view:not(.lyr-side) .editor { padding-right: max(16px, calc(var(--sar) + 12px)) !important; }
+  :root[data-design="sorell"][data-design] .view .navbar, :root[data-design="sorell"][data-design] .view.paper .navbar { padding-left: max(16px, calc(var(--sal) + 12px)); padding-right: max(16px, calc(var(--sar) + 12px)); }
+  :root[data-design="sorell"][data-design] .library-view .lib-nav, :root[data-design="sorell"][data-design] .library-view .content { padding-left: max(20px, calc(var(--sal) + 12px)); padding-right: max(20px, calc(var(--sar) + 12px)); }
+  :root[data-design="sorell"][data-design] .sec-jump { max-width: calc(100vw - var(--sal) - var(--sar) - 24px); }
+}

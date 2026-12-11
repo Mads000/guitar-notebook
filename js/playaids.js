@@ -1,0 +1,141 @@
+// Hilfen beim Spielen in der Song-Ansicht:
+// - Antippen blättert weiter (eine Seite bzw. bis zum nächsten Abschnitt), mit kurzer „weiter“-Linie
+// - Abschnittsname klebt oben, mit Schatten und Fortschrittsbalken, solange man mitten im Abschnitt ist
+// - Songtext als eigene, für sich scrollende Spalte rechts (PC und Handy quer), sonst unten
+// Aus editor.js ausgelagert; die Werte des Editors kommen als Funktionen herein, damit sie immer aktuell sind.
+import { tr } from './i18n.js';
+import { h, haptic } from './ui.js';
+
+export function setupPlayAids({ view, main, nav, jump, isViewing, tapNext, jumpOffset }) {
+  // Mitten im Abschnitt? Klebt der Abschnittsname oben, bekommt er einen Schatten und darunter einen
+  // Fortschrittsbalken, wie weit man im Abschnitt schon ist. Am Anfang des Abschnitts ist beides weg.
+  let stuckRaf = 0;
+  function markStuck() {
+    stuckRaf = 0;
+    if (!isViewing()) return;
+    const line = view.getBoundingClientRect().top + jumpOffset() - 10;
+    for (const sec of main.querySelectorAll('.sv-sec, .sv-lyrics')) {
+      const head = sec.querySelector(':scope > .sv-sec-name, :scope > .lyr-cap');
+      if (!head) continue;
+      const r = sec.getBoundingClientRect();
+      const stuck = r.top < line - 2 && r.bottom > line + head.offsetHeight;
+      head.classList.toggle('stuck', stuck);
+      if (stuck) head.style.setProperty('--sec-prog', Math.min(1, (line - r.top) / Math.max(1, r.height - head.offsetHeight)).toFixed(3));
+    }
+  }
+  view.addEventListener('scroll', () => { if (!stuckRaf) stuckRaf = requestAnimationFrame(markStuck); }, { passive: true });
+  // Nach Song-Reihenfolge (in zwei Spalten weicht die Reihenfolge im Dokument davon ab)
+  const secEls = () => [...main.querySelectorAll('.sv-sec')].sort((a, b) => a.dataset.idx - b.dataset.idx);
+  main.addEventListener('click', (e) => {
+    if (!isViewing() || !tapNext()) return;
+    if (e.target.closest('button, a, input, textarea, select, label, [role="button"], .chord-card, .sv-chords-wrap')) return;
+    if (String(window.getSelection?.() || '')) return;
+    // Der Songtext unten blättert genauso wie ein Abschnitt
+    const sec = e.target.closest('.sv-sec, .sv-lyrics');
+    if (!sec) return;
+    // Am PC steht der Songtext rechts daneben und scrollt für sich: Tippen blättert nur dort
+    if (lyricsSide(sec)) {
+      haptic();
+      sec.scrollBy({ top: Math.max(80, sec.clientHeight - 90), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      return;
+    }
+    // Sichtbarer Bereich: unter Kopfleiste und fixierten Griffen, über der Abschnittsleiste
+    const vr = view.getBoundingClientRect();
+    const top = vr.top + jumpOffset();
+    const bottom = vr.bottom - (view.classList.contains('has-jump') ? jump.offsetHeight + 16 : 0);
+    const r = sec.getBoundingClientRect();
+    // Der Abschnittsname bleibt oben stehen (sticky) und verdeckt dort Platz
+    const head = sec.querySelector(':scope > .sv-sec-name, :scope > .lyr-cap')?.offsetHeight || 0;
+    const page = Math.max(80, bottom - top - head - 40);
+    let step, markY = null;
+    if (r.bottom > bottom + 2) {
+      // Erste Zeile, die unten nicht mehr ganz zu sehen war (Akkordzeile, Tab-Zeile, Liedzeile).
+      // Sie rückt direkt unter den Abschnittsnamen; die Linie „weiter“ steht genau darüber.
+      const lineTop = firstHiddenLine(sec, bottom);
+      const target = top + head + 8; // nach dem Blättern klebt der Abschnittsname oben
+      if (lineTop != null && lineTop - target > 40) { step = lineTop - target; markY = lineTop - 5; }
+      else { step = Math.min(r.bottom - bottom, page); markY = bottom; } // sehr hohe Zeile: eine Seite weiter
+    } else {
+      // Abschnitt ist ganz zu sehen: Der nächste rückt nach oben, damit weiteres Tippen nicht ins Leere geht
+      const list = [...secEls(), ...[...main.querySelectorAll('.sv-lyrics')].filter((x) => !lyricsSide(x))];
+      const next = list[list.indexOf(sec) + 1];
+      if (!next) return;
+      step = Math.min(next.getBoundingClientRect().top - top, page);
+    }
+    // Schon ganz unten: nichts zu tun
+    if (step < 4 || view.scrollTop + view.clientHeight >= view.scrollHeight - 2) return;
+    haptic();
+    if (markY != null) showTapMark(markY - main.getBoundingClientRect().top);
+    view.scrollBy({ top: step, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  });
+  const lyricsSide = (el) => el.classList.contains('sv-lyrics') && getComputedStyle(el).overflowY === 'auto';
+  // Oberkante der ersten Zeile, die über den unteren Rand hinausragt (Zeilen nebeneinander zählen als eine)
+  function firstHiddenLine(sec, bottom) {
+    const LINES = '.pl-row, .pl-chord, .pl-note, .tab-row, .lyr-line, .cl-line, .cl-gap, .prog-play, .prog-name, .sv-text, .sv-block';
+    let best = null;
+    for (const el of sec.querySelectorAll(LINES)) {
+      // Blöcke nur, wenn sie keine eigenen Zeilen haben (z. B. Strumming-Bild)
+      if (el.classList.contains('sv-block') && el.querySelector(LINES)) continue;
+      const rr = el.getBoundingClientRect();
+      if (!rr.height || rr.bottom <= bottom + 1) continue;
+      if (best == null || rr.top < best) best = rr.top;
+    }
+    return best;
+  }
+  // Markierung nach dem Blättern: Bis hier war vorher zu sehen, darunter geht es weiter. Blendet sich nach kurzer Zeit aus.
+  let tapMark = null, tapMarkTimer = 0;
+  function showTapMark(y) {
+    tapMark?.remove();
+    clearTimeout(tapMarkTimer);
+    tapMark = h('div', { class: 'tap-mark', style: `top:${Math.round(y)}px`, 'aria-hidden': 'true' }, h('span', null, tr("weiter")));
+    main.append(tapMark);
+    tapMarkTimer = setTimeout(() => { tapMark?.classList.add('gone'); tapMarkTimer = setTimeout(() => { tapMark?.remove(); tapMark = null; }, 600); }, 2600);
+  }
+  // Abschnittsnamen kleben beim Scrollen oben unter der Kopfleiste (und den fixierten Griffen)
+  const setStickyTop = () => { view.style.setProperty('--sec-sticky', `${jumpOffset() - 10}px`); layoutLyrics(); };
+  if (typeof ResizeObserver === 'function') new ResizeObserver(setStickyTop).observe(nav);
+  // Songtext daneben: Ist genug Platz (PC ab 860 px Inhaltsbreite, Handy quer ab 520 px), steht er als feste
+  // Spalte rechts und scrollt für sich. Die Akkorde links scrollen mit der Seite – beide unabhängig voneinander.
+  function layoutLyrics() {
+    if (!view.isConnected) return;
+    const panel = isViewing() && main.querySelector('.song-view > .sv-lyrics');
+    const landscape = matchMedia('(orientation: landscape) and (max-height: 560px)').matches;
+    view.classList.remove('lyr-side');
+    if (!panel) return;
+    // Breite ohne getBoundingClientRect: Beim Hereinschieben der Seite (Animation) wären die Werte verschoben
+    const width = main.clientWidth;
+    if (width < (landscape ? 520 : 860)) return;
+    const w = Math.round(Math.min(480, Math.max(230, width * (landscape ? 0.4 : 0.38))));
+    const jumpTop = view.classList.contains('has-jump') && jump.offsetHeight ? jump.getBoundingClientRect().top : window.innerHeight;
+    const probe = h('div', { style: 'position:fixed;visibility:hidden;padding-right:var(--sar)' });
+    document.body.append(probe);
+    const sar = parseFloat(getComputedStyle(probe).paddingRight) || 0;
+    probe.remove();
+    view.style.setProperty('--lyr-w', `${w}px`);
+    view.style.setProperty('--lyr-top', `${Math.round(nav.getBoundingClientRect().bottom + 6)}px`);
+    view.style.setProperty('--lyr-bottom', `${Math.round(window.innerHeight - jumpTop + 12)}px`);
+    let right = Math.round(Math.max(16, sar + 12)), pad = null;
+    // PC mit Akkorden untereinander: Akkord-Spalte und Songtext teilen sich den ganzen Bildschirm
+    // (Akkorde ca. 55 %, Songtext den Rest bis zum rechten Rand) – keine Lücke, kein leerer Rand.
+    const rows = main.querySelector('.song-view .prog-list:not(.inline)') && !main.querySelector('.song-view .prog-list.inline');
+    view.style.removeProperty('--lyr-col');
+    if (!landscape && rows) {
+      const padL = parseFloat(getComputedStyle(main).paddingLeft) || 16;
+      const gap = 24;
+      const avail = width - padL - gap - right;
+      const col = Math.round(Math.min(900, Math.max(480, avail * 0.55)));
+      const lw = avail - col;
+      if (lw >= 300) {
+        view.style.setProperty('--lyr-w', `${lw}px`);
+        view.style.setProperty('--lyr-col', `${col}px`);
+        pad = Math.round(width - padL - col);
+      }
+    }
+    view.style.setProperty('--lyr-right', `${right}px`);
+    if (pad != null) view.style.setProperty('--lyr-pad', `${pad}px`); else view.style.removeProperty('--lyr-pad');
+    view.classList.add('lyr-side');
+  }
+  window.addEventListener('resize', () => requestAnimationFrame(layoutLyrics));
+
+  return { setStickyTop, layoutLyrics };
+}

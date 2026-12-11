@@ -17,13 +17,13 @@
   <script>
     // Bereich oben (Uhrzeit, Akku): „app“ = die App zeichnet darunter, er hat immer die App-Farbe (hell/dunkel).
     // „ios“ = iOS färbt ihn selbst. Wählbar unter Einstellungen → Darstellung.
+    // Seit 1.58 fest „Wie die App“ (Einstellung entfernt, siehe DESIGN.md).
     (function () {
-      var s = 'app';
-      try { s = localStorage.getItem('gn-statusbar') || 'app'; } catch (e) {}
       var m = document.createElement('meta');
       m.name = 'apple-mobile-web-app-status-bar-style';
-      m.content = s === 'ios' ? 'default' : 'black-translucent';
+      m.content = 'black-translucent';
       document.head.appendChild(m);
+      try { localStorage.removeItem('gn-statusbar'); } catch (e) {}
     })();
   </script>
   <meta name="format-detection" content="telephone=no">
@@ -38,15 +38,17 @@
   <link rel="stylesheet" href="styles/view.css">
   <link rel="stylesheet" href="styles/system.css">
   <link rel="stylesheet" href="styles/sorell.css">
+  <link rel="stylesheet" href="styles/play.css">
   <script>
     // Design (Einstellungen → Darstellung): Plekto, außer es wurde „Klassisch“ gewählt. Sehr alte Browser bleiben beim klassischen Design.
     // Klassisch ist aus der App genommen (Code bleibt), nur ohne CSS-Verschachtelung fällt sie darauf zurück
     try { if (CSS.supports('selector(&)')) document.documentElement.dataset.design = 'sorell'; } catch (e) {}
     // Gewähltes Erscheinungsbild vor dem ersten Zeichnen setzen (verhindert Aufblitzen).
-    try { var a = localStorage.getItem('gn-accent'); if (a === 'orange' || a === 'blue' || a === 'green') document.documentElement.dataset.accent = a; var q = localStorage.getItem('gn-sec-style'); if (q !== 'band') document.documentElement.dataset.secStyle = q === 'pill' ? 'pill' : 'dot'; } catch (e) {}
+    // Seit 1.58 fest: Akzent Schwarz, Abschnittsköpfe als Punkt, Schrift „Gemischt“ (Einstellungen entfernt, siehe DESIGN.md)
+    document.documentElement.dataset.secStyle = 'dot';
+    try { ['gn-accent', 'gn-sec-style', 'gn-font'].forEach(function (k) { localStorage.removeItem(k); }); } catch (e) {}
     // Ganz neue Installation (noch keine Sprache gewählt): von Anfang an hell, damit die Sprachwahl nicht dunkel aufblitzt
     try { var t = localStorage.getItem('gn-theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; else if (!localStorage.getItem('gn-lang')) document.documentElement.dataset.theme = 'light'; } catch (e) {}
-    try { var f = localStorage.getItem('gn-font'); if (f === 'system' || f === 'allserif') document.documentElement.dataset.font = f; } catch (e) {}
   </script>
 </head>
 <body>

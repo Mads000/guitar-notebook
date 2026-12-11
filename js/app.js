@@ -49,16 +49,7 @@ function applyTheme(t) {
   try { if (t === 'system') localStorage.removeItem('gn-theme'); else localStorage.setItem('gn-theme', t); } catch { /* ignorieren */ }
   updateThemeColor();
 }
-// Schrift: Gemischt (Standard: Überschriften und Bedienung in der Systemschrift, Texte in Serif), System (alles) oder Serif (alles).
-// Der alte Wert „serif“ bedeutete das heutige „Gemischt“, deshalb heißt „alles Serif“ intern „allserif“.
-const fontChoice = () => { const f = document.documentElement.dataset.font; return f === 'system' || f === 'allserif' ? f : 'mixed'; };
-function applyFont(v) {
-  const on = v === 'system' || v === 'allserif';
-  if (on) document.documentElement.dataset.font = v;
-  else delete document.documentElement.dataset.font;
-  try { if (on) localStorage.setItem('gn-font', v); else localStorage.removeItem('gn-font'); } catch { /* ignorieren */ }
-  db.setSetting('font', on ? v : 'mixed');
-}
+// Schrift, Akzentfarbe, Abschnittsstil und Bereich oben sind seit 1.58 fest (siehe DESIGN.md).
 // App-Größe: verkleinert oder vergrößert die ganze App wie Zoomen im Browser (index.html setzt sie schon beim Start)
 const ZOOMS = [0.8, 0.9, 1, 1.1];
 const zoomLevel = () => { try { const z = Number(localStorage.getItem('gn-zoom')); return ZOOMS.includes(z) ? z : 1; } catch { return 1; } };
@@ -77,26 +68,9 @@ function applyDesign(v) {
   try { localStorage.setItem('gn-design', on ? 'sorell' : 'classic'); } catch { /* egal */ }
   updateThemeColor();
 }
-// Akzentfarbe im Plekto-Design: nur eine Darstellungs-Einstellung dieses Geräts
-const ACCENTS = [['black', tr("Schwarz")], ['orange', tr("Orange")], ['blue', tr("Blau")], ['green', tr("Grün")]];
-const accentChoice = () => { try { const a = localStorage.getItem('gn-accent'); return ACCENTS.some(([v]) => v === a) ? a : 'black'; } catch { return 'black'; } };
-// Plekto: Abschnittsköpfe als Kopfband, Pille oder Punkt
-// Abschnittsköpfe: Standard ist die Pille; Kopfband und Punkt sind wählbar
-const secStyleChoice = () => { try { const v = localStorage.getItem('gn-sec-style'); return v === 'band' || v === 'pill' ? v : 'dot'; } catch { return 'dot'; } };
-function applySecStyle(v) {
-  if (v === 'band') delete document.documentElement.dataset.secStyle;
-  else document.documentElement.dataset.secStyle = v;
-  try { localStorage.setItem('gn-sec-style', v); } catch { /* egal */ }
-}
-function applyAccent(v) {
-  if (v === 'black') delete document.documentElement.dataset.accent;
-  else document.documentElement.dataset.accent = v;
-  try { if (v === 'black') localStorage.removeItem('gn-accent'); else localStorage.setItem('gn-accent', v); } catch { /* egal */ }
-}
 // Klassisch ist in der App nicht mehr wählbar; der Code bleibt. Auf true setzen, um es wieder anzubieten.
 const CLASSIC_IN_APP = false;
 const storedDesign = () => { if (!CLASSIC_IN_APP) return 'sorell'; try { return localStorage.getItem('gn-design') === 'classic' ? 'classic' : 'sorell'; } catch { return 'sorell'; } };
-const statusBarMode = () => { try { return localStorage.getItem('gn-statusbar') === 'ios' ? 'ios' : 'app'; } catch { return 'app'; } };
 function updateThemeColor() {
   const bg = current ? getComputedStyle(current.el).backgroundColor : getComputedStyle(document.body).backgroundColor;
   document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute('content', bg));
@@ -1045,25 +1019,15 @@ async function openSettings() {
   fileInput.addEventListener('change', async () => {
     const f = fileInput.files[0];
     fileInput.value = '';
-    if (f && await importBackupFile(f)) { await loadUserChords(); await loadAiConfig(); sortKey = await db.getSetting('sort', sortKey); applyTheme((await db.getSetting('theme', theme)) || 'system'); applyFont(await db.getSetting('font', 'mixed')); applyZoom(zoomLevel()); applyDesign(storedDesign()); refresh(); }
+    if (f && await importBackupFile(f)) { await loadUserChords(); await loadAiConfig(); sortKey = await db.getSetting('sort', sortKey); applyTheme((await db.getSetting('theme', theme)) || 'system'); applyZoom(zoomLevel()); applyDesign(storedDesign()); refresh(); }
   });
   const label = (t) => h('div', { class: 'form-label' }, t);
   const sorell = designChoice() === 'sorell';
   const desk = sorell && wide.matches;
   // Plekto: Design, Erscheinungsbild und Akzentfarbe stehen gemeinsam in einer Karte
-  const swatches = () => {
-    const box = h('div', { class: 'swatches', role: 'radiogroup', 'aria-label': tr("Akzentfarbe") });
-    const draw = () => fill(box, ACCENTS.map(([v, name]) => h('button', {
-      class: 'swatch' + (accentChoice() === v ? ' on' : ''), role: 'radio', 'aria-checked': String(accentChoice() === v), 'aria-label': name, 'data-c': v,
-      onClick: () => { haptic(); applyAccent(v); draw(); },
-    })));
-    draw();
-    return box;
-  };
   const lookCard = () => h('div', { class: 'form-group look-card' },
     CLASSIC_IN_APP && formRow(tr("Design"), segmented([{ value: 'sorell', label: tr("Plekto") }, { value: 'classic', label: tr("Klassisch") }], designChoice(), (v) => { applyDesign(v); updateSplit(sideSong); }), desk ? tr("Plekto ist schwarz-weiß, Klassisch nutzt Farbakzente.") : null),
-    formRow(tr("Erscheinungsbild"), segmented([{ value: 'system', label: tr("Automatisch") }, { value: 'light', label: tr("Hell") }, { value: 'dark', label: tr("Dunkel") }], theme, (v) => { applyTheme(v); db.setSetting('theme', v); })),
-    h('div', { class: 'form-row' }, h('span', { class: 'lbl' }, tr("Akzentfarbe")), swatches()));
+    formRow(tr("Erscheinungsbild"), segmented([{ value: 'system', label: tr("Automatisch") }, { value: 'light', label: tr("Hell") }, { value: 'dark', label: tr("Dunkel") }], theme, (v) => { applyTheme(v); db.setSetting('theme', v); })));
   // Plekto: Beispiel-Abschnitt im aktuellen Stil. Er folgt Erscheinungsbild, Akzentfarbe und Schriftgröße sofort.
   let prevEl = null;
   const preview = () => (prevEl = h('div', { class: 'song-view set-preview', style: `--ts:${sizes.view}` },
@@ -1087,16 +1051,10 @@ async function openSettings() {
     label(tr("App-Größe")),
     h('div', { class: 'seg-block' }, segmented(ZOOMS.map((z) => ({ value: z, label: `${Math.round(z * 100)} %` })), zoomLevel(), (v) => applyZoom(v))),
     note(tr("Verkleinert oder vergrößert die ganze App, wie Zoomen im Browser. Falls sich nichts ändert: App einmal neu starten."), tr("Zoomt die ganze App."), { tag: 'p', cls: 'form-foot' })];
-  const fontPart = (title) => [
-    label(title),
-    h('div', { class: 'seg-block' }, segmented([{ value: 'mixed', label: tr("Gemischt") }, { value: 'system', label: tr("System") }, { value: 'allserif', label: tr("Serif") }], fontChoice(), (v) => applyFont(v))),
-    h('p', { class: 'form-foot c-only' }, tr("Gemischt: Überschriften und Bedienung in der Systemschrift, Texte in Serif. System oder Serif: alles in dieser Schrift.")),
-    note(tr("Gemischt: die Plekto-Schriften. System oder Serif ersetzen sie, Akkorde und Tabs bleiben in Monospace."), tr("Akkorde und Tabs bleiben Monospace."), { tag: 'p', cls: 'form-foot s-only' })];
   const songPart = () => [
     label(tr("Songs")),
     h('div', { class: 'form-group' },
-      formRow(tr("Akkorde"), segmented([{ value: 'inline', label: tr("Nebeneinander") }, { value: 'rows', label: tr("Untereinander") }], chordLayoutPref(), (v) => setChordLayoutPref(v)), null, 'guitar'),
-      sorell && formRow(tr("Abschnitte"), segmented([{ value: 'pill', label: tr("Pille") }, { value: 'band', label: tr("Kopfband") }, { value: 'dot', label: tr("Punkt") }], secStyleChoice(), (v) => applySecStyle(v)), null, 'bars')),
+      formRow(tr("Akkorde"), segmented([{ value: 'inline', label: tr("Nebeneinander") }, { value: 'rows', label: tr("Untereinander") }], chordLayoutPref(), (v) => setChordLayoutPref(v)), null, 'guitar')),
     note(tr("Ein einzelner Song kann abweichen: im Song unter ••• → Darstellung."), tr("Pro Song änderbar unter •••."), { tag: 'p', cls: 'form-foot' }),
     label(tr("Beim Spielen")),
     h('div', { class: 'form-group' },
@@ -1113,28 +1071,23 @@ async function openSettings() {
     label(tr("Rückmeldung")),
     h('div', { class: 'form-group' },
       formRow(tr("Vibration beim Tippen"), toggle(hapticsEnabled(), (v) => { setHaptics(v); if (v) haptic(); }), tr("iPhone ab iOS 18"), 'wave')),
-    label(tr("Bereich oben (Uhrzeit, Akku)")),
-    h('div', { class: 'seg-block' }, segmented([{ value: 'app', label: tr("Wie die App") }, { value: 'ios', label: tr("System") }], statusBarMode(), (v) => {
-      try { localStorage.setItem('gn-statusbar', v); } catch { /* egal */ }
-      toast(tr("Wirkt nach dem Neustart der App"), 2500);
-    })),
-    h('p', { class: 'form-foot' }, tr("Wirkt nach dem Neustart der App."))];
+  ];
 
   // Unterseiten wie in iOS: Übersicht mit Kategorien, jede Kategorie öffnet eine eigene Seite
   const PAGES = {
-    look: { title: tr("Darstellung"), icon: sorell ? 'palette' : 'sun', keys: tr("design erscheinungsbild hell dunkel automatisch akzentfarbe farbe vorschau griffbilder größe schrift schriftart app-größe zoom vibration haptik statusleiste uhrzeit akku song-ansicht akkorde nebeneinander untereinander abschnitte kopfband pille punkt spalten ipad pc"), sub: { system: tr("Automatisch"), light: tr("Hell"), dark: tr("Dunkel") }[theme], build: () => (sorell ? [
+    look: { title: tr("Darstellung"), icon: sorell ? 'palette' : 'sun', keys: tr("design erscheinungsbild hell dunkel automatisch vorschau griffbilder größe schrift app-größe zoom vibration haptik song-ansicht akkorde nebeneinander untereinander abschnitte spielen blättern fortschritt spalten ipad pc"), sub: { system: tr("Automatisch"), light: tr("Hell"), dark: tr("Dunkel") }[theme], build: () => (sorell ? [
       label(tr("Vorschau")), preview(),
       label(tr("Design")), lookCard(),
       label(tr("Größen")),
       h('div', { class: 'form-group' }, sizeRow(tr("Griffbilder"), 'chordScale', 'chord', 0.8, 2.2, 0.1), sizeRow(tr("Schrift"), 'viewScale', 'view', 0.8, 1.6, 0.05)),
       h('p', { class: 'form-foot' }, tr("Gilt für die Song-Ansicht und den Bearbeiten-Modus.")),
-      ...songPart(), ...zoomPart(), ...fontPart(tr("Schriftart")), ...feelPart(),
+      ...songPart(), ...zoomPart(), ...feelPart(),
     ] : [
       label(tr("Design")),
       h('div', { class: 'seg-block' }, segmented([{ value: 'sorell', label: tr("Plekto") }, { value: 'classic', label: tr("Klassisch") }], designChoice(), (v) => { applyDesign(v); updateSplit(sideSong); })),
       label(tr("Erscheinungsbild")),
       h('div', { class: 'seg-block' }, segmented([{ value: 'system', label: tr("Automatisch") }, { value: 'light', label: tr("Hell") }, { value: 'dark', label: tr("Dunkel") }], theme, (v) => { applyTheme(v); db.setSetting('theme', v); })),
-      ...zoomPart(), ...fontPart(tr("Schrift")), ...songPart(), ...feelPart(),
+      ...zoomPart(), ...songPart(), ...feelPart(),
     ]) },
     inst: { title: tr("Instrumente & Akkorde"), icon: sorell ? 'music' : 'grid', keys: tr("gitarre ukulele stimmgerät akkorde griffe"), sub: INSTRUMENTS[lastInst].label, build: () => [
       h('div', { class: 'form-group' },
@@ -1454,8 +1407,6 @@ async function init() {
   sortKey = (await db.getSetting('sort', 'updated')) || 'updated';
   if (!SORTS[sortKey]) sortKey = 'updated';
   applyTheme((await db.getSetting('theme', 'system')) || 'system');
-  const savedFont = await db.getSetting('font', 'mixed');
-  if (savedFont === 'system' || savedFont === 'allserif') applyFont(savedFont);
   // Beispiel-Songs werden nicht mehr automatisch angelegt – nur auf Wunsch (leere Startseite oder Einstellungen).
   await loadUserChords();
   await loadAiConfig();
