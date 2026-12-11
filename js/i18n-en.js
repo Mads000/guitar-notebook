@@ -1644,4 +1644,7 @@ export default {
   "Bessere Orientierung beim Spielen": "Easier to keep your place while playing",
   "Der Name des Abschnitts (Verse, Chorus …) bleibt beim Scrollen oben stehen, bis die ganze Karte vorbei ist. So weißt du immer, wo du gerade bist.": "The section name (Verse, Chorus …) stays at the top while you scroll until the whole card has passed, so you always know where you are.",
   "Nach dem Blättern per Tippen zeigt eine gestrichelte Linie mit „weiter“ kurz an, bis wohin du vorher gelesen hast.": "After tapping to page, a dashed “continue” line briefly shows how far you had read.",
+  "Kompaktere Akkordblätter beim Import": "More compact chord sheets on import",
+  "„Aus Text erstellen“ erkennt wiederkehrende Akkordmuster: Aus 30 Akkorden über dem Liedtext wird z. B. „G D Em C ×3“ und danach der abweichende Schluss. Gleiche Akkorde hintereinander werden zu „C ×2“.": "“Create from text” spots repeating chord patterns: 30 chords above the lyrics become e.g. “G D Em C ×3” followed by the different ending. The same chord in a row becomes “C ×2”.",
+  "Im Songtext bleibt die Überschrift beim Scrollen oben stehen, und die Linie „weiter“ zeigt auch dort, wo es nach dem Blättern weitergeht.": "In the lyrics, the heading stays at the top while scrolling, and the “continue” line shows there too where to read on after paging.",
 };

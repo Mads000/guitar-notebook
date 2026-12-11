@@ -5,6 +5,10 @@ import * as db from './storage.js';
 import { h, sheet, icon } from './ui.js';
 
 export const NEWS = [
+  { v: '1.51', date: tr("Dezember 2026"), title: tr("Kompaktere Akkordblätter beim Import"), items: [
+    tr("„Aus Text erstellen“ erkennt wiederkehrende Akkordmuster: Aus 30 Akkorden über dem Liedtext wird z. B. „G D Em C ×3“ und danach der abweichende Schluss. Gleiche Akkorde hintereinander werden zu „C ×2“."),
+    tr("Im Songtext bleibt die Überschrift beim Scrollen oben stehen, und die Linie „weiter“ zeigt auch dort, wo es nach dem Blättern weitergeht."),
+  ] },
   { v: '1.50', date: tr("Dezember 2026"), title: tr("Bessere Orientierung beim Spielen"), items: [
     tr("Der Name des Abschnitts (Verse, Chorus …) bleibt beim Scrollen oben stehen, bis die ganze Karte vorbei ist. So weißt du immer, wo du gerade bist."),
     tr("Nach dem Blättern per Tippen zeigt eine gestrichelte Linie mit „weiter“ kurz an, bis wohin du vorher gelesen hast."),

@@ -425,3 +425,6 @@ button.sj-now:active { background: var(--fill); }
 .tap-mark { position: absolute; left: 0; right: 0; height: 0; border-top: 2px dashed var(--accent, #111); z-index: 4; pointer-events: none; transition: opacity 0.5s; }
 .tap-mark span { position: absolute; left: 8px; top: -11px; padding: 2px 8px; border-radius: 6px; background: var(--accent, #111); color: var(--on-accent, #fff); font-size: 11px; font-weight: 700; letter-spacing: 0.04em; }
 .tap-mark.gone { opacity: 0; }
+/* Songtext: Überschrift bleibt beim Scrollen oben wie bei den Abschnitten */
+:root .song-view .sv-lyrics { overflow: clip; }
+.sv-lyrics .lyr-cap { position: sticky; top: var(--sec-sticky, 0px); z-index: 3; margin: -14px -16px 10px; padding: 12px 16px 8px; background: inherit; }

@@ -768,6 +768,56 @@ export function collapse(names) {
   return { items: names, repeat: 1 };
 }
 
+// Lange Akkordreihen (z. B. Akkorde über 8 Liedzeilen) in kurze Folgen mit Wiederholung zerlegen:
+// „G D Em C G D Em C G D Em C G D C C“ → [G D Em C] ×3 und [G D C C].
+// Gleiche Akkorde direkt hintereinander werden zu „C ×2“ am Akkord, statt die Folge zu zerreißen.
+// Ergebnis: Liste von { items: [{ name, rep }], repeat }
+export function compressChords(names) {
+  const n = names.length;
+  if (!n) return [];
+  // Ganze Reihe ist ein Muster → eine Folge (wie collapse)
+  const whole = collapse(names);
+  if (whole.repeat > 1) return [{ items: runs(whole.items), repeat: whole.repeat }];
+  const blocks = [];
+  let loose = [];
+  const flush = () => { if (loose.length) { blocks.push({ items: runs(loose), repeat: 1 }); loose = []; } };
+  let i = 0;
+  while (i < n) {
+    // Längstes Muster ab hier: Länge 2–8, mindestens 2× und mindestens 4 Akkorde abgedeckt
+    let best = null;
+    for (let p = 2; p <= 8 && i + 2 * p <= n; p++) {
+      let k = 1;
+      while (i + (k + 1) * p <= n && same(names, i, i + k * p, p)) k++;
+      if (k >= 2 && p * k >= 4 && (!best || p * k > best.p * best.k || (p * k === best.p * best.k && p < best.p))) best = { p, k };
+    }
+    // Ein Muster, das nur aus einem wiederholten Akkord besteht, ist kein eigenes Muster
+    if (best && new Set(names.slice(i, i + best.p)).size > 1) {
+      flush();
+      blocks.push({ items: runs(names.slice(i, i + best.p)), repeat: best.k });
+      i += best.p * best.k;
+    } else { loose.push(names[i]); i++; }
+  }
+  flush();
+  // Gleiche Folgen direkt hintereinander zusammenlegen
+  const out = [];
+  for (const b of blocks) {
+    const last = out[out.length - 1];
+    if (last && sameItems(last.items, b.items)) last.repeat += b.repeat; else out.push(b);
+  }
+  return out;
+}
+const same = (a, i, j, p) => { for (let x = 0; x < p; x++) if (a[i + x] !== a[j + x]) return false; return true; };
+const sameItems = (a, b) => a.length === b.length && a.every((x, k) => x.name === b[k].name && (x.rep || 1) === (b[k].rep || 1));
+// „C C C“ → C ×3
+function runs(list) {
+  const out = [];
+  for (const name of list) {
+    const last = out[out.length - 1];
+    if (last && last.name === name) last.rep = (last.rep || 1) + 1; else out.push({ name });
+  }
+  return out;
+}
+
 // Erzeugt Abschnitte, Blöcke und Tabs für einen (neuen oder vorhandenen) Song.
 export function buildSections(parsed, songId, { lyrics = true, inline = true } = {}) {
   const sections = [], tabs = [];
@@ -790,9 +840,9 @@ export function buildSections(parsed, songId, { lyrics = true, inline = true } =
     } else {
       const once = s.segs.flatMap((g) => Array.from({ length: g.repeat }, () => g.names).flat());
       const names = repAt === 'chords' ? Array.from({ length: rep }, () => once).flat() : once;
-      if (names.length) {
-        const { items, repeat } = collapse(names);
-        sec.blocks.push(newBlock('chords', { items: items.map((n) => newChordItem(n)), repeat }));
+      // Wiederkehrende Muster erkennen, statt 30 Akkorde am Stück zu zeigen
+      for (const g of compressChords(names)) {
+        sec.blocks.push(newBlock('chords', { items: g.items.map((x) => { const it = newChordItem(x.name); if (x.rep > 1) it.rep = Math.min(16, x.rep); return it; }), repeat: Math.min(16, g.repeat) }));
       }
     }
     // Anschlag gehört als Spielweise zur Akkordfolge (steht in der Ansicht über den Akkorden)
