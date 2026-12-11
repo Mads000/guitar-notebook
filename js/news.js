@@ -5,6 +5,10 @@ import * as db from './storage.js';
 import { h, sheet, icon } from './ui.js';
 
 export const NEWS = [
+  { v: '1.52', date: tr("Dezember 2026"), title: tr("Notfall-Paket der ganzen App"), items: [
+    tr("Neu unter Einstellungen → Backups: „App-Paket herunterladen (Notfall)“. Eine ZIP mit dem kompletten App-Code und deinem aktuellen Backup. Ist die Website einmal weg, entpackst du sie am PC und startest Plekto mit „Plekto starten.bat“."),
+    tr("Das Paket wird nur auf Knopfdruck und nur mit Internet geladen (ca. 2 MB, am besten im WLAN). Im Offline-Speicher der App landet davon nichts."),
+  ] },
   { v: '1.51', date: tr("Dezember 2026"), title: tr("Kompaktere Akkordblätter beim Import"), items: [
     tr("„Aus Text erstellen“ erkennt wiederkehrende Akkordmuster: Aus 30 Akkorden über dem Liedtext wird z. B. „G D Em C ×3“ und danach der abweichende Schluss. Gleiche Akkorde hintereinander werden zu „C ×2“."),
     tr("Im Songtext bleibt die Überschrift beim Scrollen oben stehen, und die Linie „weiter“ zeigt auch dort, wo es nach dem Blättern weitergeht."),

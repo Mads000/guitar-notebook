@@ -1134,6 +1134,11 @@ async function openSettings() {
       h('div', { class: 'form-group' },
         actionRow(tr("Backup als Datei sichern"), backupNow, { iconName: 'download' }),
         actionRow(tr("Backup per Mail senden"), mailBackup, { iconName: 'mail' }),
+        // Notfall-Paket: wird nur bei Bedarf online geladen und nicht im Offline-Speicher abgelegt
+        actionRow(tr("App-Paket herunterladen (Notfall)"), async () => {
+          if (!navigator.onLine) { alertDialog(tr("Keine Internetverbindung"), tr("Das App-Paket wird frisch aus dem Internet geladen. Verbinde dich mit dem WLAN und versuch es dann noch einmal.")); return; }
+          try { (await import('./apppack.js')).downloadAppPack(); } catch (e) { alertDialog(tr("App-Paket fehlgeschlagen"), tr("Bitte später noch einmal versuchen. ({0})", String(e.message || e))); }
+        }, { iconName: 'app' }),
         h('button', { class: 'form-row action', onClick: async () => { if (await editBackupEmail() != null) { refresh(); openSettings(); } } }, icon('mail', 'row-icon'), h('span', { class: 'action-label' }, tr("E-Mail für Backups")), h('span', { class: 'muted' }, backupEmail || tr("nicht hinterlegt")), icon('chevron', 'small chev')),
         formRow(tr("Letzte Datei"), h('span', { class: 'muted' }, lastFile ? fullDate(lastFile) : tr("noch keine")), null, 'doc'),
         formRow(tr("Fotos & Aufnahmen im Backup"), toggle(withMedia, (v) => { withMedia = v; db.setSetting('backupMedia', v); }), media.count ? tr("{0} Dateien, {1} MB", media.count, (media.bytes / 1048576).toFixed(1)) : tr("noch keine"), 'photo'),
