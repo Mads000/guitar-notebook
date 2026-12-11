@@ -1700,4 +1700,5 @@ export default {
   "Tonart & Akkorde": "Key & chords",
   "Kopieren & Teilen": "Copy & share",
   "Menüs sortiert: Beim Ansehen stehen Metronom, Stimmgerät, Transponieren und Teilen oben als Kacheln, darunter „Anzeige“. Beim Bearbeiten ist alles zu Tonart und Akkorden beisammen, Versionen stehen am Ende. In „Meine Songs“ liegen Backups und „Zuletzt gelöscht“ unter „Sicherung“.": "Menus sorted: when viewing a song, metronome, tuner, transpose and share sit on top as tiles, with “Display” below. When editing, everything about key and chords is grouped, versions come last. In “My songs”, backups and “Recently deleted” are under “Backup”.",
+  "Die App startet jetzt standardmäßig mit 90 % App-Größe. Wer es größer mag, stellt unter Einstellungen → Darstellung → App-Größe wieder 100 % ein.": "The app now starts at 90 % app size by default. If you prefer it bigger, set Settings → Display → App size back to 100 %.",
 };
