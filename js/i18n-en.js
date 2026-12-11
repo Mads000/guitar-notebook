@@ -1664,4 +1664,5 @@ export default {
   "Das Paket wird nur auf Knopfdruck und nur mit Internet geladen (ca. 2 MB, am besten im WLAN). Im Offline-Speicher der App landet davon nichts.": "The package is only downloaded when you tap the button and only with internet (about 2 MB, best on Wi-Fi). Nothing of it is kept in the app's offline storage.",
   "Sehen, wie weit du im Abschnitt bist": "See how far into a section you are",
   "Bist du mitten in einem Abschnitt, hat der Name oben einen leichten Schatten und darunter einen Balken in der Farbe des Abschnitts. Der Balken zeigt, wie weit du schon bist. Am Anfang eines Abschnitts ist beides weg.": "When you're in the middle of a section, its name at the top gets a light shadow and a bar in the section's colour showing how far you are. At the start of a section both are gone.",
+  "Die Linie „weiter“ erscheint jetzt auch, wenn du selbst ein gutes Stück nach unten scrollst. Sie zeigt, bis wohin vorher zu sehen war.": "The “continue” line now also appears when you scroll down a good bit yourself, showing how far you could see before.",
 };

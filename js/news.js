@@ -7,6 +7,7 @@ import { h, sheet, icon } from './ui.js';
 export const NEWS = [
   { v: '1.53', date: tr("Dezember 2026"), title: tr("Sehen, wie weit du im Abschnitt bist"), items: [
     tr("Bist du mitten in einem Abschnitt, hat der Name oben einen leichten Schatten und darunter einen Balken in der Farbe des Abschnitts. Der Balken zeigt, wie weit du schon bist. Am Anfang eines Abschnitts ist beides weg."),
+    tr("Die Linie „weiter“ erscheint jetzt auch, wenn du selbst ein gutes Stück nach unten scrollst. Sie zeigt, bis wohin vorher zu sehen war."),
   ] },
   { v: '1.52', date: tr("Dezember 2026"), title: tr("Notfall-Paket der ganzen App"), items: [
     tr("Neu unter Einstellungen → Backups: „App-Paket herunterladen (Notfall)“. Eine ZIP mit dem kompletten App-Code und deinem aktuellen Backup. Ist die Website einmal weg, entpackst du sie am PC und startest Plekto mit „Plekto starten.bat“."),
