@@ -156,13 +156,16 @@ export async function showEditor(song, { mount, goHome, setlist = null, sidebar 
     const bottom = vr.bottom - (view.classList.contains('has-jump') ? jump.offsetHeight + 16 : 0);
     const r = sec.getBoundingClientRect();
     // Der Abschnittsname bleibt oben stehen (sticky) und verdeckt dort Platz
-    const head = sec.querySelector(':scope > .sv-sec-name')?.offsetHeight || 0;
+    const head = sec.querySelector(':scope > .sv-sec-name, :scope > .lyr-cap')?.offsetHeight || 0;
     const page = Math.max(80, bottom - top - head - 40);
-    let step, mark = false;
+    let step, markY = null;
     if (r.bottom > bottom + 2) {
-      // Eine Seite weiter; die Linie „weiter“ zeigt, wo es nach dem Blättern weitergeht
-      step = Math.min(r.bottom - bottom, page);
-      mark = true;
+      // Erste Zeile, die unten nicht mehr ganz zu sehen war (Akkordzeile, Tab-Zeile, Liedzeile).
+      // Sie rückt direkt unter den Abschnittsnamen; die Linie „weiter“ steht genau darüber.
+      const lineTop = firstHiddenLine(sec, bottom);
+      const target = top + head + 8; // nach dem Blättern klebt der Abschnittsname oben
+      if (lineTop != null && lineTop - target > 40) { step = lineTop - target; markY = lineTop - 5; }
+      else { step = Math.min(r.bottom - bottom, page); markY = bottom; } // sehr hohe Zeile: eine Seite weiter
     } else {
       // Abschnitt ist ganz zu sehen: Der nächste rückt nach oben, damit weiteres Tippen nicht ins Leere geht
       const list = [...secEls(), ...main.querySelectorAll('.sv-lyrics')];
@@ -173,9 +176,22 @@ export async function showEditor(song, { mount, goHome, setlist = null, sidebar 
     // Schon ganz unten: nichts zu tun
     if (step < 4 || view.scrollTop + view.clientHeight >= view.scrollHeight - 2) return;
     haptic();
-    if (mark) showTapMark(bottom - main.getBoundingClientRect().top);
+    if (markY != null) showTapMark(markY - main.getBoundingClientRect().top);
     view.scrollBy({ top: step, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   });
+  // Oberkante der ersten Zeile, die über den unteren Rand hinausragt (Zeilen nebeneinander zählen als eine)
+  function firstHiddenLine(sec, bottom) {
+    const LINES = '.pl-row, .pl-chord, .pl-note, .tab-row, .lyr-line, .cl-line, .cl-gap, .prog-play, .prog-name, .sv-text, .sv-block';
+    let best = null;
+    for (const el of sec.querySelectorAll(LINES)) {
+      // Blöcke nur, wenn sie keine eigenen Zeilen haben (z. B. Strumming-Bild)
+      if (el.classList.contains('sv-block') && el.querySelector(LINES)) continue;
+      const rr = el.getBoundingClientRect();
+      if (!rr.height || rr.bottom <= bottom + 1) continue;
+      if (best == null || rr.top < best) best = rr.top;
+    }
+    return best;
+  }
   // Markierung nach dem Blättern: Bis hier war vorher zu sehen, darunter geht es weiter. Blendet sich nach kurzer Zeit aus.
   let tapMark = null, tapMarkTimer = 0;
   function showTapMark(y) {

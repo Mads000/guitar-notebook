@@ -59,7 +59,7 @@ export function lyricsPanel(song) {
       if (!r) { msg(song.artist ? tr("Kein Songtext gefunden für „{0}“ von {1}.", song.title, song.artist) : tr("Kein Songtext gefunden für „{0}“. Mit Künstler klappt die Suche besser.", song.title)); return; }
       const stanzas = r.text.replace(/\r/g, '').split(/\n\s*\n/);
       fill(body,
-        stanzas.map((st) => h('p', { class: 'lyr-stanza' }, st.split('\n').flatMap((line, i) => (i ? [h('br'), line] : [line])))),
+        stanzas.map((st) => h('p', { class: 'lyr-stanza' }, st.split('\n').map((line) => h('span', { class: 'lyr-line' }, line)))),
         h('p', { class: 'lyr-src' }, tr("{0} – {1} · Quelle: LRCLIB", r.track, r.artist)));
     }).catch(() => msg(tr("Songtext konnte nicht geladen werden."), true));
   }
