@@ -169,6 +169,12 @@ export async function showEditor(song, { mount, goHome, setlist = null, sidebar 
     // Der Songtext unten blättert genauso wie ein Abschnitt
     const sec = e.target.closest('.sv-sec, .sv-lyrics');
     if (!sec) return;
+    // Am PC steht der Songtext rechts daneben und scrollt für sich: Tippen blättert nur dort
+    if (lyricsSide(sec)) {
+      haptic();
+      sec.scrollBy({ top: Math.max(80, sec.clientHeight - 90), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      return;
+    }
     // Sichtbarer Bereich: unter Kopfleiste und fixierten Griffen, über der Abschnittsleiste
     const vr = view.getBoundingClientRect();
     const top = vr.top + jumpOffset();
@@ -187,7 +193,7 @@ export async function showEditor(song, { mount, goHome, setlist = null, sidebar 
       else { step = Math.min(r.bottom - bottom, page); markY = bottom; } // sehr hohe Zeile: eine Seite weiter
     } else {
       // Abschnitt ist ganz zu sehen: Der nächste rückt nach oben, damit weiteres Tippen nicht ins Leere geht
-      const list = [...secEls(), ...main.querySelectorAll('.sv-lyrics')];
+      const list = [...secEls(), ...[...main.querySelectorAll('.sv-lyrics')].filter((x) => !lyricsSide(x))];
       const next = list[list.indexOf(sec) + 1];
       if (!next) return;
       step = Math.min(next.getBoundingClientRect().top - top, page);
@@ -198,6 +204,7 @@ export async function showEditor(song, { mount, goHome, setlist = null, sidebar 
     if (markY != null) showTapMark(markY - main.getBoundingClientRect().top);
     view.scrollBy({ top: step, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   });
+  const lyricsSide = (el) => el.classList.contains('sv-lyrics') && getComputedStyle(el).overflowY === 'auto';
   // Oberkante der ersten Zeile, die über den unteren Rand hinausragt (Zeilen nebeneinander zählen als eine)
   function firstHiddenLine(sec, bottom) {
     const LINES = '.pl-row, .pl-chord, .pl-note, .tab-row, .lyr-line, .cl-line, .cl-gap, .prog-play, .prog-name, .sv-text, .sv-block';

@@ -5,6 +5,10 @@ import * as db from './storage.js';
 import { h, sheet, icon } from './ui.js';
 
 export const NEWS = [
+  { v: '1.56', date: tr("Dezember 2026"), title: tr("Songtext am PC und quer daneben"), items: [
+    tr("Am PC und auf großen Bildschirmen steht der Songtext rechts neben den Akkorden und scrollt für sich. So hast du beides gleichzeitig im Blick. Am Handy auch, wenn du es quer hältst; hochkant bleibt er unten."),
+    tr("Handy quer: Kopf, Griffbilder und Abschnittsleiste sind flacher, Akkorde untereinander laufen in mehreren Spalten, und nichts liegt mehr unter der Notch."),
+  ] },
   { v: '1.55', date: tr("Dezember 2026"), title: tr("Strumming für den ganzen Song"), items: [
     tr("Neu in den Details eines Songs: „Strumming“ für den ganzen Song, z. B. „D DU UDU“. Es steht in der Song-Ansicht oben unter dem Titel und automatisch in jedem Abschnitt. Trägst du in einem Abschnitt ein eigenes Strumming ein, gilt dort das eigene."),
   ] },

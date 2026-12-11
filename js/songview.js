@@ -257,7 +257,7 @@ export function songView(song, tabs, { tapScroll = false, media, pinned = false,
     : (chordBar || notes) && h('div', { class: 'sv-top' }, chordBar,
       notes && h('section', { class: 'sv-notes-card', 'aria-label': tr("Notizen") }, h('div', { class: 'sv-notes-cap' }, tr("Notizen")), notes));
 
-  return h('div', { class: 'song-view', onClick: onTap },
+  return h('div', { class: 'song-view' + (song.showLyrics ? ' has-lyrics' : ''), onClick: onTap },
     h('header', { class: 'sv-head' },
       h('h1', { class: 'sv-title' }, song.title, song.favorite && h('span', { class: 'sv-fav c-only', 'aria-label': tr("Favorit") }, '★')),
       meta.length > 0 && h('div', { class: 'sv-meta c-only' }, meta.join('  ·  ')),

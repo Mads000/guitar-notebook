@@ -442,3 +442,52 @@ button.sj-now:active { background: var(--fill); }
 .sv-songplay { display: flex; align-items: baseline; gap: 8px; margin-top: 8px; }
 .sv-songplay-cap { font-size: 11px; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; color: var(--muted, #6b6b6b); }
 .sv-songplay-val { font-family: var(--mono, ui-monospace, monospace); font-size: calc(15px * var(--vs, 1)); font-weight: 600; letter-spacing: 0.06em; white-space: pre-wrap; }
+
+/* PC: Songtext rechts neben den Akkorden, scrollt für sich (genug Platz vorausgesetzt) */
+.editor.viewing { container-type: inline-size; }
+@container (min-width: 860px) {
+  .song-view.has-lyrics { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 34%); column-gap: 20px; align-content: start; }
+  .song-view.has-lyrics > * { grid-column: 1; min-width: 0; }
+  :root .song-view.has-lyrics > .sv-lyrics { grid-column: 2; grid-row: 1 / span 40; align-self: start; position: sticky; top: var(--sec-sticky, 0px); max-height: calc(100dvh - var(--sec-sticky, 0px) - 24px); margin: 0; overflow: hidden auto !important; overscroll-behavior: contain; }
+  .song-view.has-lyrics > .sv-lyrics .lyr-cap { top: 0; }
+}
+/* Handy quer: dasselbe, mit schmalerer Textspalte */
+@media (orientation: landscape) and (max-height: 560px) {
+@container (min-width: 520px) {
+  .song-view.has-lyrics { display: grid; grid-template-columns: minmax(0, 1fr) minmax(200px, 42%); column-gap: 20px; align-content: start; }
+  .song-view.has-lyrics > * { grid-column: 1; min-width: 0; }
+  :root .song-view.has-lyrics > .sv-lyrics { grid-column: 2; grid-row: 1 / span 40; align-self: start; position: sticky; top: var(--sec-sticky, 0px); max-height: calc(100dvh - var(--sec-sticky, 0px) - 24px); margin: 0; overflow: hidden auto !important; overscroll-behavior: contain; }
+  .song-view.has-lyrics > .sv-lyrics .lyr-cap { top: 0; }
+}
+}
+
+/* Handy quer (Plekto): Platz für die Akkorde. Kopf, Griffe und Leiste werden flach,
+   Akkorde untereinander laufen in mehreren Spalten statt einer langen Liste. */
+@media (orientation: landscape) and (max-height: 560px) {
+  :root[data-design="sorell"][data-design] .song-nav .glass-btn { width: auto; min-width: 36px; height: 36px; min-height: 36px; }
+  :root[data-design="sorell"][data-design] .song-nav .nav-pill { height: 36px; }
+  :root[data-design="sorell"][data-design] .sv-title { font-size: calc(20px * var(--vs, 1)); line-height: 1.1; }
+  :root[data-design="sorell"][data-design] .sv-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin-bottom: 6px; }
+  :root[data-design="sorell"][data-design] .sv-pill { min-height: 22px; font-size: 12px; }
+  :root[data-design="sorell"][data-design] .sv-songplay { margin-top: 0; }
+  :root[data-design="sorell"][data-design] .song-view .sv-chords-wrap:not(.pinned) { padding: 4px 8px; margin-bottom: 8px; }
+  :root[data-design="sorell"][data-design] .song-view .sv-chords-wrap .chord-card.mini { width: calc(40px * var(--cs, 1) * var(--dw, 1)) !important; }
+  :root[data-design="sorell"][data-design] .song-view .sv-chords { gap: 8px; }
+  :root[data-design="sorell"][data-design] .song-view .sv-sec-name { height: 30px; min-height: 30px; }
+  :root[data-design="sorell"][data-design] .song-view .prog-list:not(.inline) { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); column-gap: 18px; }
+  :root[data-design="sorell"][data-design] .song-view .prog-list:not(.inline) .pl-row { display: flex; align-items: center; min-height: calc(32px * var(--ts, 1)); border-top: 1px solid var(--line); }
+  :root[data-design="sorell"][data-design] .song-view .prog-list:not(.inline) .pl-row > * { border-top: 0 !important; min-height: 0 !important; }
+  :root[data-design="sorell"][data-design] .song-view .prog-list:not(.inline) .pl-note { margin-left: 4px; }
+  :root[data-design="sorell"][data-design] .sec-jump { height: 38px; padding: 0 3px; bottom: calc(6px + var(--sab, 0px)); }
+  :root[data-design="sorell"][data-design] .sec-jump .sj-btn { width: 34px; height: 34px; }
+  :root[data-design="sorell"][data-design] .sj-chip, :root[data-design="sorell"][data-design] .sj-chips.short .sj-chip { height: 30px; font-size: 13px; }
+}
+
+/* Handy quer: Notch und abgerundete Ecken links/rechts freihalten (Safe Area) */
+@media (orientation: landscape) and (max-width: 999.98px) {
+  :root[data-design="sorell"][data-design] .editor { padding-left: max(16px, var(--sal)); padding-right: max(16px, var(--sar)); }
+  :root[data-design="sorell"][data-design] .view .navbar, :root[data-design="sorell"][data-design] .view.paper .navbar { padding-left: max(16px, var(--sal)); padding-right: max(16px, var(--sar)); }
+  :root[data-design="sorell"][data-design] .library-view .lib-nav { padding-left: max(20px, var(--sal)); padding-right: max(20px, var(--sar)); }
+  :root[data-design="sorell"][data-design] .library-view .content { padding-left: max(20px, var(--sal)); padding-right: max(20px, var(--sar)); }
+  :root[data-design="sorell"][data-design] .sec-jump { max-width: calc(100vw - var(--sal) - var(--sar) - 24px); }
+}

@@ -1681,4 +1681,7 @@ export default {
   "+ Strumming": "+ Strumming",
   "Neu in den Details eines Songs: „Strumming“ für den ganzen Song, z. B. „D DU UDU“. Es steht in der Song-Ansicht oben unter dem Titel und automatisch in jedem Abschnitt. Trägst du in einem Abschnitt ein eigenes Strumming ein, gilt dort das eigene.": "New in a song's details: “Strumming” for the whole song, e.g. “D DU UDU”. It shows at the top of the song view under the title and automatically in every section. If you enter a section's own strumming, that one applies there.",
   "Wie im Song: {0}": "As in the song: {0}",
+  "Songtext am PC und quer daneben": "Lyrics beside the chords on PC and in landscape",
+  "Am PC und auf großen Bildschirmen steht der Songtext rechts neben den Akkorden und scrollt für sich. So hast du beides gleichzeitig im Blick. Am Handy auch, wenn du es quer hältst; hochkant bleibt er unten.": "On PC and large screens, the lyrics sit to the right of the chords and scroll on their own, so you can see both at once. On the phone too when you hold it sideways; upright they stay at the bottom.",
+  "Handy quer: Kopf, Griffbilder und Abschnittsleiste sind flacher, Akkorde untereinander laufen in mehreren Spalten, und nichts liegt mehr unter der Notch.": "Phone in landscape: header, chord diagrams and section bar are flatter, chords listed below each other run in several columns, and nothing sits under the notch anymore.",
 };
