@@ -24,8 +24,9 @@ export function progressionView(block, inst = 'guitar', labels = null, layout = 
   const near = isSorell() && block.repeat > 1;
   // Song-Ansicht, Akkorde untereinander: Die Wiederholung gilt für die ganze Folge. Eine Klammer links fasst alle
   // Akkorde zusammen, „×3“ steht gefüllt oben rechts – nicht mehr nur beim letzten Akkord.
-  const group = near && viewing && layout !== 'inline';
-  const inRow = false;
+  // Nur ein Akkord: keine Klammer, die Anzahl steht direkt dahinter
+  const group = near && viewing && layout !== 'inline' && block.items.length > 1;
+  const inRow = near && viewing && layout !== 'inline' && block.items.length === 1;
   const list = h('div', { class: 'prog-list' + (layout === 'inline' ? ' inline' : '') }, block.items.map((it, i) => {
     const ch = findChord(it.name, it.chordId, inst);
     const label = (ch && labels?.get(ch.id)) || it.name;
@@ -35,7 +36,7 @@ export function progressionView(block, inst = 'guitar', labels = null, layout = 
         h('b', null, m ? m[1] : label, m && h('sup', { class: 'prog-var', 'aria-label': tr("Variante {0}", m[2]) }, m[2]))),
       h('span', { class: 'pl-note' }, it.note || '', it.note && durLabel(it.dur) && ' · ', durLabel(it.dur) && h('span', { class: 'pl-dur' }, durLabel(it.dur)), it.rep > 1 && h('span', { class: 'pl-rep' }, '×' + it.rep), inRow && i === block.items.length - 1 && badge()));
   }));
-  if (near && !group) list.append(badge());
+  if (near && !group && !inRow) list.append(badge());
   return h('div', { class: 'prog-block' },
     block.name && h('div', { class: 'prog-name' }, block.name),
     block.play && h('div', { class: 'prog-play' }, block.play),
