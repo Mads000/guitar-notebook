@@ -499,3 +499,23 @@ button.sj-now:active { background: var(--fill); }
   .view.lyr-side .sv-lyrics .lyr-msg { font-size: 15px; }
 }
 @media (orientation: landscape) and (max-height: 560px) { .view.lyr-side .sv-lyrics .lyr-stanza { font-size: 14px; line-height: 1.45; } }
+
+/* Songtext überall ruhig gesetzt (Handy hochkant, quer und PC): Luft, klare Strophen, dezente Überschrift */
+:root .song-view .sv-lyrics { padding: 0 20px 20px; }
+:root .song-view .sv-lyrics .lyr-cap { margin: 0 -20px 12px; padding: 14px 20px 10px; font-size: 11px; letter-spacing: 0.1em; border-bottom: 1px solid var(--line, rgba(0,0,0,.08)); }
+:root .song-view .sv-lyrics .lyr-stanza { font-size: calc(16px * var(--vs, 1)); line-height: 1.65; margin: 0 0 16px; color: var(--text, #111); }
+:root .song-view .sv-lyrics .lyr-line { padding: 1px 0; }
+:root .song-view .sv-lyrics .lyr-stanza + .lyr-stanza { padding-top: 14px; border-top: 1px solid var(--line, rgba(0,0,0,.06)); }
+:root .song-view .sv-lyrics .lyr-src { margin-top: 6px; padding-top: 12px; border-top: 1px solid var(--line, rgba(0,0,0,.08)); font-size: 12px; }
+@media (orientation: landscape) and (max-height: 560px) {
+  :root .song-view .sv-lyrics { padding: 0 16px 16px; }
+  :root .song-view .sv-lyrics .lyr-cap { margin: 0 -16px 10px; padding: 12px 16px 8px; }
+  :root .song-view .sv-lyrics .lyr-stanza { font-size: 15px; line-height: 1.55; margin-bottom: 12px; }
+  :root .song-view .sv-lyrics .lyr-stanza + .lyr-stanza { padding-top: 10px; }
+}
+@media (min-width: 1000px) {
+  :root .view.lyr-side .song-view > .sv-lyrics { padding: 0 28px 28px; }
+  :root .view.lyr-side .sv-lyrics .lyr-cap { margin: 0 -28px 14px; padding: 18px 28px 12px; }
+  :root .view.lyr-side .sv-lyrics .lyr-stanza { font-size: 17px; line-height: 1.7; margin: 0 0 22px; }
+  :root .view.lyr-side .sv-lyrics .lyr-stanza + .lyr-stanza { padding-top: 18px; }
+}
