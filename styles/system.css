@@ -487,11 +487,6 @@ button.sj-now:active { background: var(--fill); }
 }
 :root .view.lyr-side .editor { padding-right: calc(max(16px, calc(var(--sar) + 12px)) + var(--lyr-w, 300px) + 20px) !important; }
 
-/* Songtext daneben: Akkorde untereinander laufen in Spalten, damit links keine leeren breiten Zeilen entstehen */
-:root[data-design="sorell"][data-design] .view.lyr-side .song-view .prog-list:not(.inline) { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); column-gap: 20px; }
-:root[data-design="sorell"][data-design] .view.lyr-side .song-view .prog-list:not(.inline) .pl-row { display: flex; align-items: center; min-height: calc(36px * var(--ts, 1)); border-top: 1px solid var(--line); }
-:root[data-design="sorell"][data-design] .view.lyr-side .song-view .prog-list:not(.inline) .pl-row > * { border-top: 0 !important; min-height: 0 !important; }
-:root[data-design="sorell"][data-design] .view.lyr-side .song-view .prog-list:not(.inline) .pl-note { margin-left: 4px; }
 .view.lyr-side .sv-lyrics .lyr-stanza { font-size: 15px; line-height: 1.55; }
 /* PC: Songtext ruhig und gut lesbar – größere Schrift, mehr Luft, Strophen klar getrennt */
 @media (min-width: 1000px) {
