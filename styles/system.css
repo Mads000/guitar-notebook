@@ -485,7 +485,7 @@ button.sj-now:active { background: var(--fill); }
   :root[data-design="sorell"][data-design] .library-view .lib-nav, :root[data-design="sorell"][data-design] .library-view .content { padding-left: max(20px, calc(var(--sal) + 12px)); padding-right: max(20px, calc(var(--sar) + 12px)); }
   :root[data-design="sorell"][data-design] .sec-jump { max-width: calc(100vw - var(--sal) - var(--sar) - 24px); }
 }
-:root .view.lyr-side .editor { padding-right: calc(max(16px, calc(var(--sar) + 12px)) + var(--lyr-w, 300px) + 20px) !important; }
+:root .view.lyr-side .editor { padding-right: var(--lyr-pad, calc(max(16px, calc(var(--sar) + 12px)) + var(--lyr-w, 300px) + 20px)) !important; }
 
 .view.lyr-side .sv-lyrics .lyr-stanza { font-size: 15px; line-height: 1.55; }
 /* PC: Songtext ruhig und gut lesbar – größere Schrift, mehr Luft, Strophen klar getrennt */
@@ -529,7 +529,10 @@ button.sj-now:active { background: var(--fill); }
    „×3“ daneben im selben Stil wie bei einem einzelnen Akkord. Eigene Spalte zwischen Akkord und Spielweise. */
 :root .song-view .prog-list:not(.inline):has(> .rep-bracket) { grid-template-columns: minmax(54px, max-content) auto minmax(0, 1fr); }
 .song-view .prog-list:not(.inline):has(> .rep-bracket) .pl-chord { grid-column: 1; }
-.song-view .prog-list:not(.inline):has(> .rep-bracket) .pl-note { grid-column: 3; }
+.song-view .prog-list:not(.inline):has(> .rep-bracket) .pl-note { grid-column: 2 / 4; }
+/* Die Linien zwischen den Zeilen laufen unter der Klammer durch; Klammer und „×3“ liegen darüber */
+.song-view .prog-list .rep-bracket { z-index: 1; }
+:root .song-view .prog-list .rep-bracket > .repeat-badge { background: var(--surface, var(--bg, #fff)); }
 .song-view .prog-list .rep-bracket { grid-column: 2; position: relative; display: flex; align-items: center; margin: 7px 12px 7px 2px; padding-left: 14px; pointer-events: none; }
 .song-view .prog-list .rep-bracket::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 7px; border: 1.5px solid var(--muted, #8a8a8a); border-left: 0; border-radius: 0 4px 4px 0; opacity: 0.6; }
 :root .song-view .prog-list .rep-bracket > .repeat-badge { margin: 0; }

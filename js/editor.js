@@ -250,7 +250,23 @@ export async function showEditor(song, { mount, goHome, setlist = null, sidebar 
     view.style.setProperty('--lyr-w', `${w}px`);
     view.style.setProperty('--lyr-top', `${Math.round(nav.getBoundingClientRect().bottom + 6)}px`);
     view.style.setProperty('--lyr-bottom', `${Math.round(window.innerHeight - jumpTop + 12)}px`);
-    view.style.setProperty('--lyr-right', `${Math.round(Math.max(16, sar + 12))}px`);
+    let right = Math.round(Math.max(16, sar + 12)), pad = null;
+    // PC mit Akkorden untereinander: Die Abschnitte sind höchstens 560 px breit. Der Songtext rückt dann direkt daneben
+    // statt an den rechten Rand, damit keine große Lücke dazwischen entsteht.
+    const rows = main.querySelector('.song-view .prog-list:not(.inline)') && !main.querySelector('.song-view .prog-list.inline');
+    if (!landscape && rows) {
+      const padL = parseFloat(getComputedStyle(main).paddingLeft) || 16;
+      const col = 560, gap = 24;
+      const room = width - padL - col - gap - right;
+      if (room >= 300) {
+        const lw = Math.min(520, room);
+        view.style.setProperty('--lyr-w', `${lw}px`);
+        right = Math.round(width - padL - col - gap - lw);
+        pad = Math.round(width - padL - col);
+      }
+    }
+    view.style.setProperty('--lyr-right', `${right}px`);
+    if (pad != null) view.style.setProperty('--lyr-pad', `${pad}px`); else view.style.removeProperty('--lyr-pad');
     view.classList.add('lyr-side');
   }
   window.addEventListener('resize', () => requestAnimationFrame(layoutLyrics));

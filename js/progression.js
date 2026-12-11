@@ -32,9 +32,10 @@ export function progressionView(block, inst = 'guitar', labels = null, layout = 
     const label = (ch && labels?.get(ch.id)) || it.name;
     const m = label.match(/^(.*) \((\d+)\)$/);
     return h('div', { class: 'pl-row' },
-      h('span', { class: 'prog-chord pl-chord' + (ch ? '' : ' nodiagram'), 'data-name': it.name, 'data-chord': ch?.id || null },
+      h('span', { class: 'prog-chord pl-chord' + (ch ? '' : ' nodiagram'), 'data-name': it.name, 'data-chord': ch?.id || null, style: group ? `grid-row:${i + 1}` : null },
         h('b', null, m ? m[1] : label, m && h('sup', { class: 'prog-var', 'aria-label': tr("Variante {0}", m[2]) }, m[2]))),
-      h('span', { class: 'pl-note' }, it.note || '', it.note && durLabel(it.dur) && ' · ', durLabel(it.dur) && h('span', { class: 'pl-dur' }, durLabel(it.dur)), it.rep > 1 && h('span', { class: 'pl-rep' }, '×' + it.rep), inRow && i === block.items.length - 1 && badge()));
+      // Mit Klammer: feste Zeile je Akkord, damit die Linie unter der Klammer durchlaufen kann
+      h('span', { class: 'pl-note', style: group ? `grid-row:${i + 1}` : null }, it.note || '', it.note && durLabel(it.dur) && ' · ', durLabel(it.dur) && h('span', { class: 'pl-dur' }, durLabel(it.dur)), it.rep > 1 && h('span', { class: 'pl-rep' }, '×' + it.rep), inRow && i === block.items.length - 1 && badge()));
   }));
   if (near && !group && !inRow) list.append(badge());
   // Klammer knapp rechts neben den Akkorden: eigene Spalte über alle Zeilen, „×3“ daneben (CSS: .rep-bracket)
