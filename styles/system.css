@@ -548,4 +548,5 @@ button.sj-now:active { background: var(--fill); }
 /* PC: Abschnitte mit Akkorden untereinander nicht über die ganze Breite ziehen – schmale Karten lesen sich besser */
 @media (min-width: 1000px) {
   :root[data-design="sorell"][data-design] .song-view .sv-secs:not(.two) > .sv-sec:not([data-wide]):has(.prog-list:not(.inline)) { max-width: 560px; }
+  :root[data-design="sorell"][data-design] .view.lyr-side .song-view .sv-secs:not(.two) > .sv-sec:not([data-wide]):has(.prog-list:not(.inline)) { max-width: var(--lyr-col, 560px); }
 }
