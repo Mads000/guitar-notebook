@@ -801,7 +801,7 @@ export default {
   "Halbtöne": "semitones",
   "Handschriftliche Zettel, Notenblätter oder ein kurzer Riff – alles bleibt nur auf diesem Gerät.": "Handwritten notes, sheet music or a short riff – everything stays only on this device.",
   "Harmonisch Moll": "Harmonic minor",
-  "Hat nur ein Gerät einen Song geändert, gilt diese Version. Haben beide denselben Teil geändert, entscheidest du. Gelöschte Songs bleiben 30 Tage unter „Zuletzt gelöscht“, und vor jeder Übernahme entsteht eine interne Sicherung.": "If only one device changed a song, that version applies. If both changed the same part, you decide. Deleted songs stay under “Recently deleted” for 30 days, and an internal backup is created before every change.",
+  "Hat nur ein Gerät einen Song geändert, gilt diese Version. Haben beide denselben Teil geändert, gilt die neuere Version (abschaltbar unter Optionen, dann entscheidest du). Gelöschte Songs bleiben 30 Tage unter „Zuletzt gelöscht“, und vor jeder Übernahme entsteht eine interne Sicherung.": "If only one device changed a song, that version applies. If both changed the same part, the newer version applies (you can turn this off under Options and decide yourself). Deleted songs stay under “Recently deleted” for 30 days, and an internal backup is created before every change.",
   "Hauptaktionen wie „Fertig“ und „+“ sind wieder kräftig, Weiß markiert nur noch die Auswahl. Die Filter auf der Startseite liegen in einem gemeinsamen Umschalter.": "Main actions like “Done” and “+” are bold again; white only marks the selection. The filters on the home screen share one switcher.",
   "Hebt an, führt oft zur i oder ♭III.": "Lifts, often leads to the i or ♭III.",
   "Hell": "Light",
@@ -1669,4 +1669,9 @@ export default {
   "zeigt, wie weit du im Abschnitt bist": "shows how far into the section you are",
   "Auch im Song unter ••• → Darstellung & Tonart.": "Also in a song under ••• → Display & key.",
   "Auch im Song unter •••.": "Also in a song under •••.",
+  "Neuere Version automatisch": "Newer version automatically",
+  "bei Konflikten ohne Rückfrage": "for conflicts, without asking",
+  "Sync nimmt automatisch die neuere Version": "Sync takes the newer version automatically",
+  "Haben beide Geräte denselben Song geändert, nimmt der Sync jetzt ohne Rückfrage die neuere Version. Was nur auf einem Gerät geändert wurde, bleibt trotzdem erhalten. Am Ende haben beide Geräte denselben, neuesten Stand.": "If both devices changed the same song, sync now takes the newer version without asking. Changes made on only one device are still kept. Afterwards both devices have the same, newest state.",
+  "Bei gelöschten Songs fragt Plekto weiterhin nach. Wer lieber selbst entscheidet: Sync → Optionen → „Neuere Version automatisch“ ausschalten.": "Plekto still asks about deleted songs. If you'd rather decide yourself: Sync → Options → turn off “Newer version automatically”.",
 };

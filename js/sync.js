@@ -186,6 +186,8 @@ export async function openSync({ onDone, songs: preset = null } = {}) {
   let partners = await listPartners();
   let picked = new Set((preset || []).map((s) => s.id));
   let withMedia = (await db.getSetting('syncMedia', false)) === true;
+  // Haben beide Geräte denselben Teil eines Songs geändert: ohne Rückfrage die neuere Version nehmen
+  let autoNewest = (await db.getSetting('syncAutoNewest', true)) !== false;
   let codePeer = null, inboxPeer = null, dialTimer = 0, connectTimer = 0, closed = false, running = false, ch = null, wake = null, lastAttempt = null, dialing = null, changed = false;
 
   const body = h('div', { class: 'sync' });
@@ -225,12 +227,13 @@ export async function openSync({ onDone, songs: preset = null } = {}) {
         h('summary', null, tr("Optionen")),
         h('div', { class: 'form-group' },
           formRow(tr("Fotos & Aufnahmen"), toggle(withMedia, (v) => { withMedia = v; db.setSetting('syncMedia', v); }), tr("kann bei vielen Dateien dauern")),
+          formRow(tr("Neuere Version automatisch"), toggle(autoNewest, (v) => { autoNewest = v; db.setSetting('syncAutoNewest', v); }), tr("bei Konflikten ohne Rückfrage")),
           !preset && h('button', { class: 'form-row action', onClick: pickSongs }, h('span', { class: 'action-label' }, picked.size ? tr("{0} {1} ausgewählt", picked.size, picked.size === 1 ? tr("Song") : tr("Songs")) : tr("Nur bestimmte Songs …")), icon('chevron', 'small chev')))),
       h('details', { class: 'disclosure' },
         h('summary', null, tr("Wie funktioniert das?")),
         h('div', { class: 'disclosure-text' },
           h('p', null, tr("Beim ersten Mal koppelst du die Geräte einmal per Code. Danach reicht ein Tipp.")),
-          h('p', null, tr("Hat nur ein Gerät einen Song geändert, gilt diese Version. Haben beide denselben Teil geändert, entscheidest du. Gelöschte Songs bleiben 30 Tage unter „Zuletzt gelöscht“, und vor jeder Übernahme entsteht eine interne Sicherung.")),
+          h('p', null, tr("Hat nur ein Gerät einen Song geändert, gilt diese Version. Haben beide denselben Teil geändert, gilt die neuere Version (abschaltbar unter Optionen, dann entscheidest du). Gelöschte Songs bleiben 30 Tage unter „Zuletzt gelöscht“, und vor jeder Übernahme entsteht eine interne Sicherung.")),
           h('p', null, tr("Beide Geräte brauchen Internet und müssen die App geöffnet haben, am zuverlässigsten im selben WLAN. Die Songs gehen verschlüsselt direkt von Gerät zu Gerät. Nur der Verbindungsaufbau läuft über den kostenlosen Dienst PeerJS, der keine Songs sieht oder speichert.")))));
   }
 
@@ -537,7 +540,11 @@ export async function openSync({ onDone, songs: preset = null } = {}) {
     const folderOf = Object.fromEntries((raw.songFolder || []));
     remote.songs.forEach((s) => { s._folderName = folderOf[s.id] || ''; });
     const plan = planSync({ local: mine.data, remote, lm: mine.manifest, rm, base: partner.base, scope });
-    if (needsReview(plan)) {
+    // Konflikte sind schon mit der neueren Version vorbelegt. Mit „Neuere Version automatisch“ wird nur noch bei
+    // Löschungen nachgefragt; alles Unstrittige in einem Song bleibt dabei von beiden Geräten erhalten.
+    const auto = (await db.getSetting('syncAutoNewest', true)) !== false;
+    if (auto) for (const it of plan.items) if (it.kind === 'conflict') it.choice = it.newer;
+    if (auto ? plan.items.some((x) => x.kind !== 'conflict' && (isConflict(x) || x.kind === 'delLocal' || x.kind === 'delRemote')) : needsReview(plan)) {
       setStep('transfer', tr("Bitte auf {0} bestätigen …", me.name), stepPct);
       c.send({ type: 'status', text: tr("Bitte auf {0} bestätigen.", me.name) });
       const go = await reviewPlan(plan, partner);

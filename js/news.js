@@ -5,6 +5,10 @@ import * as db from './storage.js';
 import { h, sheet, icon } from './ui.js';
 
 export const NEWS = [
+  { v: '1.54', date: tr("Dezember 2026"), title: tr("Sync nimmt automatisch die neuere Version"), items: [
+    tr("Haben beide Geräte denselben Song geändert, nimmt der Sync jetzt ohne Rückfrage die neuere Version. Was nur auf einem Gerät geändert wurde, bleibt trotzdem erhalten. Am Ende haben beide Geräte denselben, neuesten Stand."),
+    tr("Bei gelöschten Songs fragt Plekto weiterhin nach. Wer lieber selbst entscheidet: Sync → Optionen → „Neuere Version automatisch“ ausschalten."),
+  ] },
   { v: '1.53', date: tr("Dezember 2026"), title: tr("Sehen, wie weit du im Abschnitt bist"), items: [
     tr("Bist du mitten in einem Abschnitt, hat der Name oben einen leichten Schatten und darunter einen Balken in der Farbe des Abschnitts. Der Balken zeigt, wie weit du schon bist. Am Anfang eines Abschnitts ist beides weg."),
   ] },
