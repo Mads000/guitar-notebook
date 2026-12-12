@@ -54,3 +54,5 @@ Abschnitte auf großen Bildschirmen, App-Größe und Vibration.
 1. Erst prüfen, ob die Änderung zu diesen Regeln passt – sonst die Regel bewusst anpassen (hier eintragen).
 2. Spiel-Hilfen in `styles/play.css`, nicht ans Ende anderer Dateien hängen.
 3. Vor dem Veröffentlichen: Handy hochkant, Handy quer, PC ansehen, hell und dunkel.
+
+- **Nebeneinander in Abschnitten:** höchstens zwei Elemente pro Reihe, nur ab PC-Breite bzw. Querformat, getrennt durch eine feine Linie. Hochkant immer untereinander.

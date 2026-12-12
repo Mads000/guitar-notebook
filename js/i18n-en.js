@@ -1738,4 +1738,11 @@ export default {
   "PC: Songtext springt beim Öffnen wirklich nicht mehr. Ursache war die Einblend-Animation der Karten, die die feste Spalte kurz verschoben hat. Ohne Songtext sind die Akkorde so breit wie mit Songtext.": "Computer: the lyrics really no longer jump when opening a song. The cause was the cards’ fade-in animation, which briefly shifted the fixed column. Without lyrics, the chords are as wide as with lyrics.",
   "Notizen nach rechts": "Move notes to the right",
   "Notizen nach oben": "Move notes to the top",
+  "Neu: Zwei Elemente in einem Abschnitt nebeneinander, z. B. Akkorde links und Tab rechts. Beim Bearbeiten im ··· des Elements „Neben das vorige“ wählen. Gilt am PC und im Querformat, am Handy hochkant bleibt alles untereinander. Zurück mit „Wieder untereinander“.": "New: two elements side by side in a section, e.g. chords left and tab right. When editing, choose “Next to the previous” in the element’s ··· menu. Applies on a computer and in landscape; on a phone in portrait everything stays stacked. Undo with “Stack again”.",
+  "PC: Auch im Songtext rechts zeigt ein Klick die „weiter“-Linie über der Zeile, mit der es weitergeht.": "Computer: in the lyrics column on the right, a click now also shows the “continue” line above the line where it continues.",
+  "Neben das vorige": "Next to the previous",
+  "Wieder untereinander": "Stack again",
+  "Steht am PC und im Querformat neben dem Element davor.": "On a computer and in landscape it sits next to the element before.",
+  "Steht jetzt daneben (PC, quer).": "Now side by side (computer, landscape).",
+  "daneben": "beside",
 };

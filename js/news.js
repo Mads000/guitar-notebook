@@ -6,6 +6,8 @@ import { h, sheet, icon } from './ui.js';
 
 export const NEWS = [
   { v: '1.58', date: tr("Dezember 2026"), title: tr("Aufgeräumt"), items: [
+    tr("Neu: Zwei Elemente in einem Abschnitt nebeneinander, z. B. Akkorde links und Tab rechts. Beim Bearbeiten im ··· des Elements „Neben das vorige“ wählen. Gilt am PC und im Querformat, am Handy hochkant bleibt alles untereinander. Zurück mit „Wieder untereinander“."),
+    tr("PC: Auch im Songtext rechts zeigt ein Klick die „weiter“-Linie über der Zeile, mit der es weitergeht."),
     tr("PC: Songtext springt beim Öffnen wirklich nicht mehr. Ursache war die Einblend-Animation der Karten, die die feste Spalte kurz verschoben hat. Ohne Songtext sind die Akkorde so breit wie mit Songtext."),
     tr("PC: Der Songtext daneben springt beim Öffnen eines Songs nicht mehr, er blendet an der richtigen Stelle ein. Ohne Songtext ist die Notizen-Box nur noch so breit wie nötig. Leertaste oder Bild ↓ blättert weiter wie ein Klick, mit „weiter“-Linie."),
     tr("Tab-Editor: Noten verschieben ohne „Auswahl“. Steht der Cursor auf einer Note, schieben die Pfeile in der oberen Leiste genau diese Note (liegt am Ziel schon eine, tauschen beide). −1/+1 ändert den Bund. „Auswahl“ brauchst du nur noch für mehrere Noten. Am PC: Alt + Pfeil."),

@@ -35,8 +35,18 @@ export function setupPlayAids({ view, main, nav, jump, isViewing, tapNext, jumpO
     if (!sec) return;
     // Am PC steht der Songtext rechts daneben und scrollt für sich: Tippen blättert nur dort
     if (lyricsSide(sec)) {
+      // Wie bei den Akkorden: die erste Zeile, die unten abgeschnitten war, rückt nach oben unter „Songtext“,
+      // darüber steht kurz die „weiter“-Linie
+      const pr = sec.getBoundingClientRect();
+      const cap = sec.querySelector(':scope > .lyr-cap')?.offsetHeight || 0;
+      if (sec.scrollTop + sec.clientHeight >= sec.scrollHeight - 2) return;
+      const lineTop = firstHiddenLine(sec, pr.bottom - 1);
+      const target = pr.top + cap + 8;
+      let step = Math.max(80, sec.clientHeight - cap - 40), markY = null;
+      if (lineTop != null && lineTop - target > 40) { step = lineTop - target; markY = lineTop - 5; }
       haptic();
-      sec.scrollBy({ top: Math.max(80, sec.clientHeight - 90), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      if (markY != null) showTapMark(markY - pr.top + sec.scrollTop, sec);
+      sec.scrollBy({ top: step, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
       return;
     }
     // Sichtbarer Bereich: unter Kopfleiste und fixierten Griffen, über der Abschnittsleiste
@@ -99,11 +109,11 @@ export function setupPlayAids({ view, main, nav, jump, isViewing, tapNext, jumpO
   }
   // Markierung nach dem Blättern: Bis hier war vorher zu sehen, darunter geht es weiter. Blendet sich nach kurzer Zeit aus.
   let tapMark = null, tapMarkTimer = 0;
-  function showTapMark(y) {
+  function showTapMark(y, host = main) {
     tapMark?.remove();
     clearTimeout(tapMarkTimer);
     tapMark = h('div', { class: 'tap-mark', style: `top:${Math.round(y)}px`, 'aria-hidden': 'true' }, h('span', null, tr("weiter")));
-    main.append(tapMark);
+    host.append(tapMark);
     tapMarkTimer = setTimeout(() => { tapMark?.classList.add('gone'); tapMarkTimer = setTimeout(() => { tapMark?.remove(); tapMark = null; }, 600); }, 2600);
   }
   // Abschnittsnamen kleben beim Scrollen oben unter der Kopfleiste (und den fixierten Griffen)

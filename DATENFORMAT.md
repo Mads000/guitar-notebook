@@ -89,3 +89,8 @@ Ordner sind flach (keine Unterordner). Ein Song liegt in höchstens einem Ordner
 Geräte-ID, Kopplungen und der gemeinsame Stand für den Sync (`sync…`) sowie „Zuletzt gelöscht“ gehören zum jeweiligen Gerät und stehen in keinem Backup.
 
 **Tipp für die Bearbeitung am PC:** `id`-Felder nicht ändern, bei geänderten Songs `updatedAt` auf die aktuelle Zeit setzen. Neue Songs dürfen ohne `id` angelegt werden.
+
+
+### Block-Feld `beside` (seit 1.58.14)
+
+Optional `beside: true` an einem Element (Block): Es steht auf breiten Bildschirmen (PC, Handy quer) neben dem Element davor. Fehlt das Feld, stehen Elemente untereinander.

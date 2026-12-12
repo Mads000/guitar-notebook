@@ -213,6 +213,20 @@ export function songView(song, tabs, { tapScroll = false, media, pinned = false,
     return h('div', { class: 'sv-block sv-text' + (lyric ? '' : ' note') }, text.split('\n').map(chordLyricLine));
   };
 
+  // „Neben das vorige“ (block.beside): zwei Elemente stehen auf breiten Bildschirmen (PC, Handy quer)
+  // nebeneinander, am Handy hochkant automatisch untereinander. Immer höchstens zwei nebeneinander.
+  const paired = (sec) => {
+    const out = [];
+    let prevPair = false;
+    for (const b of byKind(sec.blocks)) {
+      const el = block(b, sec);
+      if (!el) continue;
+      const prev = out[out.length - 1];
+      if (b.beside && prev && !prevPair) { out[out.length - 1] = h('div', { class: 'sv-pair' }, prev, el); prevPair = true; } else { out.push(el); prevPair = false; }
+    }
+    return out;
+  };
+
   // Tipp auf ein Griffbild oder einen Akkord in einer Folge öffnet ihn groß
   const onTap = (e) => {
     // „Antippen blättert weiter“: Ein Tipp auf einen Akkordnamen blättert (wie überall im Abschnitt),
@@ -277,7 +291,7 @@ export function songView(song, tabs, { tapScroll = false, media, pinned = false,
     // Auf dem iPad (quer) und am PC stehen die Abschnitte in zwei Spalten nebeneinander
     masonry(h('div', { class: 'sv-secs' }, song.sections.map((sec, i) => h('section', { class: 'sv-sec' + (headPlay(sec) ? ' play-in-head' : ''), 'data-idx': i, 'data-kind': sectionKind(sec.name) || null, 'data-wide': isWide(sec) ? '1' : null },
       h('button', { class: 'sv-sec-name', 'aria-expanded': 'true', onClick: (e) => { const s = e.currentTarget.parentElement; const c = s.classList.toggle('collapsed'); e.currentTarget.setAttribute('aria-expanded', String(!c)); } }, icon('chevron', 'small sec-chev c-only'), icon('bars', 'small sec-bars s-only'), h('span', { class: 'sec-label' }, sec.name), h('span', { class: 'sec-info s-only' }, headPlay(sec)), headRep(sec) ? h('span', { class: 'sec-rep repeat-badge s-only', 'aria-label': tr("{0}× spielen", headRep(sec)) }, '×' + headRep(sec)) : null, icon('fold', 'small sec-fold s-only')),
-      secBody(byKind(sec.blocks).map((b) => block(b, sec))))))),
+      secBody(paired(sec)))))),
     !song.sections.length && h('p', { class: 'hint' }, sx(tr("Dieser Song hat noch keine Abschnitte. Wechsle zu „Bearbeiten“, um etwas hinzuzufügen."), tr("Noch keine Abschnitte."))),
     // Songtext nur auf Wunsch (Schalter in den Details), immer ganz unten unter allen Abschnitten
     song.showLyrics && lyricsPanel(song),

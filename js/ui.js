@@ -165,6 +165,7 @@ const ICONS = {
   sync: '<path d="M19.5 11A7.5 7.5 0 0 0 6 7.2L4.5 9"/><path d="M4.5 5v4h4"/><path d="M4.5 13A7.5 7.5 0 0 0 18 16.8l1.5-1.8"/><path d="M19.5 19v-4h-4"/>',
   bars: '<path d="M6.5 9v6M12 5v14M17.5 9v6"/>',
   rows: '<path d="M4.5 7h15M4.5 12h15M4.5 17h15"/>',
+  columns: '<rect x="3.5" y="5" width="7" height="14" rx="2"/><rect x="13.5" y="5" width="7" height="14" rx="2"/>',
   panel: '<rect x="3.5" y="5" width="17" height="14" rx="3"/><path d="M9.5 5v14"/>',
   globe: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5v17"/>',
   prevSong: '<path d="M17 5.5 9 12l8 6.5zM6 5.5v13"/>',

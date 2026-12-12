@@ -145,3 +145,18 @@
 @media (min-width: 900px) {
   :root[data-design="sorell"][data-design] .view:not(.lyr-side) .sv-top > .sv-notes-card { flex: 0 1 auto; width: max-content; max-width: min(560px, 100%); }
 }
+
+/* ---------- Zwei Elemente nebeneinander („Neben das vorige“) ----------
+   Am Handy hochkant untereinander wie immer; am PC und im Querformat zwei Spalten. */
+.sv-pair { display: flex; flex-direction: column; }
+.sv-pair > .sv-block { min-width: 0; }
+@media (min-width: 900px), (orientation: landscape) and (max-height: 560px) {
+  .sv-pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 24px; align-items: start; }
+  .sv-pair > .sv-block + .sv-block { margin-top: 0; }
+}
+.block-beside { margin-left: 6px; padding: 1px 6px; border-radius: 5px; background: var(--line); font-size: 10px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted, var(--text-3)); }
+:root[data-design="sorell"] .song-view :is(.sv-block, .sv-pair) + .sv-pair, :root[data-design="sorell"] .song-view .sv-pair + .sv-block { border-top: 1px solid var(--line); }
+@media (min-width: 900px), (orientation: landscape) and (max-height: 560px) {
+  :root[data-design="sorell"] .song-view .sv-pair { column-gap: 0; }
+  :root[data-design="sorell"] .song-view .sv-pair > .sv-block + .sv-block { border-top: 0; border-left: 1px solid var(--line); align-self: stretch; }
+}
