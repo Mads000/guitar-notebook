@@ -176,7 +176,7 @@ function fitPinned(wrap) {
 
 // scale: gewählte Textgröße (Tabs wachsen mit). onMissing(name): Griff anlegen. notice: Hinweis über dem Song.
 // extra: Zeile unter dem Kopf (Versionen, Schlagworte)
-export function songView(song, tabs, { tapScroll = false, media, pinned = false, onPin, scale = 1, onMissing = null, notice = null, extra = null, notesSide = false, onNotesSide = null } = {}) {
+export function songView(song, tabs, { tapScroll = false, media, pinned = false, onPin, scale = 1, onMissing = null, notice = null, extra = null } = {}) {
   const meta = [song.artist, ...metaParts(song)].filter(Boolean);
   const inst = instrumentOf(song);
   const used = songChordList(song, inst, { unused: false });
@@ -262,11 +262,7 @@ export function songView(song, tabs, { tapScroll = false, media, pinned = false,
   // Fixierte Griffe bleiben außerhalb, sonst könnten sie nicht oben haften.
   const top = pinned || !isSorell() ? [chordBar, notes]
     : (chordBar || notes) && h('div', { class: 'sv-top' }, chordBar,
-      notes && h('section', { class: 'sv-notes-card' + (notesSide ? ' to-side' : ''), 'aria-label': tr("Notizen") },
-        h('div', { class: 'sv-notes-cap' }, tr("Notizen"),
-          // PC: selbst entscheiden, ob die Notizen oben oder rechts in der freien Spalte stehen
-          onNotesSide && h('button', { class: 'sv-notes-move', title: notesSide ? tr("Notizen nach oben") : tr("Notizen nach rechts"), 'aria-label': notesSide ? tr("Notizen nach oben") : tr("Notizen nach rechts"), onClick: (e) => { e.stopPropagation(); onNotesSide(!notesSide); } }, icon(notesSide ? 'left' : 'right', 'small'))),
-        notes));
+      notes && h('section', { class: 'sv-notes-card', 'aria-label': tr("Notizen") }, h('div', { class: 'sv-notes-cap' }, tr("Notizen")), notes));
 
   return h('div', { class: 'song-view' + (song.showLyrics ? ' has-lyrics' : ''), onClick: onTap },
     h('header', { class: 'sv-head' },

@@ -107,7 +107,6 @@ export async function showEditor(song, { mount, goHome, setlist = null, sidebar 
   let jumpOn = (await db.getSetting('jumpBar', true)) !== false;
   // Beim Spielen: Tipp in einen zu langen Abschnitt blättert ihn weiter (Einstellung „Antippen blättert weiter“)
   let tapNext = (await db.getSetting('tapNext', true)) !== false;
-  let notesSide = (await db.getSetting('notesSide', false)) === true; // PC: Notizen rechts statt oben (selbst gewählt)
   // Balken unter dem klebenden Abschnittsnamen: wie weit man im Abschnitt ist
   let secProg = (await db.getSetting('secProgress', true)) !== false;
   // Kopfzeile: links nur der Zurück-Pfeil, in der Mitte der Titel (erscheint beim Scrollen), rechts ein Menü.
@@ -321,7 +320,7 @@ export async function showEditor(song, { mount, goHome, setlist = null, sidebar 
     if (mode === 'view') {
       const shown = shownSong();
       const changed = shown.song !== song;
-      fill(main, songView(shown.song, shown.tabs, { tapScroll: tapNext, media, pinned, onPin: () => setPinned(!pinned), scale, onMissing: changed ? null : addMissingGrip, notice: changed ? shownNotice(shown.song) : null, extra: extras(), notesSide, onNotesSide: (v) => { notesSide = v; db.setSetting('notesSide', v); render(); } }));
+      fill(main, songView(shown.song, shown.tabs, { tapScroll: tapNext, media, pinned, onPin: () => setPinned(!pinned), scale, onMissing: changed ? null : addMissingGrip, notice: changed ? shownNotice(shown.song) : null, extra: extras() }));
     } else if (useInspector()) {
       // Der große Titel steht auch hier oben im Inhalt, an derselben Stelle wie in der Ansicht
       fill(main, h('div', { class: 'insp-head' }, head()), extras(), chordStrip(), editSections(), song.sections.length ? addSectionEl() : quickStart());

@@ -114,11 +114,8 @@ export function setupPlayAids({ view, main, nav, jump, isViewing, tapNext, jumpO
   function layoutLyrics() {
     if (!view.isConnected) return;
     const landscape = matchMedia('(orientation: landscape) and (max-height: 560px)').matches;
-    // Ohne Songtext nimmt am PC die Notizen-Karte den freien Platz rechts ein (gleiche Spalte, gleiche Breiten)
-    const lyrics = isViewing() && main.querySelector('.song-view > .sv-lyrics');
-    const notes = isViewing() && !lyrics && !landscape && main.querySelector('.song-view .sv-notes-card.to-side');
-    const panel = lyrics || notes;
-    view.classList.remove('lyr-side', 'notes-side', 'wide-col');
+    const panel = isViewing() && main.querySelector('.song-view > .sv-lyrics');
+    view.classList.remove('lyr-side', 'wide-col');
     if (!panel) {
       // Ohne Spalte rechts: Akkorde trotzdem so breit wie mit Songtext (gleiche Rechnung), rechts bleibt frei
       const rowsOnly = isViewing() && !landscape && main.querySelector('.song-view .prog-list:not(.inline)') && !main.querySelector('.song-view .prog-list.inline');
@@ -161,7 +158,6 @@ export function setupPlayAids({ view, main, nav, jump, isViewing, tapNext, jumpO
     view.style.setProperty('--lyr-right', `${right}px`);
     if (pad != null) view.style.setProperty('--lyr-pad', `${pad}px`); else view.style.removeProperty('--lyr-pad');
     view.classList.add('lyr-side');
-    view.classList.toggle('notes-side', !!notes);
     // Beim Hereinschieben der Seite (Animation) sitzt die feste Spalte kurz verschoben und springt danach.
     // Deshalb bleibt sie bis zum Ende der Animation unsichtbar, wird dann neu gemessen und blendet ein.
     const moving = document.getAnimations?.().filter((a) => a.playState === 'running' && a.effect?.target instanceof Element && a.effect.target.contains(panel)) || [];
