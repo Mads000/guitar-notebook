@@ -93,4 +93,4 @@ Geräte-ID, Kopplungen und der gemeinsame Stand für den Sync (`sync…`) sowie 
 
 ### Block-Feld `beside` (seit 1.58.14)
 
-Optional `beside` an einem Element (Block): `true` = steht auf breiten Bildschirmen (PC, Handy quer) neben dem Element davor, `false` = nie daneben. Fehlt das Feld, entscheidet die App (`autoBeside` in songview.js: kurze Akkordfolge + kurzer Tab, kurze Notiz oder weitere Akkordfolge).
+Optional `beside` an einem Element (Block): `true` = steht auf breiten Bildschirmen (PC, Handy quer) neben dem Element davor, `false` = nie daneben. Fehlt das Feld, stehen Elemente untereinander. (Eine Automatik `autoBeside` in songview.js ist vorbereitet, aber ausgeschaltet.)

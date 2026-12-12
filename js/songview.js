@@ -17,7 +17,10 @@ export const byKind = (blocks) => blocks.slice().sort((a, b) => (ORDER[a.type] ?
 // Automatisch nebeneinander (nur PC und Handy quer), wenn es Platz spart und gut lesbar bleibt:
 // eine Akkordfolge untereinander (schmal) und direkt danach ein kurzer Tab (bis 2 Takte), eine kurze Notiz
 // ohne Akkorde oder eine weitere kurze Akkordfolge. beside: true erzwingt, beside: false verbietet es.
+// Zurzeit ausgeschaltet (Wunsch: nur selbst gewählt). Zum Einschalten AUTO_BESIDE auf true setzen.
+const AUTO_BESIDE = false;
 export function autoBeside(prev, b, { tabs, layout }) {
+  if (!AUTO_BESIDE) return false;
   if (!prev || prev.type !== 'chords' || layout === 'inline' || !prev.items.length || prev.items.length > 12) return false;
   if (b.type === 'tab') { const t = tabs.get(b.tabId); return !!t && t.measures.length <= 2; }
   if (b.type === 'chords') return b.items.length > 0 && b.items.length <= 12;
