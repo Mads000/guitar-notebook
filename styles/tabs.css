@@ -199,3 +199,9 @@
 .tp-name { font-weight: 700; font-size: var(--fs-s); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 30vw; }
 .tp-bpm, .tp-speed { font-size: var(--fs-xs); color: var(--text-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .tp-speed { min-width: 40px; text-align: center; }
+
+/* Verschiebe-Leiste: „Note“ bzw. „Auswahl“ davor, damit klar ist, was die Pfeile bewegen */
+.sel-row .sel-cap { flex: none; align-self: center; padding: 0 6px 0 2px; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--faint, var(--text-3)); }
+.sel-row .key { flex: 1 1 0; min-width: 34px; padding-left: 2px; padding-right: 2px; }
+.sel-row .key.small { flex: 1.4 1 0; }
+.sel-row .key:disabled { opacity: 0.35; }

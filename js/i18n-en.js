@@ -1728,4 +1728,10 @@ export default {
   "Wieder als {0} anzeigen": "Show as {0} again",
   "Umstellen auf Ukulele bzw. Gitarre geht jetzt auch „nur zum Spielen“: Der Song bleibt, wie er ist, oben steht „Nur Anzeige: Ukulele“ mit ×. Dauerhaft umstellen geht nur bei neuen, leeren Songs – sonst als neue Version, damit nichts verloren geht.": "Switching to ukulele or guitar now also works “just for playing”: the song stays as it is, with “Display only: Ukulele” and × on top. Permanent switching is only offered for new, empty songs – otherwise as a new version, so nothing gets lost.",
   "Griff-Leiste: Wischen am Handy reagiert sofort (vorher oft erst nach langem Drücken). Am PC lässt sie sich mit dem Mausrad und durch Ziehen mit der Maus scrollen.": "Chord bar: swiping on the phone responds right away (before it often needed a long press). On a computer it scrolls with the mouse wheel and by dragging.",
+  "Tab-Editor: Noten verschieben ohne „Auswahl“. Steht der Cursor auf einer Note, schieben die Pfeile in der oberen Leiste genau diese Note (liegt am Ziel schon eine, tauschen beide). −1/+1 ändert den Bund. „Auswahl“ brauchst du nur noch für mehrere Noten. Am PC: Alt + Pfeil.": "Tab editor: move notes without “Select”. When the cursor is on a note, the arrows in the top row move just that note (if the target already has one, they swap). −1/+1 changes the fret. You only need “Select” for several notes. On a computer: Alt + arrow.",
+  "Note": "Note",
+  "Nach links verschieben": "Move left",
+  "Nach rechts verschieben": "Move right",
+  "Eine Saite höher verschieben": "Move one string up",
+  "Eine Saite tiefer verschieben": "Move one string down",
 };

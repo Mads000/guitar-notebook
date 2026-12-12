@@ -105,7 +105,11 @@ export function openTabEditor(tab, { tuning, bpm, capo, song = null, onChange, o
     undoBtn.disabled = !undo.length;
     redoBtn.disabled = !redo.length;
     selKey.classList.toggle('on', selOn);
-    selBar.classList.toggle('hidden', !selOn);
+    // Steht der Cursor auf einer Note, erscheint die Verschiebe-Leiste sofort – ohne erst „Auswahl“ zu drücken
+    // Die Leiste bleibt stehen (sonst springt die Tastatur beim Tippen); ohne Note sind die Tasten aus.
+    const onNote = !!noteText(n);
+    for (const b of selBar.querySelectorAll('button')) b.disabled = !selOn && !onNote;
+    selCap.textContent = selOn ? tr("Auswahl") : tr("Note");
     pasteKey.disabled = !clip;
     const notes = selNotes(), first = notes[0];
     const dNow = loc(cur.g).m.dur?.[loc(cur.g).c] || 0;
@@ -344,8 +348,8 @@ export function openTabEditor(tab, { tuning, bpm, capo, song = null, onChange, o
     });
   }
 
-  function copy(silent) {
-    const r = selOn ? selRect() : { g1: cur.g, g2: cur.g, s1: 0, s2: LAST };
+  function copy(silent, rect = null) {
+    const r = rect || (selOn ? selRect() : { g1: cur.g, g2: cur.g, s1: 0, s2: LAST });
     clip = { w: r.g2 - r.g1 + 1, hgt: r.s2 - r.s1 + 1, s1: r.s1, cells: [], pm: [], st: [], ch: [] };
     for (let i = 0; i < clip.w; i++) {
       const col = [];
@@ -380,6 +384,14 @@ export function openTabEditor(tab, { tuning, bpm, capo, song = null, onChange, o
   function shiftSel(dg, ds) {
     const r = selRect();
     if (r.g1 + dg < 0 || r.s1 + ds < 0 || r.s2 + ds > LAST) return;
+    // Einzelne Note: liegt am Ziel schon eine, tauschen beide den Platz (wie beim Ziehen)
+    if (!selOn) {
+      const to = { g: cur.g + dg, s: cur.s + ds };
+      mutate(() => { ensureCols(to.g + 1); const a = getNote(cur.g, cur.s), b = getNote(to.g, to.s); setNote(to.g, to.s, a); setNote(cur.g, cur.s, b); });
+      cur = to;
+      draw();
+      return;
+    }
     mutate(() => {
       ensureCols(r.g2 + dg + 1);
       const buf = [];
@@ -583,14 +595,16 @@ export function openTabEditor(tab, { tuning, bpm, capo, song = null, onChange, o
   
   const selKey = key(tr("Auswahl"), toggleSel, 'fn small k-sel');
   const pasteKey = key(tr("Einfügen"), paste, 'fn wide k-paste', null, tr("Strg V"));
-  const selBar = h('div', { class: 'key-row sel-row hidden' },
-    key(tr("Ausschn."), () => { copy(true); mutate(() => clearRect(selRect())); toast(tr("Ausgeschnitten")); }, 'fn small'),
-    key(icon('left', 'small'), () => shiftSel(-1, 0), 'fn', tr("Auswahl nach links")),
-    key(icon('right', 'small'), () => shiftSel(1, 0), 'fn', tr("Auswahl nach rechts")),
-    key(icon('up', 'small'), () => shiftSel(0, -1), 'fn', tr("Auswahl eine Saite höher")),
-    key(icon('down', 'small'), () => shiftSel(0, 1), 'fn', tr("Auswahl eine Saite tiefer")),
+  const selCap = h('span', { class: 'sel-cap' }, tr("Note"));
+  const selBar = h('div', { class: 'key-row sel-row' },
+    selCap,
+    key(icon('left', 'small'), () => shiftSel(-1, 0), 'fn', tr("Nach links verschieben")),
+    key(icon('right', 'small'), () => shiftSel(1, 0), 'fn', tr("Nach rechts verschieben")),
+    key(icon('up', 'small'), () => shiftSel(0, -1), 'fn', tr("Eine Saite höher verschieben")),
+    key(icon('down', 'small'), () => shiftSel(0, 1), 'fn', tr("Eine Saite tiefer verschieben")),
     key('−1', () => transpose(-1), 'fn', tr("Bund −1")),
-    key('+1', () => transpose(1), 'fn', tr("Bund +1")));
+    key('+1', () => transpose(1), 'fn', tr("Bund +1")),
+    key(tr("Ausschn."), () => { const r = selRect(); copy(true, r); mutate(() => clearRect(r)); toast(tr("Ausgeschnitten")); }, 'fn small'));
 
   const pad = h('div', { class: 'keypad', role: 'group', 'aria-label': tr("Tab-Tastatur") },
     selBar,
@@ -663,6 +677,13 @@ export function openTabEditor(tab, { tuning, bpm, capo, song = null, onChange, o
       else if (k === 'y') { e.preventDefault(); restore(redo, undo); }
       else if (k === 'c') { e.preventDefault(); copy(); }
       else if (k === 'v') { e.preventDefault(); paste(); }
+      return;
+    }
+    // Alt + Pfeil (bzw. Wahl + Pfeil am Mac) verschiebt die Note oder Auswahl
+    if (e.altKey && e.key.startsWith('Arrow')) {
+      e.preventDefault();
+      const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+      if (selOn || noteText(getNote(cur.g, cur.s))) shiftSel(...d);
       return;
     }
     const map = { ArrowLeft: () => move(-1, 0), ArrowRight: () => move(1, 0), ArrowUp: () => move(0, -1), ArrowDown: () => move(0, 1), Backspace: del, Delete: del };
