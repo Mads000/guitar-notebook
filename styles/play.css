@@ -136,3 +136,12 @@
   .sv-chords.dragging, .chord-strip.dragging { cursor: grabbing; user-select: none; }
 }
 :root[data-design="sorell"] .sv-chords-wrap:not(.pinned):has(> .sv-pin).more-right::after { right: 38px; border-radius: 0; }
+
+/* Songtext-Spalte: während die Seite hereinfährt unsichtbar, danach weich einblenden (kein Springen) */
+.view.lyr-side .song-view > .sv-lyrics { transition: opacity 0.18s ease; }
+.view.lyr-side.lyr-wait .song-view > .sv-lyrics { opacity: 0; transition: none; }
+
+/* PC ohne Songtext: Notizen nicht über die ganze Breite ziehen, sondern so breit wie die Akkord-Karten */
+@media (min-width: 900px) {
+  :root[data-design="sorell"][data-design] .view:not(.lyr-side) .sv-top > .sv-notes-card { flex: 0 1 auto; width: max-content; max-width: min(560px, 100%); }
+}

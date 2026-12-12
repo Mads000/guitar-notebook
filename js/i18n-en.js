@@ -1734,4 +1734,5 @@ export default {
   "Nach rechts verschieben": "Move right",
   "Eine Saite höher verschieben": "Move one string up",
   "Eine Saite tiefer verschieben": "Move one string down",
+  "PC: Der Songtext daneben springt beim Öffnen eines Songs nicht mehr, er blendet an der richtigen Stelle ein. Ohne Songtext ist die Notizen-Box nur noch so breit wie nötig. Leertaste oder Bild ↓ blättert weiter wie ein Klick, mit „weiter“-Linie.": "Computer: the lyrics column no longer jumps when opening a song, it fades in at the right place. Without lyrics, the notes box is only as wide as needed. Space or Page Down pages on like a click, with the “continue” line.",
 };

@@ -6,6 +6,7 @@ import { h, sheet, icon } from './ui.js';
 
 export const NEWS = [
   { v: '1.58', date: tr("Dezember 2026"), title: tr("Aufgeräumt"), items: [
+    tr("PC: Der Songtext daneben springt beim Öffnen eines Songs nicht mehr, er blendet an der richtigen Stelle ein. Ohne Songtext ist die Notizen-Box nur noch so breit wie nötig. Leertaste oder Bild ↓ blättert weiter wie ein Klick, mit „weiter“-Linie."),
     tr("Tab-Editor: Noten verschieben ohne „Auswahl“. Steht der Cursor auf einer Note, schieben die Pfeile in der oberen Leiste genau diese Note (liegt am Ziel schon eine, tauschen beide). −1/+1 ändert den Bund. „Auswahl“ brauchst du nur noch für mehrere Noten. Am PC: Alt + Pfeil."),
     tr("Umstellen auf Ukulele bzw. Gitarre geht jetzt auch „nur zum Spielen“: Der Song bleibt, wie er ist, oben steht „Nur Anzeige: Ukulele“ mit ×. Dauerhaft umstellen geht nur bei neuen, leeren Songs – sonst als neue Version, damit nichts verloren geht."),
     tr("Griff-Leiste: Wischen am Handy reagiert sofort (vorher oft erst nach langem Drücken). Am PC lässt sie sich mit dem Mausrad und durch Ziehen mit der Maus scrollen."),

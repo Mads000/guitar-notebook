@@ -68,6 +68,21 @@ export function setupPlayAids({ view, main, nav, jump, isViewing, tapNext, jumpO
     if (markY != null) showTapMark(markY - main.getBoundingClientRect().top);
     view.scrollBy({ top: step, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   });
+  // Am PC: Leertaste oder Bild ↓ blättert wie ein Klick (mit „weiter“-Linie), ausgehend vom Abschnitt oben im Bild
+  const onKey = (e) => {
+    if (!view.isConnected) { document.removeEventListener('keydown', onKey); return; }
+    if (!isViewing() || !tapNext() || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key !== ' ' && e.key !== 'PageDown') return;
+    if (e.target.closest?.('input, textarea, select, [contenteditable], button, .sheet, dialog') || document.querySelector('.sheet-backdrop, .sheet.open')) return;
+    const vr = view.getBoundingClientRect();
+    const y = vr.top + jumpOffset() + 30;
+    const list = secEls();
+    const sec = list.find((x) => { const r = x.getBoundingClientRect(); return r.top <= y && r.bottom > y; }) || list.find((x) => x.getBoundingClientRect().top > y);
+    if (!sec) return;
+    e.preventDefault();
+    sec.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+  };
+  document.addEventListener('keydown', onKey);
   const lyricsSide = (el) => el.classList.contains('sv-lyrics') && getComputedStyle(el).overflowY === 'auto';
   // Oberkante der ersten Zeile, die über den unteren Rand hinausragt (Zeilen nebeneinander zählen als eine)
   function firstHiddenLine(sec, bottom) {
@@ -134,6 +149,13 @@ export function setupPlayAids({ view, main, nav, jump, isViewing, tapNext, jumpO
     view.style.setProperty('--lyr-right', `${right}px`);
     if (pad != null) view.style.setProperty('--lyr-pad', `${pad}px`); else view.style.removeProperty('--lyr-pad');
     view.classList.add('lyr-side');
+    // Beim Hereinschieben der Seite (Animation) sitzt die feste Spalte kurz verschoben und springt danach.
+    // Deshalb bleibt sie bis zum Ende der Animation unsichtbar, wird dann neu gemessen und blendet ein.
+    const moving = document.getAnimations?.().filter((a) => a.playState === 'running' && a.effect?.target instanceof Element && a.effect.target.contains(panel)) || [];
+    if (moving.length) {
+      view.classList.add('lyr-wait');
+      Promise.all(moving.map((a) => a.finished.catch(() => {}))).then(() => { view.classList.remove('lyr-wait'); layoutLyrics(); });
+    }
   }
   window.addEventListener('resize', () => requestAnimationFrame(layoutLyrics));
 
