@@ -113,9 +113,12 @@ export function setupPlayAids({ view, main, nav, jump, isViewing, tapNext, jumpO
   // Spalte rechts und scrollt für sich. Die Akkorde links scrollen mit der Seite – beide unabhängig voneinander.
   function layoutLyrics() {
     if (!view.isConnected) return;
-    const panel = isViewing() && main.querySelector('.song-view > .sv-lyrics');
     const landscape = matchMedia('(orientation: landscape) and (max-height: 560px)').matches;
-    view.classList.remove('lyr-side');
+    // Ohne Songtext nimmt am PC die Notizen-Karte den freien Platz rechts ein (gleiche Spalte, gleiche Breiten)
+    const lyrics = isViewing() && main.querySelector('.song-view > .sv-lyrics');
+    const notes = isViewing() && !lyrics && !landscape && main.querySelector('.song-view .sv-notes-card');
+    const panel = lyrics || notes;
+    view.classList.remove('lyr-side', 'notes-side');
     if (!panel) return;
     // Breite ohne getBoundingClientRect: Beim Hereinschieben der Seite (Animation) wären die Werte verschoben
     const width = main.clientWidth;
@@ -149,6 +152,7 @@ export function setupPlayAids({ view, main, nav, jump, isViewing, tapNext, jumpO
     view.style.setProperty('--lyr-right', `${right}px`);
     if (pad != null) view.style.setProperty('--lyr-pad', `${pad}px`); else view.style.removeProperty('--lyr-pad');
     view.classList.add('lyr-side');
+    view.classList.toggle('notes-side', !!notes);
     // Beim Hereinschieben der Seite (Animation) sitzt die feste Spalte kurz verschoben und springt danach.
     // Deshalb bleibt sie bis zum Ende der Animation unsichtbar, wird dann neu gemessen und blendet ein.
     const moving = document.getAnimations?.().filter((a) => a.playState === 'running' && a.effect?.target instanceof Element && a.effect.target.contains(panel)) || [];

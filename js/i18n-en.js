@@ -1735,4 +1735,5 @@ export default {
   "Eine Saite höher verschieben": "Move one string up",
   "Eine Saite tiefer verschieben": "Move one string down",
   "PC: Der Songtext daneben springt beim Öffnen eines Songs nicht mehr, er blendet an der richtigen Stelle ein. Ohne Songtext ist die Notizen-Box nur noch so breit wie nötig. Leertaste oder Bild ↓ blättert weiter wie ein Klick, mit „weiter“-Linie.": "Computer: the lyrics column no longer jumps when opening a song, it fades in at the right place. Without lyrics, the notes box is only as wide as needed. Space or Page Down pages on like a click, with the “continue” line.",
+  "PC: Songtext springt beim Öffnen wirklich nicht mehr. Ursache war die Einblend-Animation der Karten, die die feste Spalte kurz verschoben hat. Ohne Songtext stehen die Notizen jetzt rechts in der freien Spalte, und die Akkorde sind so breit wie mit Songtext.": "Computer: the lyrics really no longer jump when opening a song. The cause was the cards’ fade-in animation, which briefly shifted the fixed column. Without lyrics, the notes now sit in the free column on the right and the chords are as wide as with lyrics.",
 };
