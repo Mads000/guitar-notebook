@@ -1,7 +1,7 @@
 // Kompakte Leseansicht zum Spielen: dicht gesetzt, ohne Bearbeitungselemente,
 // Akkorde aus „[G]Liedtext“ stehen über dem Text.
 import { tr } from './i18n.js';
-import { h, icon, toast, deviceScale, wideMode, chordLayoutOf, isSorell, sx } from './ui.js';
+import { h, icon, toast, deviceScale, wideMode, chordLayoutOf, isSorell, sx, scrollX } from './ui.js';
 import { metaParts, songChordItems, instrumentOf, sectionKind, INSTRUMENTS } from './songs.js';
 import { findChord, diagramSVG, isChordName, chordsShownInText, songChordList, chordLabels } from './chords.js';
 import { progressionView } from './progression.js';
@@ -246,7 +246,7 @@ export function songView(song, tabs, { tapScroll = false, media, pinned = false,
 
   const chordBar = (chords.length > 0 || missing.length > 0) && h('div', { class: 'sv-chords-wrap' + (pinned ? ' pinned' : '') },
     h('div', { class: 'sv-chords-cap s-only', 'aria-hidden': 'true' }, tr("Akkorde")),
-    h('div', { class: 'sv-chords' }, chords.map(({ it, ch }) => {
+    scrollX(h('div', { class: 'sv-chords' }, chords.map(({ it, ch }) => {
       // Wie in der fixierten Leiste: ganze Grafik, gleiche Namensgröße (styles/sorell.css)
       const svg = diagramSVG({ ...ch, name: it.name });
       return h('button', { class: 'chord-card mini', style: svg.match(/--dw:[\d.]+/)?.[0] || null, 'data-chord': ch.id, 'data-name': it.name, 'aria-label': tr("Griff {0} groß anzeigen", it.name), html: svg });
@@ -254,7 +254,7 @@ export function songView(song, tabs, { tapScroll = false, media, pinned = false,
       // In der Nur-Anzeige lässt sich kein Griff anlegen: Der Platzhalter sagt dann nur, dass einer fehlt
       missing.map((name) => (onMissing
         ? h('button', { class: 'chord-missing', 'aria-label': tr("Griff für {0} fehlt, jetzt anlegen", name), onClick: (e) => { e.stopPropagation(); onMissing(name); } }, h('b', null, name), h('small', null, tr("Griff fehlt")), icon('plus', 'small'))
-        : h('div', { class: 'chord-missing', 'aria-label': tr("Für {0} gibt es keinen Griff", name) }, h('b', null, name), h('small', null, tr("kein Griff")))))),
+        : h('div', { class: 'chord-missing', 'aria-label': tr("Für {0} gibt es keinen Griff", name) }, h('b', null, name), h('small', null, tr("kein Griff"))))))),
     onPin && h('button', { class: 'sv-pin' + (pinned ? ' on' : ''), 'aria-pressed': String(pinned), 'aria-label': pinned ? tr("Akkordleiste lösen") : tr("Akkordleiste beim Scrollen fixieren"), onClick: onPin }, icon('pin', 'small')));
   if (chordBar && pinned) fitPinned(chordBar);
   const notes = song.notes?.trim() && notesEl(song.notes.trim());

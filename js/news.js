@@ -6,6 +6,8 @@ import { h, sheet, icon } from './ui.js';
 
 export const NEWS = [
   { v: '1.58', date: tr("Dezember 2026"), title: tr("Aufgeräumt"), items: [
+    tr("Umstellen auf Ukulele bzw. Gitarre geht jetzt auch „nur zum Spielen“: Der Song bleibt, wie er ist, oben steht „Nur Anzeige: Ukulele“ mit ×. Dauerhaft umstellen geht nur bei neuen, leeren Songs – sonst als neue Version, damit nichts verloren geht."),
+    tr("Griff-Leiste: Wischen am Handy reagiert sofort (vorher oft erst nach langem Drücken). Am PC lässt sie sich mit dem Mausrad und durch Ziehen mit der Maus scrollen."),
     tr("Neu: Songs von Gitarre auf Ukulele umstellen und zurück (··· → „Auf Ukulele umstellen“). Entweder als neue Version, dann bleibt das Original erhalten, oder direkt im Song. Dazu neue Ukulele-Griffe: Dsus2, Dsus4, Asus2, Esus4, A7sus4, A5."),
     tr("Keine Klammern mehr bei Wiederholungen: „×4“ steht jetzt im Abschnittskopf neben dem Strumming, ohne Strumming an derselben Stelle. Hat ein Abschnitt mehrere Akkordfolgen, steht „×4“ oben neben dem Strumming der jeweiligen Folge."),
     tr("Auch in den Unterseiten der Einstellungen stehen die Aktionen jetzt als Kacheln oben: Backups (Als Datei, Per Mail, Importieren, Notfallpaket), Instrumente (Stimmgerät, Akkorde), Import & Export und Über Plekto."),

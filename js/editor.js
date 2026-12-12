@@ -1,7 +1,7 @@
 // Songeditor: Kopfbereich, Abschnitte und frei kombinierbare Blöcke (Akkorde, Anschlag, Tab, Notiz).
 import { tr } from './i18n.js';
 import * as db from './storage.js';
-import { isSorell, longPress, removeAnimated, slideSel, wideMode, note, sx } from './ui.js';
+import { isSorell, longPress, removeAnimated, slideSel, wideMode, note, sx, scrollX } from './ui.js';
 import { h, fill, icon, sheet, actionSheet, popMenu, haptic, anyOverlayOpen, ask, confirmDialog, alertDialog, toast, autogrow, stepper, formRow, saveIndicator, offerFile, clone, fullDate, segmented, dragSort, toggle, deviceScale, chordLayoutOf } from './ui.js';
 import { SECTION_PRESETS, INSTRUMENTS, TIME_SIGS, newSection, newBlock, newChordItem, cloneBlock, touch, trashWithUndo, metaParts, songChordItems, uid, now, instrumentOf, stringsOf, defaultTuning, onTouch, sectionKind, sectionShort, listVersions, createVersion, versionLabel, versionKey } from './songs.js';
 import { openTagEditor } from './tags.js';
@@ -408,14 +408,16 @@ export async function showEditor(song, { mount, goHome, setlist = null, sidebar 
 
   // ---------- Nur Anzeige: andere Tonart, anderer Capo oder vereinfacht, der Song selbst bleibt unverändert ----------
   let showSemis = 0, showCapo = null, showSimple = false; // showCapo: null = Capo des Songs
+  let showInst = null; // nur zum Spielen auf dem anderen Instrument anzeigen (Song bleibt, wie er ist)
   const songCapo = () => song.capo || 0;
   function shownSong() {
     const capo = showCapo ?? songCapo();
     // Mit Capo höher greift man entsprechend tiefer, damit der Song gleich klingt
     const off = showSemis - (capo - songCapo());
-    if (!off && capo === songCapo() && !showSimple) return { song, tabs };
+    if (!off && capo === songCapo() && !showSimple && !showInst) return { song, tabs };
     const copy = clone(song);
     copy.capo = capo;
+    if (showInst) { copy.instrument = showInst; copy.tuning = ''; }
     // Die Angaben nennen auch, was nur angezeigt wird: Gezählt wird immer gegenüber dem Original
     const total = ((song.transposed || 0) + showSemis) % 12 || 0;
     if (total) copy.transposed = total; else delete copy.transposed;
@@ -430,9 +432,9 @@ export async function showEditor(song, { mount, goHome, setlist = null, sidebar 
     for (const [id, t] of tabs) { const c = clone(t); transposeTabNotes(c, off, map); out.set(id, c); }
     return { song: copy, tabs: out };
   }
-  function resetShown() { showSemis = 0; showCapo = null; showSimple = false; render(); }
+  function resetShown() { showSemis = 0; showCapo = null; showSimple = false; showInst = null; render(); }
   function shownNotice(shown) {
-    const parts = [showSemis && `${showSemis > 0 ? '+' : ''}${showSemis} ${Math.abs(showSemis) === 1 ? tr("Halbton") : tr("Halbtöne")}`, showCapo != null && showCapo !== songCapo() && (shown.capo ? tr("Capo {0}", shown.capo) : tr("ohne Capo")), showSimple && 'vereinfacht'].filter(Boolean);
+    const parts = [showSemis && `${showSemis > 0 ? '+' : ''}${showSemis} ${Math.abs(showSemis) === 1 ? tr("Halbton") : tr("Halbtöne")}`, showCapo != null && showCapo !== songCapo() && (shown.capo ? tr("Capo {0}", shown.capo) : tr("ohne Capo")), showSimple && 'vereinfacht', showInst && INSTRUMENTS[showInst].label].filter(Boolean);
     return h('button', { class: 'sv-shown', 'aria-label': tr("Anzeige zurücksetzen"), onClick: resetShown }, h('span', null, tr("Nur Anzeige: {0}", parts.join(', '))), icon('close', 'small'));
   }
   // Griff für einen Akkord anlegen, der noch keinen hat: gilt für alle Stellen im Song mit diesem Namen
@@ -622,7 +624,7 @@ export async function showEditor(song, { mount, goHome, setlist = null, sidebar 
     const add = h('button', { class: 'chord-card small add-grip', 'aria-label': tr("Griff hinzufügen"), onClick: () => openDiagramEditor({ name: '', instrument: inst(), songId: song.id, onSave: added }) },
       icon('plus'), h('span', null, tr("Griff")));
     const gap = (name) => h('button', { class: 'chord-missing', 'aria-label': tr("Griff für {0} fehlt, jetzt anlegen", name), onClick: () => addMissingGrip(name) }, h('b', null, name), h('small', null, tr("Griff fehlt")), icon('plus', 'small'));
-    return h('div', { class: 'chord-strip-wrap' + (list.length || missing.length ? '' : ' no-grips') }, h('div', { class: 'chord-strip' }, list.map(card), missing.map(gap), add));
+    return h('div', { class: 'chord-strip-wrap' + (list.length || missing.length ? '' : ' no-grips') }, scrollX(h('div', { class: 'chord-strip' }, list.map(card), missing.map(gap), add)));
   }
 
   // Neue Abschnitte und Blöcke blenden ein; beim ersten Aufbau bleibt alles ruhig
@@ -1097,28 +1099,36 @@ export async function showEditor(song, { mount, goHome, setlist = null, sidebar 
   }
 
   // Menü oben rechts – beim Ansehen nur, was man zum Spielen braucht, beim Bearbeiten nur Bearbeiten.
-  // Gitarre ↔ Ukulele: als neue Version (Original bleibt) oder diesen Song direkt umstellen.
-  // Akkorde bleiben gleich (Griffe kommen passend fürs neue Instrument), die Stimmung wird Standard.
+  // Gitarre ↔ Ukulele, ohne den Song zu verlieren:
+  // - nur zum Spielen: wie Transponieren „nur Anzeige“, der Song bleibt unverändert (oben steht ein Hinweis mit ×)
+  // - als neue Version: Kopie für das andere Instrument, Original bleibt
+  // - dauerhaft nur bei einem neuen, noch leeren Song (da geht nichts verloren)
+  // Akkorde behalten ihre Namen und bekommen die Griffe des anderen Instruments, die Stimmung wird Standard.
   // Tabs behalten ihre Saitenzahl, weil sich Noten nicht sinnvoll von 6 auf 4 Saiten umrechnen lassen.
   async function switchInstrument() {
+    if (showInst) { showInst = null; render(); return; }
     const to = inst() === 'ukulele' ? 'guitar' : 'ukulele';
     const label = INSTRUMENTS[to].label;
     const hasTabs = [...tabs.values()].some((t) => !isEmptyTab(t));
-    const apply = (x) => { x.instrument = to; x.tuning = ''; };
+    const fresh = !songChordItems(song).length && !hasTabs;
     const choice = await actionSheet(tr("Auf {0} umstellen", label), [
+      mode === 'view' && { label: tr("Nur zum Spielen (Song bleibt {0})", INSTRUMENTS[inst()].label), icon: 'music', value: 'temp' },
       { label: tr("Als neue Version „{0}“", label), icon: 'copy', value: 'version' },
-      { label: tr("Diesen Song umstellen"), icon: 'guitar', value: 'here' },
-    ], { meta: hasTabs ? tr("Akkorde passen sich an. Tabs bleiben, wie sie sind ({0} Saiten).", stringsOf(inst())) : tr("Die Akkorde bekommen die Griffe für {0}. Die Stimmung wird auf Standard gesetzt.", label) });
-    if (choice === 'here') {
+      fresh && { label: tr("Diesen Song dauerhaft umstellen"), icon: 'guitar', value: 'here' },
+    ], { meta: hasTabs ? tr("Akkorde passen sich an. Tabs bleiben, wie sie sind ({0} Saiten).", stringsOf(inst())) : tr("Die Akkorde bekommen die Griffe für {0}. Dein Song geht dabei nicht verloren.", label) });
+    if (choice === 'temp') {
+      showInst = to;
+      render();
+    } else if (choice === 'here') {
       record();
-      apply(song);
+      song.instrument = to; song.tuning = '';
       save();
       render();
       toast(tr("Umgestellt auf {0}", label));
     } else if (choice === 'version') {
       await db.flush();
       const v = await createVersion(song, label);
-      apply(v);
+      v.instrument = to; v.tuning = '';
       await db.put('songs', v);
       await db.flush();
       if (mode === 'edit') { try { sessionStorage.setItem(RESUME_EDIT, v.id); } catch { /* egal */ } }
@@ -1126,7 +1136,9 @@ export async function showEditor(song, { mount, goHome, setlist = null, sidebar 
       toast(tr("Neue Version für {0} angelegt", label));
     }
   }
-  const switchItem = () => ({ label: inst() === 'ukulele' ? tr("Auf Gitarre umstellen …") : tr("Auf Ukulele umstellen …"), icon: 'guitar', onClick: switchInstrument });
+  const switchItem = () => (showInst
+    ? { label: tr("Wieder als {0} anzeigen", INSTRUMENTS[inst()].label), icon: 'guitar', onClick: switchInstrument }
+    : { label: inst() === 'ukulele' ? tr("Auf Gitarre umstellen …") : tr("Auf Ukulele umstellen …"), icon: 'guitar', onClick: switchInstrument });
 
   function moreMenu() {
     const transpose = { label: tr("Transponieren & Vereinfachen …"), icon: 'music', onClick: () => openTransposer(song, render, {
@@ -1204,7 +1216,7 @@ export async function showEditor(song, { mount, goHome, setlist = null, sidebar 
     ]);
   }
 
-  function tuner() { openTuner({ instrument: inst(), tuning: song.tuning }); }
+  function tuner() { openTuner(showInst && mode === 'view' ? { instrument: showInst } : { instrument: inst(), tuning: song.tuning }); }
 
   async function close() {
     await db.flush();

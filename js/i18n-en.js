@@ -1722,4 +1722,10 @@ export default {
   "Auf Gitarre umstellen …": "Switch to guitar …",
   "Auf Ukulele umstellen …": "Switch to ukulele …",
   "Neu: Songs von Gitarre auf Ukulele umstellen und zurück (··· → „Auf Ukulele umstellen“). Entweder als neue Version, dann bleibt das Original erhalten, oder direkt im Song. Dazu neue Ukulele-Griffe: Dsus2, Dsus4, Asus2, Esus4, A7sus4, A5.": "New: switch songs from guitar to ukulele and back (··· → “Switch to ukulele”). Either as a new version, keeping the original, or right in the song. Plus new ukulele shapes: Dsus2, Dsus4, Asus2, Esus4, A7sus4, A5.",
+  "Nur zum Spielen (Song bleibt {0})": "Just for playing (song stays {0})",
+  "Diesen Song dauerhaft umstellen": "Switch this song permanently",
+  "Die Akkorde bekommen die Griffe für {0}. Dein Song geht dabei nicht verloren.": "Chords get the shapes for {0}. Your song isn’t lost.",
+  "Wieder als {0} anzeigen": "Show as {0} again",
+  "Umstellen auf Ukulele bzw. Gitarre geht jetzt auch „nur zum Spielen“: Der Song bleibt, wie er ist, oben steht „Nur Anzeige: Ukulele“ mit ×. Dauerhaft umstellen geht nur bei neuen, leeren Songs – sonst als neue Version, damit nichts verloren geht.": "Switching to ukulele or guitar now also works “just for playing”: the song stays as it is, with “Display only: Ukulele” and × on top. Permanent switching is only offered for new, empty songs – otherwise as a new version, so nothing gets lost.",
+  "Griff-Leiste: Wischen am Handy reagiert sofort (vorher oft erst nach langem Drücken). Am PC lässt sie sich mit dem Mausrad und durch Ziehen mit der Maus scrollen.": "Chord bar: swiping on the phone responds right away (before it often needed a long press). On a computer it scrolls with the mouse wheel and by dragging.",
 };

@@ -898,3 +898,38 @@ try {
   document.documentElement.style.setProperty('--sbw', `${probe.offsetWidth - probe.clientWidth}px`);
   probe.remove();
 } catch { /* ohne Ausgleich */ }
+
+// Waagerechte Leiste (z. B. Griffbilder): am PC mit dem Mausrad und durch Ziehen mit der Maus scrollbar.
+// Am Handy scrollt der Browser selbst. Die Eltern-Karte bekommt .more-right, solange rechts noch etwas kommt
+// (für einen weichen Rand per CSS, statt mask-image auf der Leiste – das bremst das Wischen auf dem iPhone aus).
+export function scrollX(el) {
+  const edge = () => el.parentElement?.classList.toggle('more-right', el.scrollLeft + el.clientWidth < el.scrollWidth - 2);
+  el.addEventListener('scroll', edge, { passive: true });
+  requestAnimationFrame(edge);
+  el.addEventListener('wheel', (e) => {
+    if (el.scrollWidth <= el.clientWidth + 1 || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+    const max = el.scrollWidth - el.clientWidth;
+    // Am Anfang bzw. Ende darf die Seite weiterscrollen
+    if ((e.deltaY < 0 && el.scrollLeft <= 0) || (e.deltaY > 0 && el.scrollLeft >= max - 1)) return;
+    e.preventDefault();
+    el.scrollLeft += e.deltaY;
+  }, { passive: false });
+  let x0 = 0, s0 = 0, id = null, moved = false;
+  el.addEventListener('pointerdown', (e) => {
+    if (e.pointerType !== 'mouse' || e.button !== 0 || el.scrollWidth <= el.clientWidth + 1) return;
+    x0 = e.clientX; s0 = el.scrollLeft; id = e.pointerId; moved = false;
+  });
+  el.addEventListener('pointermove', (e) => {
+    if (e.pointerId !== id) return;
+    const dx = e.clientX - x0;
+    if (!moved && Math.abs(dx) < 5) return;
+    if (!moved) { moved = true; el.setPointerCapture(id); el.classList.add('dragging'); }
+    el.scrollLeft = s0 - dx;
+  });
+  const end = (e) => { if (e.pointerId !== id) return; id = null; el.classList.remove('dragging'); };
+  el.addEventListener('pointerup', end);
+  el.addEventListener('pointercancel', end);
+  // Nach dem Ziehen keinen Klick auslösen (sonst öffnet sich ein Griff)
+  el.addEventListener('click', (e) => { if (moved) { moved = false; e.preventDefault(); e.stopPropagation(); } }, true);
+  return el;
+}
