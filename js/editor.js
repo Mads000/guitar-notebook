@@ -11,7 +11,7 @@ import { tabView, newTab, cloneTab, loadTabsOf, saveTab, isEmptyTab, tabStrings 
 import { openTabEditor } from './tabeditor.js';
 import { findChord, diagramSVG, openDiagramEditor, songChordList, chordLabels, linkChord, sameGrip, saveUserChord, isChordName } from './chords.js';
 import { exportSongsPDF } from './pdf.js';
-import { songView } from './songview.js';
+import { songView, byKind, wantsBeside, autoBeside } from './songview.js';
 import { mediaSection, addPhotoMenu, openRecorder } from './media.js';
 import { openImporter, compressChords } from './importer.js';
 import { setupPlayAids } from './playaids.js';
@@ -841,7 +841,7 @@ export async function showEditor(song, { mount, goHome, setlist = null, sidebar 
     const kind = b.type === 'tab' ? tabs.get(b.tabId)?.name || tr("Tab") : b.type === 'chords' && b.name ? b.name : BLOCKS[b.type].label;
     const el = h('div', { class: 'block block-' + b.type + (active ? ' active' : '') + (touchedBlock === b.id ? ' touched' : '') + fresh(b.id), 'data-block': b.id },
       h('div', { class: 'block-head' },
-        h('span', { class: 'block-kind' }, icon(BLOCKS[b.type].icon, 'small'), kind, b.beside && bi > 0 && h('span', { class: 'block-beside' }, tr("daneben"))),
+        h('span', { class: 'block-kind' }, icon(BLOCKS[b.type].icon, 'small'), kind, besideHere(sec, b) && h('span', { class: 'block-beside' }, tr("daneben"))),
         h('button', { class: 'block-more', 'aria-label': tr("{0}: Optionen", BLOCKS[b.type].label), onClick: () => blockMenu(sec, b, bi) }, icon('more', 'small'))),
       content);
     // Plekto: Das Menü ist meist ausgeblendet, darum öffnet es auch durch langes Drücken (Notizen brauchen das Drücken zum Markieren)
@@ -929,6 +929,7 @@ export async function showEditor(song, { mount, goHome, setlist = null, sidebar 
     render();
   }
 
+  const besideHere = (sec, b) => { const order = byKind(sec.blocks), prev = order[order.indexOf(b) - 1]; return !!prev && wantsBeside(prev, b, { tabs, layout: chordLayoutOf(song) }); };
   function blockMenu(sec, b, bi) {
     const si = song.sections.indexOf(sec);
     const canUp = bi > 0 || si > 0, canDown = bi < sec.blocks.length - 1 || si < song.sections.length - 1;
@@ -950,9 +951,16 @@ export async function showEditor(song, { mount, goHome, setlist = null, sidebar 
       { label: tr("Kopieren"), quick: tr("Kopieren"), icon: 'copy', onClick: () => copyBlock(b) },
       { label: tr("Duplizieren"), quick: tr("Duplizieren"), icon: 'plus', onClick: () => insertCopy(sec, b, t, bi + 1, tr(' (Kopie)')) },
       // Zwei Elemente nebeneinander (PC und Handy quer); am Handy hochkant bleiben sie untereinander
-      bi > 0 && (b.beside
-        ? { label: tr("Wieder untereinander"), icon: 'rows', onClick: () => { delete b.beside; save(); render(); } }
-        : { label: tr("Neben das vorige"), icon: 'columns', onClick: () => { b.beside = true; save(); render(); toast(sx(tr("Steht am PC und im Querformat neben dem Element davor."), tr("Steht jetzt daneben (PC, quer)."))); } }),
+      // „Das vorige“ ist das Element davor in der Ansicht (dort stehen Akkorde vor Tabs und Notizen)
+      ...(() => {
+        const order = byKind(sec.blocks), prev = order[order.indexOf(b) - 1];
+        if (!prev) return [];
+        const ctx = { tabs, layout: chordLayoutOf(song) };
+        const auto = autoBeside(prev, b, ctx);
+        return [wantsBeside(prev, b, ctx)
+          ? { label: tr("Wieder untereinander"), icon: 'rows', onClick: () => { if (auto) b.beside = false; else delete b.beside; save(); render(); } }
+          : { label: tr("Neben das vorige"), icon: 'columns', onClick: () => { if (auto) delete b.beside; else b.beside = true; save(); render(); toast(sx(tr("Steht am PC und im Querformat neben dem Element davor."), tr("Steht jetzt daneben (PC, quer)."))); } }];
+      })(),
       canUp && { label: bi > 0 ? tr("Nach oben") : tr("Nach oben in „{0}“", song.sections[si - 1].name), icon: 'up', onClick: () => moveBlock(sec, bi, -1) },
       canDown && { label: bi < sec.blocks.length - 1 ? tr("Nach unten") : tr("Nach unten in „{0}“", song.sections[si + 1].name), icon: 'down', onClick: () => moveBlock(sec, bi, 1) },
       { label: tr("Löschen"), icon: 'trash', destructive: true, onClick: () => deleteBlock(sec, b) },

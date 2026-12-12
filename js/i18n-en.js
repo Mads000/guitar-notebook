@@ -1746,4 +1746,5 @@ export default {
   "Steht jetzt daneben (PC, quer).": "Now side by side (computer, landscape).",
   "daneben": "beside",
   "Ecken vereinheitlicht: Griffkarte, Notizen, Songtext und Kacheln haben jetzt dieselben 8 px Rundung wie die Abschnitte (vorher 10 px).": "Corners unified: chord card, notes, lyrics and tiles now have the same 8 px rounding as the sections (was 10 px).",
+  "Automatisch nebeneinander (PC und Handy quer): Wo es passt, stehen Elemente von selbst nebeneinander, z. B. zwei kurze Akkordfolgen, Akkorde und ein kurzer Tab (bis 2 Takte) oder Akkorde und eine kurze Notiz. Passt es mal nicht, im ··· des Elements „Wieder untereinander“ wählen, das bleibt dann so.": "Automatically side by side (computer and phone in landscape): where it fits, elements sit next to each other on their own, e.g. two short chord progressions, chords and a short tab (up to 2 bars) or chords and a short note. If it doesn’t fit, choose “Stack again” in the element’s ··· menu and it stays that way.",
 };

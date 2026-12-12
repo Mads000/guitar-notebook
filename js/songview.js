@@ -12,7 +12,19 @@ import { lyricsPanel } from './lyrics.js';
 
 // In der Ansicht stehen die Akkorde oben, darunter Anschlag und Tabs, zuletzt Notizen und Liedtext
 const ORDER = { chords: 0, strum: 1, tab: 2, notes: 3 }; // strum nur noch in alten, nicht umgewandelten Daten
-const byKind = (blocks) => blocks.slice().sort((a, b) => (ORDER[a.type] ?? 9) - (ORDER[b.type] ?? 9));
+export const byKind = (blocks) => blocks.slice().sort((a, b) => (ORDER[a.type] ?? 9) - (ORDER[b.type] ?? 9));
+
+// Automatisch nebeneinander (nur PC und Handy quer), wenn es Platz spart und gut lesbar bleibt:
+// eine Akkordfolge untereinander (schmal) und direkt danach ein kurzer Tab (bis 2 Takte), eine kurze Notiz
+// ohne Akkorde oder eine weitere kurze Akkordfolge. beside: true erzwingt, beside: false verbietet es.
+export function autoBeside(prev, b, { tabs, layout }) {
+  if (!prev || prev.type !== 'chords' || layout === 'inline' || !prev.items.length || prev.items.length > 12) return false;
+  if (b.type === 'tab') { const t = tabs.get(b.tabId); return !!t && t.measures.length <= 2; }
+  if (b.type === 'chords') return b.items.length > 0 && b.items.length <= 12;
+  if (b.type === 'notes') { const text = String(b.text || '').trim(); return !!text && text.length <= 400 && !text.split('\n').some(hasInlineChords); }
+  return false;
+}
+export const wantsBeside = (prev, b, ctx) => b.beside === true || (b.beside !== false && autoBeside(prev, b, ctx));
 
 const SPLIT_RE = /(\[[^\]\s]{1,14}\])/;
 const URL_RE = /(https?:\/\/[^\s<>"]+|www\.[^\s<>"]+)/g;
@@ -217,12 +229,14 @@ export function songView(song, tabs, { tapScroll = false, media, pinned = false,
   // nebeneinander, am Handy hochkant automatisch untereinander. Immer höchstens zwei nebeneinander.
   const paired = (sec) => {
     const out = [];
-    let prevPair = false;
+    let prevPair = false, prevBlock = null;
     for (const b of byKind(sec.blocks)) {
       const el = block(b, sec);
       if (!el) continue;
       const prev = out[out.length - 1];
-      if (b.beside && prev && !prevPair) { out[out.length - 1] = h('div', { class: 'sv-pair' }, prev, el); prevPair = true; } else { out.push(el); prevPair = false; }
+      const want = wantsBeside(prevBlock, b, { tabs, layout }) && !(b.type === 'chords' && chordsShownInText(sec));
+      prevBlock = b;
+      if (want && prev && !prevPair) { out[out.length - 1] = h('div', { class: 'sv-pair' }, prev, el); prevPair = true; } else { out.push(el); prevPair = false; }
     }
     return out;
   };

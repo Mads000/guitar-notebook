@@ -149,7 +149,7 @@ function normBlock(b) {
     const rep = int(b.repeat, 1, 16, 1);
     if (rep > 1) out.repeat = rep;
   } else out.text = str(b.text, 100000);
-  if (b.beside === true) out.beside = true; // steht neben dem vorigen Element (breite Bildschirme)
+  if (typeof b.beside === 'boolean') out.beside = b.beside; // true: neben dem vorigen Element, false: nie automatisch daneben
   return out;
 }
 
