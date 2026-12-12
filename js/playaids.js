@@ -116,10 +116,19 @@ export function setupPlayAids({ view, main, nav, jump, isViewing, tapNext, jumpO
     const landscape = matchMedia('(orientation: landscape) and (max-height: 560px)').matches;
     // Ohne Songtext nimmt am PC die Notizen-Karte den freien Platz rechts ein (gleiche Spalte, gleiche Breiten)
     const lyrics = isViewing() && main.querySelector('.song-view > .sv-lyrics');
-    const notes = isViewing() && !lyrics && !landscape && main.querySelector('.song-view .sv-notes-card');
+    const notes = isViewing() && !lyrics && !landscape && main.querySelector('.song-view .sv-notes-card.to-side');
     const panel = lyrics || notes;
-    view.classList.remove('lyr-side', 'notes-side');
-    if (!panel) return;
+    view.classList.remove('lyr-side', 'notes-side', 'wide-col');
+    if (!panel) {
+      // Ohne Spalte rechts: Akkorde trotzdem so breit wie mit Songtext (gleiche Rechnung), rechts bleibt frei
+      const rowsOnly = isViewing() && !landscape && main.querySelector('.song-view .prog-list:not(.inline)') && !main.querySelector('.song-view .prog-list.inline');
+      if (!rowsOnly || main.clientWidth < 860) return;
+      const padL = parseFloat(getComputedStyle(main).paddingLeft) || 16;
+      const avail = main.clientWidth - padL - 24 - 16;
+      view.style.setProperty('--lyr-col', `${Math.round(Math.min(900, Math.max(480, avail * 0.55)))}px`);
+      view.classList.add('wide-col');
+      return;
+    }
     // Breite ohne getBoundingClientRect: Beim Hereinschieben der Seite (Animation) wären die Werte verschoben
     const width = main.clientWidth;
     if (width < (landscape ? 520 : 860)) return;
