@@ -6,6 +6,7 @@ import { h, sheet, icon } from './ui.js';
 
 export const NEWS = [
   { v: '1.58', date: tr("Dezember 2026"), title: tr("Aufgeräumt"), items: [
+    tr("Neu: Songs von Gitarre auf Ukulele umstellen und zurück (··· → „Auf Ukulele umstellen“). Entweder als neue Version, dann bleibt das Original erhalten, oder direkt im Song. Dazu neue Ukulele-Griffe: Dsus2, Dsus4, Asus2, Esus4, A7sus4, A5."),
     tr("Keine Klammern mehr bei Wiederholungen: „×4“ steht jetzt im Abschnittskopf neben dem Strumming, ohne Strumming an derselben Stelle. Hat ein Abschnitt mehrere Akkordfolgen, steht „×4“ oben neben dem Strumming der jeweiligen Folge."),
     tr("Auch in den Unterseiten der Einstellungen stehen die Aktionen jetzt als Kacheln oben: Backups (Als Datei, Per Mail, Importieren, Notfallpaket), Instrumente (Stimmgerät, Akkorde), Import & Export und Über Plekto."),
     tr("Einstellungen am Handy: Darstellung, Sync, Backups und Gelöscht stehen oben als Kacheln, wie in den Menüs. Ein roter Punkt auf „Backups“ heißt: Es ist Zeit für eine neue Backup-Datei."),

@@ -1097,6 +1097,37 @@ export async function showEditor(song, { mount, goHome, setlist = null, sidebar 
   }
 
   // Menü oben rechts – beim Ansehen nur, was man zum Spielen braucht, beim Bearbeiten nur Bearbeiten.
+  // Gitarre ↔ Ukulele: als neue Version (Original bleibt) oder diesen Song direkt umstellen.
+  // Akkorde bleiben gleich (Griffe kommen passend fürs neue Instrument), die Stimmung wird Standard.
+  // Tabs behalten ihre Saitenzahl, weil sich Noten nicht sinnvoll von 6 auf 4 Saiten umrechnen lassen.
+  async function switchInstrument() {
+    const to = inst() === 'ukulele' ? 'guitar' : 'ukulele';
+    const label = INSTRUMENTS[to].label;
+    const hasTabs = [...tabs.values()].some((t) => !isEmptyTab(t));
+    const apply = (x) => { x.instrument = to; x.tuning = ''; };
+    const choice = await actionSheet(tr("Auf {0} umstellen", label), [
+      { label: tr("Als neue Version „{0}“", label), icon: 'copy', value: 'version' },
+      { label: tr("Diesen Song umstellen"), icon: 'guitar', value: 'here' },
+    ], { meta: hasTabs ? tr("Akkorde passen sich an. Tabs bleiben, wie sie sind ({0} Saiten).", stringsOf(inst())) : tr("Die Akkorde bekommen die Griffe für {0}. Die Stimmung wird auf Standard gesetzt.", label) });
+    if (choice === 'here') {
+      record();
+      apply(song);
+      save();
+      render();
+      toast(tr("Umgestellt auf {0}", label));
+    } else if (choice === 'version') {
+      await db.flush();
+      const v = await createVersion(song, label);
+      apply(v);
+      await db.put('songs', v);
+      await db.flush();
+      if (mode === 'edit') { try { sessionStorage.setItem(RESUME_EDIT, v.id); } catch { /* egal */ } }
+      location.replace('#/song/' + encodeURIComponent(v.id));
+      toast(tr("Neue Version für {0} angelegt", label));
+    }
+  }
+  const switchItem = () => ({ label: inst() === 'ukulele' ? tr("Auf Gitarre umstellen …") : tr("Auf Ukulele umstellen …"), icon: 'guitar', onClick: switchInstrument });
+
   function moreMenu() {
     const transpose = { label: tr("Transponieren & Vereinfachen …"), icon: 'music', onClick: () => openTransposer(song, render, {
       tabs,
@@ -1123,6 +1154,7 @@ export async function showEditor(song, { mount, goHome, setlist = null, sidebar 
         { label: wantWake ? tr("Display darf ausgehen") : tr("Display anlassen"), icon: 'sun', onClick: async () => { await setWake(!wantWake); if (wantWake) toast(sx(tr("Das Display bleibt an, solange der Song geöffnet ist."), tr("Display bleibt an"))); } },
         { section: tr("Werkzeuge") },
         theory,
+        switchItem(),
         { section: ' ' },
         !s && { label: song.favorite ? tr("Aus Favoriten entfernen") : tr("Zu Favoriten"), quick: tr("Favorit"), icon: 'star', onClick: toggleFavorite },
         { label: tr("Teilen …"), quick: tr("Teilen"), icon: 'share', onClick: shareMenu },
@@ -1141,6 +1173,7 @@ export async function showEditor(song, { mount, goHome, setlist = null, sidebar 
       transpose,
       { label: tr("Akkorde aufräumen"), icon: 'rows', onClick: tidyChords },
       theory,
+      switchItem(),
       { label: tr("Mit KI überarbeiten …"), icon: 'magic', onClick: async () => { await db.flush(); openAiEdit(song.id, { onDone: () => window.dispatchEvent(new HashChangeEvent('hashchange')) }); } },
       { section: tr("Versionen") },
       { label: tr("Neue Version …"), icon: 'copy', onClick: newVersion },

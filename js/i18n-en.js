@@ -1713,4 +1713,13 @@ export default {
   "Website": "Website",
   "Auch in den Unterseiten der Einstellungen stehen die Aktionen jetzt als Kacheln oben: Backups (Als Datei, Per Mail, Importieren, Notfallpaket), Instrumente (Stimmgerät, Akkorde), Import & Export und Über Plekto.": "Settings sub-pages now show their actions as tiles on top too: Backups (as file, by mail, import, emergency pack), Instruments (tuner, chords), Import & Export and About Plekto.",
   "Keine Klammern mehr bei Wiederholungen: „×4“ steht jetzt im Abschnittskopf neben dem Strumming, ohne Strumming an derselben Stelle. Hat ein Abschnitt mehrere Akkordfolgen, steht „×4“ oben neben dem Strumming der jeweiligen Folge.": "No more brackets for repeats: “×4” now sits in the section header next to the strumming, or in its place if there is none. If a section has several chord progressions, “×4” sits next to that progression’s strumming.",
+  "Auf {0} umstellen": "Switch to {0}",
+  "Als neue Version „{0}“": "As new version “{0}”",
+  "Diesen Song umstellen": "Switch this song",
+  "Akkorde passen sich an. Tabs bleiben, wie sie sind ({0} Saiten).": "Chords adapt. Tabs stay as they are ({0} strings).",
+  "Die Akkorde bekommen die Griffe für {0}. Die Stimmung wird auf Standard gesetzt.": "Chords get the shapes for {0}. Tuning is reset to standard.",
+  "Neue Version für {0} angelegt": "New version for {0} created",
+  "Auf Gitarre umstellen …": "Switch to guitar …",
+  "Auf Ukulele umstellen …": "Switch to ukulele …",
+  "Neu: Songs von Gitarre auf Ukulele umstellen und zurück (··· → „Auf Ukulele umstellen“). Entweder als neue Version, dann bleibt das Original erhalten, oder direkt im Song. Dazu neue Ukulele-Griffe: Dsus2, Dsus4, Asus2, Esus4, A7sus4, A5.": "New: switch songs from guitar to ukulele and back (··· → “Switch to ukulele”). Either as a new version, keeping the original, or right in the song. Plus new ukulele shapes: Dsus2, Dsus4, Asus2, Esus4, A7sus4, A5.",
 };
