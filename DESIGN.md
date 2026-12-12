@@ -26,7 +26,7 @@ Abschnitte auf großen Bildschirmen, App-Größe und Vibration.
 
 ## 3. Formen
 
-- **Karten 10 px Ecken**: Abschnitte, Griffkarte, Notizen, Songtext. Überall gleich.
+- **Karten 8 px Ecken**: Abschnitte, Griffkarte, Notizen, Songtext, Kacheln. Überall gleich (geprüft mit getComputedStyle).
 - **Knöpfe rund bzw. Pillen** wie bisher (Kopfleiste, Chips, Segmente). Kein Mix aus eckig und rund innerhalb einer Leiste.
 - **Kein Glas, keine Verläufe**, Schatten nur leicht (Karten) oder als Hinweis (klebender Abschnittsname mitten im Abschnitt).
 

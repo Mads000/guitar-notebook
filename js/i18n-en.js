@@ -1745,4 +1745,5 @@ export default {
   "Steht am PC und im Querformat neben dem Element davor.": "On a computer and in landscape it sits next to the element before.",
   "Steht jetzt daneben (PC, quer).": "Now side by side (computer, landscape).",
   "daneben": "beside",
+  "Ecken vereinheitlicht: Griffkarte, Notizen, Songtext und Kacheln haben jetzt dieselben 8 px Rundung wie die Abschnitte (vorher 10 px).": "Corners unified: chord card, notes, lyrics and tiles now have the same 8 px rounding as the sections (was 10 px).",
 };

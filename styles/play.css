@@ -3,7 +3,7 @@
    (:root[data-design="sorell"][data-design]) gewinnen gezielt gegen verschachtelte Plekto-Regeln. Gestaltungsregeln: DESIGN.md */
 
 /* ---------- Songtext ---------- */
-.sv-lyrics { margin: 22px 0 8px; border-radius: 10px; background: var(--fill); }
+.sv-lyrics { margin: 22px 0 8px; border-radius: 8px; background: var(--fill); }
 :root[data-design="sorell"] .sv-lyrics { background: var(--surface); box-shadow: var(--shadow-card); }
 :root .song-view .sv-lyrics { overflow: clip; padding: 0 20px 20px; }
 .sv-lyrics .lyr-cap { position: sticky; top: var(--sec-sticky, 0px); z-index: 3; text-transform: uppercase; font-weight: 700; color: var(--text-2); background: inherit; }
@@ -61,7 +61,7 @@
 /* ---------- Einheitliche Ecken: Griffkarte, Notizen und Songtext wie die Abschnitte ---------- */
 :root[data-design="sorell"][data-design] .song-view .sv-chords-wrap, :root[data-design="sorell"][data-design] .song-view .sv-chords-wrap:not(.pinned),
 :root[data-design="sorell"][data-design] .chord-strip-wrap, :root[data-design="sorell"][data-design] .editor .chord-strip-wrap,
-:root[data-design="sorell"][data-design] .sv-notes-card, :root[data-design="sorell"][data-design] .song-view .sv-lyrics { border-radius: 10px; }
+:root[data-design="sorell"][data-design] .sv-notes-card, :root[data-design="sorell"][data-design] .song-view .sv-lyrics { border-radius: 8px; }
 
 /* ---------- PC: Akkorde untereinander in schmalen Karten ---------- */
 @media (min-width: 1000px) {
@@ -115,7 +115,7 @@
 /* Einstellungen am Handy: Kacheln oben wie in den Menüs */
 :root[data-design="sorell"] .set-tiles { padding: 4px 0 8px; }
 :root[data-design="sorell"] .set-tiles[hidden], :root[data-design="sorell"] .set-tile[hidden] { display: none; }
-:root[data-design="sorell"] .set-tile { position: relative; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+:root[data-design="sorell"] .set-tile { position: relative; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
 :root[data-design="sorell"] .set-tile.warn::after { content: ''; position: absolute; top: 8px; right: 10px; width: 7px; height: 7px; border-radius: 50%; background: #e5484d; }
 
 /* Mehrere Folgen in einem Abschnitt: „×n“ rechts neben dem Strumming der Folge, ohne Strumming an dessen Stelle */
