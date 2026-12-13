@@ -131,7 +131,7 @@ export function setupPlayAids({ view, main, nav, jump, isViewing, tapNext, jumpO
   const colsTarget = (box) => box.getBoundingClientRect().top - view.getBoundingClientRect().top + view.scrollTop - (jumpOffset() - 10);
   function snapCols() {
     const box = colsBox();
-    if (!box) return;
+    if (!box || view.classList.contains('cols-quer')) return;
     const t = colsTarget(box);
     if (view.scrollTop < t - 2) view.scrollTo({ top: t, behavior: 'smooth' });
   }
@@ -142,9 +142,17 @@ export function setupPlayAids({ view, main, nav, jump, isViewing, tapNext, jumpO
     view.classList.toggle('cols-quer', quer);
     if (!quer) view.classList.remove('show-grips');
     if (!box) return;
-    const top = jumpOffset() - 10;
     const bottom = view.classList.contains('has-jump') ? jump.offsetHeight + 24 : 12;
-    view.style.setProperty('--cols-h', `${Math.max(180, view.clientHeight - top - bottom)}px`);
+    if (quer) {
+      // Quer scrollt nur in den Spalten, die Seite selbst steht fest (kein Verrutschen beim Wischen daneben).
+      // Die Griffe stehen eingeblendet über den Spalten, die Spalten werden entsprechend kürzer.
+      view.scrollTop = 0;
+      const top = box.getBoundingClientRect().top - view.getBoundingClientRect().top;
+      view.style.setProperty('--cols-h', `${Math.max(140, view.clientHeight - top - bottom)}px`);
+    } else {
+      const top = jumpOffset() - 10;
+      view.style.setProperty('--cols-h', `${Math.max(180, view.clientHeight - top - bottom)}px`);
+    }
     if (box.dataset.wired) return;
     box.dataset.wired = '1';
     box.addEventListener('scroll', (e) => {

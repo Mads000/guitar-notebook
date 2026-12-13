@@ -1780,4 +1780,5 @@ export default {
   "Handy quer": "Phone landscape",
   "Nebeneinander: Abschnitte in Spalten, jede scrollt für sich. Nur wenn der Songtext aus ist.": "Side by side: sections in columns, each scrolls on its own. Only when lyrics are off.",
   "Spalten, nur ohne Songtext.": "Columns, only without lyrics.",
+  "Handy quer: Die Seite selbst rutscht nicht mehr, gescrollt wird nur in den Spalten. Die eingeblendeten Griffe stehen fest über den Spalten statt darüber zu schweben. Abschnitte klappen nur noch beim Tippen auf den Namen zu, nicht mehr auf die ganze Leiste.": "Phone in landscape: the page itself no longer slides, only the columns scroll. Shown chord diagrams sit fixed above the columns instead of floating over them. Sections only collapse when you tap their name, not the whole bar.",
 };

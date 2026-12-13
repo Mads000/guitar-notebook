@@ -127,7 +127,7 @@ export async function showEditor(song, { mount, goHome, setlist = null, sidebar 
   fill(navRight, status.el,
     h('div', { class: 'nav-pill' }, undoBtn,
       // Handy quer mit Spalten: Kopf und Griffe sind ausgeblendet, dieser Knopf blendet die Griffe ein
-      h('button', { class: 'glass-btn nav-icon nav-grips', 'aria-label': tr("Griffe zeigen"), onClick: () => { view.classList.toggle('show-grips'); haptic(); } }, icon('grid', 'small')),
+      h('button', { class: 'glass-btn nav-icon nav-grips', 'aria-label': tr("Griffe zeigen"), onClick: () => { view.classList.toggle('show-grips'); haptic(); requestAnimationFrame(layoutCols); } }, icon('grid', 'small')),
       favBtn,
       h('button', { class: 'glass-btn nav-icon nav-more', 'aria-label': tr("Weitere Aktionen"), onClick: moreMenu }, icon('more'))),
     h('button', { class: 'glass-btn nav-edit s-only', 'aria-label': tr("Bearbeiten"), onClick: () => setMode('edit') }, icon('pencil', 'small'), h('span', null, tr("Bearbeiten"))),
@@ -150,7 +150,7 @@ export async function showEditor(song, { mount, goHome, setlist = null, sidebar 
   // Nach Song-Reihenfolge (in zwei Spalten weicht die Reihenfolge im Dokument davon ab)
   const secEls = () => [...main.querySelectorAll('.sv-sec')].sort((a, b) => a.dataset.idx - b.dataset.idx);
   // Hilfen beim Spielen (Blättern per Tippen, „weiter“-Linie, klebende Abschnittsnamen, Songtext daneben): js/playaids.js
-  const { setStickyTop, layoutLyrics, snapCols } = setupPlayAids({
+  const { setStickyTop, layoutLyrics, layoutCols, snapCols } = setupPlayAids({
     view, main, nav, jump,
     isViewing: () => mode === 'view',
     tapNext: () => tapNext,
