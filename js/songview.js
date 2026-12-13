@@ -148,7 +148,7 @@ function masonry(box, lyrics = false, { forced = 0, hasWide = false } = {}) {
     // Sehr breit drei Spalten. Die Höhe der Spalten setzt playaids.js (layoutCols).
     // Lange Tabs brauchen Breite: dann automatisch eine breite Spalte (quer) bzw. untereinander (PC).
     // Pro Song einstellbar (song.cols: 1 oder 2).
-    let n = lyrQuer ? 1 : !two ? 0 : isSorell() && box.clientWidth >= 1150 ? 3 : 2;
+    let n = lyrQuer ? 1 : !two ? 0 : 2; // höchstens zwei Spalten, auch am PC (drei war zu viel)
     if (two && isSorell()) {
       if (forced === 1) n = quer ? 1 : 0;
       else if (forced === 2) n = 2;

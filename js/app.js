@@ -1090,7 +1090,7 @@ async function openSettings() {
     label(tr("PC und Querformat")),
     h('div', { class: 'form-group' },
       formRow(tr("Abschnitte"), segmented([{ value: true, label: tr("Nebeneinander") }, { value: false, label: tr("Untereinander") }], wideMode(), (v) => setWideMode(v)), tr("nutzt den Platz, wenn der Songtext aus ist"), 'app')),
-    note(tr("Nebeneinander: Abschnitte stehen in zwei Spalten (sehr breit: drei), die Akkorde darin bleiben untereinander. Mit Songtext immer untereinander. Gilt beim nächsten Öffnen eines Songs."), tr("Ohne Songtext zwei Spalten. Gilt beim nächsten Song."), { tag: 'p', cls: 'form-foot' })];
+    note(tr("Nebeneinander: Abschnitte stehen in zwei Spalten, die Akkorde darin bleiben untereinander. Mit Songtext immer untereinander. Gilt beim nächsten Öffnen eines Songs."), tr("Ohne Songtext zwei Spalten. Gilt beim nächsten Song."), { tag: 'p', cls: 'form-foot' })];
   const feelPart = () => [
     label(tr("Rückmeldung")),
     h('div', { class: 'form-group' },

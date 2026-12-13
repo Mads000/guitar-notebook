@@ -36,7 +36,7 @@ Abschnitte auf großen Bildschirmen, App-Größe und Vibration.
 - **„×n“ immer im gleichen Kästchen** (Rahmen, kein Füllen):
   - einzelner Akkord: direkt dahinter,
   - ganze Folge: **„×n“ im Abschnittskopf** rechts neben dem Strumming, ohne Strumming an dessen Stelle. Keine Klammern. Hat ein Abschnitt mehrere Akkordfolgen, steht „×n“ oben neben dem Strumming der jeweiligen Folge (ohne Strumming an dessen Stelle).
-- Im Querformat bleiben Akkorde untereinander wie hochkant. Mehr Platz nutzt die Einstellung „Abschnitte nebeneinander“ (nur ohne Songtext): zwei Spalten, sehr breit drei.
+- Im Querformat bleiben Akkorde untereinander wie hochkant. Mehr Platz nutzt die Einstellung „Abschnitte nebeneinander“ (nur ohne Songtext): zwei Spalten.
 
 ## 5. Lesen beim Spielen
 
