@@ -137,6 +137,10 @@ export function setupPlayAids({ view, main, nav, jump, isViewing, tapNext, jumpO
   }
   function layoutCols() {
     const box = colsBox();
+    // Handy quer: Spalten gleich bildschirmfüllend, Titel und Griffe aus (Griffe über den Knopf oben)
+    const quer = !!box && matchMedia('(orientation: landscape) and (max-height: 560px)').matches;
+    view.classList.toggle('cols-quer', quer);
+    if (!quer) view.classList.remove('show-grips');
     if (!box) return;
     const top = jumpOffset() - 10;
     const bottom = view.classList.contains('has-jump') ? jump.offsetHeight + 24 : 12;

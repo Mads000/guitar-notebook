@@ -173,3 +173,13 @@
 .set-demo .sv-sec { margin-bottom: 8px !important; }
 .set-demo .sv-sec-name { position: static !important; }
 .set-demo .sv-pin { display: none !important; }
+
+/* Handy quer mit Spalten: direkt nur die Spalten. Titel steht in der Kopfleiste, Griffe per Knopf (Raster) */
+.song-nav .nav-grips { display: none !important; }
+.view.cols-quer .song-nav .nav-grips { display: inline-grid !important; place-items: center; }
+.view.cols-quer.show-grips .song-nav .nav-grips { background: var(--text); color: var(--surface); }
+.view.cols-quer .song-view > .sv-head, .view.cols-quer .song-view > .sv-top, .view.cols-quer .song-view > .sv-songplay { display: none !important; }
+.view.cols-quer.show-grips .song-view > .sv-top { display: flex !important; position: fixed; z-index: 30; top: calc(var(--sec-sticky, 50px) + 4px); left: max(16px, calc(var(--sal, 0px) + 12px)); right: max(16px, calc(var(--sar, 0px) + 12px)); margin: 0; animation: grips-in 0.18s ease; }
+.view.cols-quer.show-grips .song-view > .sv-top > * { box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18); }
+@keyframes grips-in { from { opacity: 0; transform: translateY(-6px); } }
+.view.cols-quer .song-nav .nav-title { opacity: 1; transform: none; }

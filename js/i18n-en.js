@@ -1773,4 +1773,6 @@ export default {
   "Fotos oder PDF": "Photos or PDF",
   "Oder YouTube-Link": "Or YouTube link",
   "Akkordblatt, Apple Notizen, Ultimate Guitar, ChordPro oder OnSong – erkannt wird ohne Internet.": "Chord sheet, Apple Notes, Ultimate Guitar, ChordPro or OnSong – recognized offline.",
+  "Handy quer mit „Abschnitte nebeneinander“: Die Spalten füllen gleich den ganzen Bildschirm, der Titel steht oben in der Leiste. Die Griffe holst du mit dem neuen Raster-Knopf oben ein und wieder weg.": "Phone in landscape with “Sections side by side”: the columns fill the whole screen right away, the title sits in the top bar. Show and hide the chord diagrams with the new grid button at the top.",
+  "Griffe zeigen": "Show chord diagrams",
 };

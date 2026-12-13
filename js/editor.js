@@ -125,7 +125,10 @@ export async function showEditor(song, { mount, goHome, setlist = null, sidebar 
       navTitleBox,
       navRight));
   fill(navRight, status.el,
-    h('div', { class: 'nav-pill' }, undoBtn, favBtn,
+    h('div', { class: 'nav-pill' }, undoBtn,
+      // Handy quer mit Spalten: Kopf und Griffe sind ausgeblendet, dieser Knopf blendet die Griffe ein
+      h('button', { class: 'glass-btn nav-icon nav-grips', 'aria-label': tr("Griffe zeigen"), onClick: () => { view.classList.toggle('show-grips'); haptic(); } }, icon('grid', 'small')),
+      favBtn,
       h('button', { class: 'glass-btn nav-icon nav-more', 'aria-label': tr("Weitere Aktionen"), onClick: moreMenu }, icon('more'))),
     h('button', { class: 'glass-btn nav-edit s-only', 'aria-label': tr("Bearbeiten"), onClick: () => setMode('edit') }, icon('pencil', 'small'), h('span', null, tr("Bearbeiten"))),
     doneBtn);
