@@ -64,7 +64,7 @@ export function setupPlayAids({ view, main, nav, jump, isViewing, tapNext, jumpO
     // Der Abschnittsname bleibt oben stehen (sticky) und verdeckt dort Platz
     const head = sec.querySelector(':scope > .sv-sec-name, :scope > .lyr-cap')?.offsetHeight || 0;
     const page = Math.max(80, bottom - top - head - 40);
-    let step, markY = null;
+    let step, markY = null, nextSec = null;
     if (r.bottom > bottom + 2) {
       // Erste Zeile, die unten nicht mehr ganz zu sehen war (Akkordzeile, Tab-Zeile, Liedzeile).
       // Sie rückt direkt unter den Abschnittsnamen; die Linie „weiter“ steht genau darüber.
@@ -76,15 +76,29 @@ export function setupPlayAids({ view, main, nav, jump, isViewing, tapNext, jumpO
       // Abschnitt ist ganz zu sehen: Der nächste rückt nach oben, damit weiteres Tippen nicht ins Leere geht
       const list = col ? [...col.querySelectorAll(':scope > .sv-sec')] : [...secEls(), ...[...main.querySelectorAll('.sv-lyrics')].filter((x) => !lyricsSide(x))];
       const next = list[list.indexOf(sec) + 1];
-      if (!next) return;
+      // Ende der Spalte: weiter in der nächsten Spalte (Anfang nach oben, Abschnitt blinkt auf)
+      if (!next) { if (col) toNextCol(col); return; }
       step = Math.min(next.getBoundingClientRect().top - top, page);
+      nextSec = next;
     }
-    // Schon ganz unten: nichts zu tun
-    if (step < 4 || scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 2) return;
+    // Schon ganz unten: in Spalten geht es rechts weiter, sonst nichts zu tun
+    if (step < 4 || scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 2) { if (col) toNextCol(col); return; }
     haptic();
+    if (nextSec) blink(nextSec); // der Abschnitt, mit dem es weitergeht, blinkt kurz auf
     if (markY != null) { if (col) showTapMark(markY - cr.top + col.scrollTop, col); else showTapMark(markY - main.getBoundingClientRect().top); }
     scroller.scrollBy({ top: step, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   });
+  // Abschnitt kurz aufblinken lassen (gleiche Animation wie beim Sprung über die Abschnittsleiste)
+  function blink(el) { el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 1100); }
+  function toNextCol(col) {
+    const nextCol = col.nextElementSibling;
+    const first = nextCol?.querySelector(':scope > .sv-sec');
+    if (!first) return;
+    haptic();
+    nextCol.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    col.parentElement.dataset.lastCol = String([...col.parentElement.children].indexOf(nextCol));
+    blink(first);
+  }
   // Am PC: Leertaste oder Bild ↓ blättert wie ein Klick (mit „weiter“-Linie), ausgehend vom Abschnitt oben im Bild
   const onKey = (e) => {
     if (!view.isConnected) { document.removeEventListener('keydown', onKey); return; }
