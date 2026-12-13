@@ -1787,4 +1787,5 @@ export default {
   "Spalten in diesem Song": "Columns in this song",
   "im Querformat und am PC": "in landscape and on a computer",
   "PC: Die Seite selbst scrollt nicht mehr. Titel und Griffe bleiben oben stehen, scrollen lassen sich nur die Abschnitte (eine oder zwei Spalten) und der Songtext – jeweils für sich.": "Computer: the page itself no longer scrolls. Title and chord diagrams stay on top; only the sections (one or two columns) and the lyrics scroll – each on its own.",
+  "Fixierte Griffe: Der Kasten ist nur noch so breit wie die Griffe. Am PC gibt es den Fixieren-Knopf nicht mehr, weil Titel und Griffe dort ohnehin oben stehen bleiben.": "Pinned chord diagrams: the box is only as wide as the diagrams. On a computer the pin button is gone, since title and diagrams stay on top anyway.",
 };

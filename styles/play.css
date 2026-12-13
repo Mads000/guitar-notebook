@@ -196,3 +196,11 @@
 .view.cols-fixed { overflow: hidden !important; overscroll-behavior: none; }
 /* PC, eine Spalte: so breit wie sonst die Akkord-Karten (lange Tabs dürfen die volle Breite nutzen) */
 :root[data-design="sorell"] .view:not(.cols-quer) .song-view .sv-secs.cols > .sv-colscroll:only-child:not(:has([data-wide])) { width: 100%; max-width: var(--lyr-col, 860px); }
+
+/* Fixierte Griffe: Kasten nur so breit wie die Griffe (nicht über die ganze Breite).
+   Am PC steht die Seite ohnehin fest, Fixieren ist dort überflüssig: kein Pin-Knopf, Kasten wie sonst. */
+@media (min-width: 900px) {
+  :root[data-design="sorell"][data-design] .song-view .sv-chords-wrap.pinned { width: fit-content; max-width: 100%; }
+}
+:root[data-design="sorell"][data-design] .view.cols-fixed .song-view .sv-chords-wrap.pinned { position: relative !important; top: auto !important; box-shadow: none; }
+.view.cols-fixed:not(.cols-quer) .song-view .sv-pin { display: none !important; }

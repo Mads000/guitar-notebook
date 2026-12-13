@@ -6,6 +6,7 @@ import { h, sheet, icon } from './ui.js';
 
 export const NEWS = [
   { v: '1.58', date: tr("Dezember 2026"), title: tr("Aufgeräumt"), items: [
+    tr("Fixierte Griffe: Der Kasten ist nur noch so breit wie die Griffe. Am PC gibt es den Fixieren-Knopf nicht mehr, weil Titel und Griffe dort ohnehin oben stehen bleiben."),
     tr("PC: Die Seite selbst scrollt nicht mehr. Titel und Griffe bleiben oben stehen, scrollen lassen sich nur die Abschnitte (eine oder zwei Spalten) und der Songtext – jeweils für sich."),
     tr("Lange Tabs im Querformat: Songs mit langen Tabs bekommen automatisch eine breite Spalte statt zwei, am PC stehen sie untereinander. Pro Song einstellbar im ··· → Darstellung → „Spalten in diesem Song“: Automatisch, 1 oder 2."),
     tr("Handy quer mit Songtext: genauso aufgeräumt – links die Griffe, in der Mitte die Abschnitte, rechts der Songtext. Alle drei Spalten fangen oben gleich an, enden über der Abschnittsleiste und scrollen jeweils für sich."),
