@@ -1,7 +1,7 @@
 // Einstellungen (alle Seiten) – aus app.js ausgelagert. App-eigene Funktionen und Zustand kommen über initSettings().
 import { tr, lang, langChosen, setLang, switchLang } from './i18n.js';
 import * as db from './storage.js';
-import { h, fill, icon, navBtn, sheet, actionSheet, ask, confirmDialog, alertDialog, toast, banner, segmented, actionRow, formRow, offerFile, relDate, relDay, fullDate, toggle, longPress, slideSel, note, sx } from './ui.js';
+import { h, fill, icon, navBtn, sheet, actionSheet, ask, confirmDialog, alertDialog, toast, banner, segmented, actionRow, formRow, offerFile, relDate, relDay, fullDate, toggle, longPress, slideSel, note, sx, handbookLink } from './ui.js';
 import { createSong, duplicateSong, trashWithUndo, listTrash, restoreFromTrash, purgeTrashEntry, cleanTrash, TRASH_DAYS, songChordItems, SORTS, touch, newSection, newBlock, newChordItem, groupedSongs, hasTag, allTags, INSTRUMENTS, instrumentOf, listFolders, createFolder, renameFolder, deleteFolder, moveToFolder } from './songs.js';
 import { searchSongs, QUICK_KEYWORDS, toggleKeyword, keywordActive } from './search.js';
 import { showEditor } from './editor.js';
@@ -206,7 +206,7 @@ export async function openSettings() {
       h('div', { class: 'form-group' },
         formRow(tr("Am PC"), segmented([{ value: true, label: tr("Nebeneinander") }, { value: false, label: tr("Untereinander") }], wideMode(), (v) => setWideMode(v)), null, 'app'),
         formRow(tr("Handy quer"), segmented([{ value: true, label: tr("Nebeneinander") }, { value: false, label: tr("Untereinander") }], wideQuer(), (v) => setWideQuer(v)), null, 'columns')),
-      note(tr("Nebeneinander: Abschnitte in Spalten, jede scrollt für sich. Nur wenn der Songtext aus ist."), tr("Spalten, nur ohne Songtext."), { tag: 'p', cls: 'form-foot' }),
+      h('p', { class: 'form-foot' }, note(tr("Nebeneinander: Abschnitte in Spalten, jede scrollt für sich. Nur wenn der Songtext aus ist."), tr("Spalten, nur ohne Songtext."), { tag: 'span', cls: '' }), ' ', handbookLink('spalten', tr("So funktioniert's"))),
       label(tr("App")),
       h('div', { class: 'form-group' },
         formRow(tr("App-Größe"), segmented(ZOOMS.map((z) => ({ value: z, label: `${Math.round(z * 100)} %` })), zoomLevel(), (v) => applyZoom(v)), tr("wie Zoomen im Browser"), 'text'),

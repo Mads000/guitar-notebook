@@ -239,3 +239,7 @@
 .view.ed-quer .ed-side .chord-strip { flex-wrap: wrap; overflow: visible; }
 .view.ed-quer .ed-side .chord-strip-wrap::after { display: none; }
 .view.ed-quer .ed-main .ed-secs { margin-top: 0; }
+
+/* Link ins Handbuch – klein, grau, nur dort, wo Hilfe wirklich nötig ist */
+.hb-link { color: var(--text-2, var(--muted)); font-size: 12px; font-weight: 600; text-decoration: underline; text-underline-offset: 2px; white-space: nowrap; }
+.sync-code .hb-link { display: inline-block; margin-top: 8px; }

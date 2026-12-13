@@ -159,6 +159,7 @@ export function openTabEditor(tab, { tuning, bpm, capo, song = null, onChange, o
     last = null;
     placed = null;
     cancelAdv();
+    if (noteText(getNote(cur.g, cur.s))) { if (pad.dataset.panel !== 'move') setPanel('move', true); } else if (panelAuto) setPanel(panelPick);
     draw();
   });
 
@@ -250,6 +251,7 @@ export function openTabEditor(tab, { tuning, bpm, capo, song = null, onChange, o
 
   // ---------- Aktionen ----------
   function digit(d) {
+    if (panelAuto) setPanel(panelPick); // nach dem Verschieben zurück zur gewählten Reihe
     cancelAdv();
     mutate(() => {
       const t = Date.now();
@@ -606,7 +608,21 @@ export function openTabEditor(tab, { tuning, bpm, capo, song = null, onChange, o
     key('+1', () => transpose(1), 'fn', tr("Bund +1")),
     key(tr("Ausschn."), () => { const r = selRect(); copy(true, r); mutate(() => clearRect(r)); toast(tr("Ausgeschnitten")); }, 'fn small'));
 
+  // Handy: statt drei voller Reihen nur eine, umschaltbar (Techniken / Verschieben / Akkorde) – wirkt ruhiger.
+  // Tippt man im Tab auf eine vorhandene Note, springt sie kurz auf „Verschieben“; beim Weitertippen zurück.
+  const PANELS = [['tech', tr("Techniken")], ['move', tr("Verschieben")], ['chords', tr("Akkorde")]];
+  let panelPick = 'tech';
+  try { panelPick = localStorage.getItem('gn-tab-panel') || 'tech'; } catch { /* egal */ }
+  let panelAuto = false;
+  const padTabs = h('div', { class: 'pad-tabs', role: 'tablist' }, PANELS.map(([k, l]) => h('button', { class: 'pad-tab', 'data-k': k, role: 'tab', onClick: () => setPanel(k) }, l)));
+  function setPanel(k, auto = false) {
+    pad.dataset.panel = k;
+    panelAuto = auto;
+    if (!auto) { panelPick = k; try { localStorage.setItem('gn-tab-panel', k); } catch { /* egal */ } }
+    for (const b of padTabs.children) b.classList.toggle('on', b.dataset.k === k);
+  }
   const pad = h('div', { class: 'keypad', role: 'group', 'aria-label': tr("Tab-Tastatur") },
+    padTabs,
     selBar,
     chordRow,
     h('div', { class: 'tech-grid' }, Object.values(techBtns), strumDown, strumUp, rhythmKey),
@@ -619,6 +635,8 @@ export function openTabEditor(tab, { tuning, bpm, capo, song = null, onChange, o
       // Nur am PC (styles/sorell.css): eigene Tasten für Vorhandenes
       key(tr("Takt löschen"), deleteMeasure, 'fn k-delm s-only'),
       key(h('b', null, tr("Nächste Spalte")), () => move(1, 0), 'k-next s-only', tr("Nächste Spalte"), null, '→')));
+
+  setPanel(panelPick);
 
   let run = null;
   const playBtn = h('button', { class: 'tab-auto tab-playbtn', 'aria-label': tr("Ab Cursor abspielen"), onClick: () => togglePlay() });
@@ -660,7 +678,7 @@ export function openTabEditor(tab, { tuning, bpm, capo, song = null, onChange, o
   }
 
   // Im Querformat stehen Tab und Infos links, die Tasten rechts (siehe styles/tabs.css)
-  const help = helpHint('gn-hint-tab', sx(tr("Akkord antippen setzt ihn als Spalte, die Pfeile schlagen ihn an (ab oder auf). Noten verschiebst du durch Halten und Ziehen. Zweistellige Bünde: Ziffern zügig nacheinander (1, 2 = 12)."), tr("Akkord antippen: Spalte. Pfeile: anschlagen. Halten und ziehen: verschieben. 1, 2 zügig = 12.")), 'hint tab-hint');
+  const help = helpHint('gn-hint-tab', sx(tr("Akkord antippen setzt ihn als Spalte, die Pfeile schlagen ihn an (ab oder auf). Noten verschiebst du durch Halten und Ziehen. Zweistellige Bünde: Ziffern zügig nacheinander (1, 2 = 12)."), tr("Akkord antippen: Spalte. Pfeile: anschlagen. Halten und ziehen: verschieben. 1, 2 zügig = 12.")), 'hint tab-hint', 'tab-editor');
   const body = h('div', { class: 'tab-editor' },
     wrap,
     h('div', { class: 'tab-info-row' }, info, h('span', { class: 'tab-typehint' }, tr("Du kannst auch tippen")), help.btn, playBtn, autoBtn, padBtn),

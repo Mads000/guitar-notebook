@@ -6,6 +6,8 @@ import { h, sheet, icon } from './ui.js';
 
 export const NEWS = [
   { v: '1.59', date: tr("Dezember 2026"), title: tr("QR-Sync & Handbuch"), items: [
+    tr("Tab-Editor aufgeräumt: Am Handy gibt es über den Zahlen nur noch eine Reihe, oben umschaltbar zwischen Techniken, Verschieben und Akkorde. Tippst du auf eine Note, springt sie von selbst auf „Verschieben“."),
+    tr("Hilfe nur, wo sie gebraucht wird: Im Tab-Editor, beim Koppeln und bei den Spalten führt ein kleiner Link direkt zur passenden Stelle im Handbuch."),
     tr("Bearbeiten im Querformat: links Titel, Infos und Griffe, rechts die Abschnitte – beide Seiten scrollen für sich, die Seite verrutscht nicht."),
     tr("Griffe zum aktuellen Abschnitt: Beim Spielen werden die Griffbilder, die im Abschnitt oben gerade nicht vorkommen, blasser – so siehst du sofort, welche Griffe jetzt dran sind."),
     tr("Songs starten jetzt immer ganz oben (keine gemerkte Position mehr)."),

@@ -738,10 +738,16 @@ export function toggle(checked, onChange) {
 export const formRow = (label, control, sub, iconName) => h('div', { class: 'form-row' + (control?.classList?.contains('seg') ? ' stacked' : '') }, iconName && icon(iconName, 'row-icon'), h('span', { class: 'lbl' }, label, sub && h('small', null, sub)), control);
 
 // Hilfetext, der beim ersten Mal offen steht und danach hinter einem „?“ liegt
-export function helpHint(key, text, cls = 'hint') {
+// Hilfe nur dort, wo man sie wirklich braucht: kleiner Link ins Handbuch (Kapitel per Anker)
+export const HANDBOOK = 'https://mads000.github.io/plekto/handbuch.html';
+export function handbookLink(anchor, label = tr("Mehr im Handbuch")) {
+  return h('a', { class: 'hb-link', href: HANDBOOK + (anchor ? '#' + anchor : ''), target: '_blank', rel: 'noopener' }, label, ' ↗');
+}
+
+export function helpHint(key, text, cls = 'hint', anchor) {
   let seen = false;
   try { seen = localStorage.getItem(key) === '1'; if (!seen) localStorage.setItem(key, '1'); } catch { /* dann immer zeigen */ }
-  const el = h('p', { class: cls }, text);
+  const el = h('p', { class: cls }, text, anchor && ' ', anchor && handbookLink(anchor));
   el.hidden = seen;
   const btn = h('button', { class: 'hint-q', 'aria-label': tr("Hilfe ein- oder ausblenden"), onClick: () => { el.hidden = !el.hidden; } }, '?');
   return { el, btn };

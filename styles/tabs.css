@@ -205,3 +205,19 @@
 .sel-row .key { flex: 1 1 0; min-width: 34px; padding-left: 2px; padding-right: 2px; }
 .sel-row .key.small { flex: 1.4 1 0; }
 .sel-row .key:disabled { opacity: 0.35; }
+
+/* ---------- Handy: ruhigere Tastatur ----------
+   Statt Verschieben, Akkorde und zwei Reihen Techniken übereinander nur eine Reihe, oben umschaltbar. */
+.keypad .pad-tabs { display: none; }
+@media (max-width: 999px) {
+  .keypad .pad-tabs { display: flex; gap: 2px; padding: 3px; margin: 0 0 6px; background: var(--fill, rgba(120,120,128,.12)); border-radius: 999px; }
+  .keypad .pad-tab { flex: 1; min-height: 28px; border: 0; background: none; border-radius: 999px; font-size: 12px; font-weight: 600; color: var(--text-2, var(--muted)); }
+  .keypad .pad-tab.on { background: var(--surface, #fff); color: var(--text); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+  .keypad[data-panel="tech"] > .sel-row, .keypad[data-panel="tech"] > .tab-chords,
+  .keypad[data-panel="move"] > .tech-grid, .keypad[data-panel="move"] > .tab-chords,
+  .keypad[data-panel="chords"] > .sel-row, .keypad[data-panel="chords"] > .tech-grid { display: none !important; }
+  /* Techniken in einer Reihe, seitlich wischbar */
+  .keypad > .tech-grid { display: grid !important; grid-template-columns: none !important; grid-template-rows: auto; grid-auto-flow: column; grid-auto-columns: minmax(54px, 1fr); overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+  .keypad > .tech-grid::-webkit-scrollbar { display: none; }
+  .keypad > .sel-row, .keypad > .tab-chords, .keypad > .tech-grid { min-height: 46px; }
+}

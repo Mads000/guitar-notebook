@@ -12,7 +12,7 @@
 //   1. Das andere Gerät schreibt, 2. dieses Gerät schreibt und merkt sich die Basis, 3. das andere Gerät merkt sich die Basis.
 import { tr } from './i18n.js';
 import * as db from './storage.js';
-import { h, fill, sheet, toast, alertDialog, confirmDialog, ask, toggle, formRow, icon, actionSheet, relDay, note, sx } from './ui.js';
+import { h, fill, sheet, toast, alertDialog, confirmDialog, ask, toggle, formRow, icon, actionSheet, relDay, note, sx, handbookLink } from './ui.js';
 import { normalizeExisting, NORM } from './backup.js';
 import { exportOneMedia, normMedia } from './media.js';
 import { trashSong, now } from './songs.js';
@@ -405,7 +405,8 @@ export async function openSync({ onDone, songs: preset = null, joinCode = null }
     const makeExtra = (code) => h('div', { class: 'sync-code' },
       h('div', { class: 'sync-qr' }, qrSvg(syncLink(code))),
       h('div', { class: 'sync-code-num', 'aria-label': tr("Code {0}", code.split('').join(' ')) }, code.slice(0, 3) + ' ' + code.slice(3)),
-      h('div', { class: 'sync-code-label' }, tr("Auf dem anderen Gerät „QR scannen“ oder „Code eingeben“ wählen.")));
+      h('div', { class: 'sync-code-label' }, tr("Auf dem anderen Gerät „QR scannen“ oder „Code eingeben“ wählen.")),
+      handbookLink('koppeln', tr("Hilfe zum Koppeln")));
     extra = null;
     setStep('code', tr("Code wird erstellt …"));
     keepAwake(true);
