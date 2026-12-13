@@ -59,7 +59,9 @@ export async function shareSongLink(songs) {
   }
   const title = songs.length === 1 ? songs[0].title : tr("{0} Songs", songs.length);
   if (!isLocal() && navigator.share) {
-    try { await navigator.share({ title: tr("{0} – Plekto", title), url }); return; } catch (e) { if (e?.name === 'AbortError') return; }
+    // Der Link selbst ist unlesbar lang – ein kurzer Satz sagt, was den Empfänger erwartet
+    const text = songs.length === 1 ? tr("„{0}“ – Akkorde und Tabs in Plekto. Kostenlos, ohne Konto:", title) : tr("{0} – Akkorde und Tabs in Plekto. Kostenlos, ohne Konto:", title);
+    try { await navigator.share({ title: tr("{0} – Plekto", title), text, url }); return; } catch (e) { if (e?.name === 'AbortError') return; }
   }
   try { await navigator.clipboard.writeText(url); toast(sx(tr("Link kopiert – zum Beispiel in eine Nachricht einfügen"), tr("Link kopiert"))); } catch { toast(tr("Kopieren ist hier nicht möglich.")); }
 }

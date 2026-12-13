@@ -91,7 +91,7 @@ async function route(initial) {
     linkImport = true;
     history.replaceState(null, '', '#/');
     decodeSongs(im[1])
-      .then((raw) => importRaw(raw, { title: tr("Aus Link"), allowReplace: false }))
+      .then((raw) => importRaw(raw, { title: tr("Aus Link"), allowReplace: false, intro: tr("Jemand hat dir Songs aus Plekto geschickt – dem kostenlosen Notizbuch für Akkorde und Tabs. Ohne Konto: Die Songs landen nur auf deinem Gerät.") }))
       .then(async (ok) => { if (ok) { await loadUserChords(); showLibrary(); } })
       .catch((e) => alertDialog(tr("Link lässt sich nicht öffnen"), String(e.message || e)));
   }

@@ -1,6 +1,7 @@
 // PDF-Export (A4) mit der lokal eingebundenen Bibliothek vendor/jspdf.umd.min.js.
 // Einzelner Song oder mehrere Songs als Songbook mit Inhaltsverzeichnis.
 import { tr, LOCALE } from './i18n.js';
+import { isLocal } from './sharelink.js';
 import { getAll } from './storage.js';
 import { findChord, findBarres, DIAGRAM, diagramLeft, isChordName, chordsShownInText, songChordList } from './chords.js';
 import { songChordItems, tuningLabel, instrumentOf, defaultTuning, changeNotes } from './songs.js';
@@ -468,15 +469,22 @@ function renderSong(w, song, tabsById) {
   w.running = '';
 }
 
+// Fußzeile: links Song bzw. Songbook, rechts „Erstellt mit Plekto · Adresse“ und die Seitenzahl
 function footer(doc, label) {
   const n = doc.getNumberOfPages();
+  const where = isLocal() ? '' : (location.host + location.pathname).replace(/\/(index\.html)?$/, '');
+  const brand = where ? tr("Erstellt mit Plekto · {0}", where) : tr("Erstellt mit Plekto");
   for (let p = 1; p <= n; p++) {
     doc.setPage(p);
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(8);
     doc.setTextColor(...C.light);
-    doc.text(clean(label), MX, PH - 8);
-    doc.text(`${p} / ${n}`, PW - MX, PH - 8, { align: 'right' });
+    const right = `${clean(brand)}   ${p} / ${n}`;
+    const room = PW - 2 * MX - doc.getTextWidth(right) - 8;
+    let left = clean(label);
+    if (doc.getTextWidth(left) > room) { while (left.length > 1 && doc.getTextWidth(left + '...') > room) left = left.slice(0, -1); left += '...'; }
+    doc.text(left, MX, PH - 8);
+    doc.text(right, PW - MX, PH - 8, { align: 'right' });
   }
 }
 

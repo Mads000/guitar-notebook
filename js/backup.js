@@ -331,7 +331,7 @@ export function normalizeExisting(existing) {
 const fmtDate = (iso) => { const d = new Date(iso); return isNaN(d) ? tr('unbekannt') : d.toLocaleString(LOCALE, { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }); };
 const NEWER = { import: tr("Import ist neuer"), local: tr("Lokal ist neuer"), unknown: tr("Alter unklar") };
 
-export async function importRaw(raw, { title = tr("Import-Vorschau"), allowReplace = true } = {}) {
+export async function importRaw(raw, { title = tr("Import-Vorschau"), allowReplace = true, intro = null } = {}) {
   let res;
   try { res = validateBackup(raw); } catch (e) { await alertDialog(tr("Import nicht möglich"), tr("{0}\n\nEs wurde nichts verändert.", e.message)); return false; }
   await db.flush();
@@ -358,6 +358,7 @@ export async function importRaw(raw, { title = tr("Import-Vorschau"), allowRepla
       const group = (head, rows, foot) => rows.length > 0 && [h('div', { class: 'form-label' }, head), h('div', { class: 'form-group' }, rows), foot && h('p', { class: 'form-foot' }, foot)];
       const nameRow = (title, sub) => h('div', { class: 'form-row' }, h('span', { class: 'lbl' }, title, sub && h('small', null, sub)));
       fill(body,
+        intro && h('p', { class: 'form-foot import-intro' }, intro),
         h('p', { class: 'sync-summary' }, parts.join(', ') || tr("Nichts Neues in dieser Datei")),
         h('p', { class: 'form-foot' }, tr("Datei vom {0}. Songs, die nicht darin stehen, bleiben unverändert. Vorher entsteht eine interne Sicherung.", fmtDate(raw.exportedAt))),
         sum.importNewer > 0 && h('button', { class: 'btn small', style: 'margin:0 0 12px', onClick: () => { conflicts.forEach((e) => { if (e.newer === 'import') e.action = 'import'; }); draw(); } }, tr("{0} neuere Versionen übernehmen", sum.importNewer)),

@@ -1824,4 +1824,10 @@ export default {
   "Tab-Editor im Querformat: Tab links, Tasten rechts – so siehst du wieder alle Saiten. Bearbeiten im Querformat ist wieder wie vorher (alles untereinander).": "Tab editor in landscape: tab on the left, keys on the right – so you can see all strings again. Editing in landscape is back to how it was (everything stacked).",
   "iPad hochkant: Die Griffbilder sind größer und gut vom Notenständer aus lesbar.": "iPad portrait: chord diagrams are bigger and easy to read from a music stand.",
   "Griffe zum Abschnitt: Am Anfang ist nichts mehr ausgegraut. Erst wenn du in einen Abschnitt tippst oder über die Abschnittsleiste hinspringst, werden die Griffe blasser, die dieser Abschnitt nicht braucht.": "Chords for the section: nothing is greyed out at the start any more. Only when you tap a section or jump to it from the section bar do the chords that section doesn’t need fade out.",
+  "„{0}“ – Akkorde und Tabs in Plekto. Kostenlos, ohne Konto:": "“{0}” – chords and tabs in Plekto. Free, no account:",
+  "{0} – Akkorde und Tabs in Plekto. Kostenlos, ohne Konto:": "{0} – chords and tabs in Plekto. Free, no account:",
+  "Jemand hat dir Songs aus Plekto geschickt – dem kostenlosen Notizbuch für Akkorde und Tabs. Ohne Konto: Die Songs landen nur auf deinem Gerät.": "Someone sent you songs from Plekto – the free notebook for chords and tabs. No account needed: the songs are stored only on your device.",
+  "Erstellt mit Plekto · {0}": "Made with Plekto · {0}",
+  "Erstellt mit Plekto": "Made with Plekto",
+  "Teilen sieht besser aus: Song-Links zeigen in WhatsApp, iMessage & Co. ein Vorschaubild und einen kurzen Satz, was Plekto ist. Wer einen Link öffnet, liest oben kurz, woher die Songs kommen. Im PDF steht unten klein „Erstellt mit Plekto“.": "Nicer sharing: song links now show a preview image in WhatsApp, iMessage and others, plus a short line about what Plekto is. Whoever opens a link sees a short note at the top about where the songs come from. PDFs say “Made with Plekto” in small print at the bottom.",
 };
