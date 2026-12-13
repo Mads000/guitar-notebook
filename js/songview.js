@@ -177,6 +177,14 @@ function masonry(box, lyrics = false, { forced = 0, hasWide = false } = {}) {
       });
       const bounds = [0, ...cuts, secs.length];
       colEls.forEach((c, k) => c.replaceChildren(...secs.slice(bounds[k], bounds[k + 1] ?? bounds[k])));
+      // Am Ende einer Spalte ein kleiner Hinweis, wo es weitergeht (Antippen: nächste Spalte nach oben)
+      colEls.forEach((c, k) => {
+        const next = colEls[k + 1]?.querySelector(':scope > .sv-sec');
+        if (!c.children.length || !next) return;
+        const name = next.querySelector('.sec-label')?.textContent || '';
+        c.append(h('button', { class: 'col-next', onClick: () => { colEls[k + 1].scrollTo({ top: 0, behavior: 'smooth' }); next.classList.remove('flash'); void next.offsetWidth; next.classList.add('flash'); setTimeout(() => next.classList.remove('flash'), 900); } },
+          tr("Weiter rechts mit {0}", name), ' →'));
+      });
       box.dispatchEvent(new CustomEvent('cols', { bubbles: true }));
       return;
     }
