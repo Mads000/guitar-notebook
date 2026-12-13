@@ -193,3 +193,6 @@
 @keyframes grips-in { from { opacity: 0; transform: translateY(-6px); } }
 .view.cols-quer .song-nav .nav-title { opacity: 1; transform: none; }
 .view.cols-quer:not(:has(.sv-chords-wrap)) .song-nav .nav-grips { display: none !important; }
+.view.cols-fixed { overflow: hidden !important; overscroll-behavior: none; }
+/* PC, eine Spalte: so breit wie sonst die Akkord-Karten (lange Tabs dürfen die volle Breite nutzen) */
+:root[data-design="sorell"] .view:not(.cols-quer) .song-view .sv-secs.cols > .sv-colscroll:only-child:not(:has([data-wide])) { width: 100%; max-width: var(--lyr-col, 860px); }

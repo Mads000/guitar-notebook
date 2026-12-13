@@ -1786,4 +1786,5 @@ export default {
   "Lange Tabs im Querformat: Songs mit langen Tabs bekommen automatisch eine breite Spalte statt zwei, am PC stehen sie untereinander. Pro Song einstellbar im ··· → Darstellung → „Spalten in diesem Song“: Automatisch, 1 oder 2.": "Long tabs in landscape: songs with long tabs automatically get one wide column instead of two; on a computer they stay stacked. Per song in ··· → Display → “Columns in this song”: Automatic, 1 or 2.",
   "Spalten in diesem Song": "Columns in this song",
   "im Querformat und am PC": "in landscape and on a computer",
+  "PC: Die Seite selbst scrollt nicht mehr. Titel und Griffe bleiben oben stehen, scrollen lassen sich nur die Abschnitte (eine oder zwei Spalten) und der Songtext – jeweils für sich.": "Computer: the page itself no longer scrolls. Title and chord diagrams stay on top; only the sections (one or two columns) and the lyrics scroll – each on its own.",
 };

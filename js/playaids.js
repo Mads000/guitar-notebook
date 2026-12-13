@@ -131,7 +131,7 @@ export function setupPlayAids({ view, main, nav, jump, isViewing, tapNext, jumpO
   const colsTarget = (box) => box.getBoundingClientRect().top - view.getBoundingClientRect().top + view.scrollTop - (jumpOffset() - 10);
   function snapCols() {
     const box = colsBox();
-    if (!box || view.classList.contains('cols-quer')) return;
+    if (!box || view.classList.contains('cols-fixed')) return;
     const t = colsTarget(box);
     if (view.scrollTop < t - 2) view.scrollTo({ top: t, behavior: 'smooth' });
   }
@@ -140,14 +140,16 @@ export function setupPlayAids({ view, main, nav, jump, isViewing, tapNext, jumpO
     // Handy quer: Spalten gleich bildschirmfüllend, Titel und Griffe aus (Griffe über den Knopf oben)
     const quer = !!box && matchMedia('(orientation: landscape) and (max-height: 560px)').matches;
     view.classList.toggle('cols-quer', quer);
+    // Mit Spalten scrollt die Seite selbst nie, nur die Spalten (und der Songtext) – am PC wie quer
+    view.classList.toggle('cols-fixed', !!box);
     if (!quer) view.classList.remove('show-grips');
     // Quer: die Griffe stehen von Anfang an als schmale dritte Spalte links (Knopf oben blendet sie aus)
     else if (!view.dataset.gripsInit) { view.dataset.gripsInit = '1'; view.classList.add('show-grips'); }
     if (!box) return;
     const bottom = view.classList.contains('has-jump') ? jump.offsetHeight + 24 : 12;
-    if (quer) {
-      // Quer scrollt nur in den Spalten, die Seite selbst steht fest (kein Verrutschen beim Wischen daneben).
-      // Die Griffe stehen eingeblendet über den Spalten, die Spalten werden entsprechend kürzer.
+    {
+      // Nur die Spalten scrollen, die Seite selbst steht fest (kein Verrutschen beim Wischen daneben).
+      // Kopf und Griffe stehen darüber (quer: Griffe links), die Spalten füllen den Rest bis zur Abschnittsleiste.
       view.scrollTop = 0;
       const top = box.getBoundingClientRect().top - view.getBoundingClientRect().top;
       const h = Math.max(140, view.clientHeight - top - bottom);
@@ -155,12 +157,9 @@ export function setupPlayAids({ view, main, nav, jump, isViewing, tapNext, jumpO
       // Songtext rechts: gleiche Ober- und Unterkante wie die Spalten (einheitlich über der Abschnittsleiste)
       if (main.querySelector('.song-view > .sv-lyrics')) {
         const t = Math.round(box.getBoundingClientRect().top);
-        view.style.setProperty('--lyr-top', `${t}px`);
+        if (quer) view.style.setProperty('--lyr-top', `${t}px`); // am PC beginnt der Songtext oben neben dem Titel
         view.style.setProperty('--lyr-bottom', `${Math.round(window.innerHeight - t - h)}px`);
       }
-    } else {
-      const top = jumpOffset() - 10;
-      view.style.setProperty('--cols-h', `${Math.max(180, view.clientHeight - top - bottom)}px`);
     }
     if (box.dataset.wired) return;
     box.dataset.wired = '1';

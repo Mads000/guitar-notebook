@@ -142,7 +142,8 @@ function masonry(box, lyrics = false, { forced = 0, hasWide = false } = {}) {
     // Nur ohne Songtext: mit Songtext gehört die rechte Seite dem Text
     const quer = matchMedia('(orientation: landscape) and (max-height: 560px)').matches;
     // Handy quer mit Songtext: eine Spalte Abschnitte (scrollt für sich), daneben Griffe links und Songtext rechts
-    const lyrQuer = lyrics && quer && isSorell() && wideQuer();
+    // Mit Songtext: eine Spalte Abschnitte, die für sich scrollt (quer: Griffe links, PC: Kopf oben), Songtext rechts
+    const lyrQuer = lyrics && isSorell() && (quer ? wideQuer() : wideMode() && box.clientWidth >= 420);
     const two = !lyrics && (quer ? wideQuer() : wideMode()) && (box.clientWidth >= 760 || (box.clientWidth >= 560 && quer));
     // Plekto: Spalten wie in der Zeitung (erst links runter, dann rechts weiter), jede Spalte scrollt für sich.
     // Sehr breit drei Spalten. Die Höhe der Spalten setzt playaids.js (layoutCols).
@@ -154,6 +155,8 @@ function masonry(box, lyrics = false, { forced = 0, hasWide = false } = {}) {
       else if (forced === 2) n = 2;
       else if (hasWide) n = quer ? 1 : 0;
     }
+    // Am PC steht die Seite immer fest: ohne Spalten wird es eine einzelne Spalte, die für sich scrollt
+    if (!n && isSorell() && !quer && matchMedia('(min-width: 900px) and (hover: hover)').matches) n = 1;
     if (n === cols && cols !== null) return;
     cols = n;
     box.classList.toggle('two', isSorell() ? n > 1 : two);
