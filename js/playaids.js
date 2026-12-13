@@ -141,6 +141,8 @@ export function setupPlayAids({ view, main, nav, jump, isViewing, tapNext, jumpO
     const quer = !!box && matchMedia('(orientation: landscape) and (max-height: 560px)').matches;
     view.classList.toggle('cols-quer', quer);
     if (!quer) view.classList.remove('show-grips');
+    // Quer: die Griffe stehen von Anfang an als schmale dritte Spalte links (Knopf oben blendet sie aus)
+    else if (!view.dataset.gripsInit) { view.dataset.gripsInit = '1'; view.classList.add('show-grips'); }
     if (!box) return;
     const bottom = view.classList.contains('has-jump') ? jump.offsetHeight + 24 : 12;
     if (quer) {

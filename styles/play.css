@@ -180,7 +180,14 @@
 .view.cols-quer.show-grips .song-nav .nav-grips { background: var(--text); color: var(--surface); }
 .view.cols-quer .song-view > .sv-head, .view.cols-quer .song-view > .sv-top, .view.cols-quer .song-view > .sv-songplay { display: none !important; }
 .view.cols-quer { overflow: hidden !important; overscroll-behavior: none; }
-.view.cols-quer.show-grips .song-view > .sv-top { display: flex !important; position: static; margin: 0 0 8px; animation: grips-in 0.18s ease; }
+/* Griffe als schmale dritte Spalte links, Griffbilder untereinander, scrollt für sich */
+.view.cols-quer.show-grips .song-view { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 12px; align-items: start; }
+.view.cols-quer.show-grips .song-view > * { grid-column: 1 / -1; }
+.view.cols-quer.show-grips .song-view > .sv-top { grid-column: 1; grid-row: 1; display: block !important; position: static; margin: 0; height: var(--cols-h, 70vh); overflow: hidden auto; overscroll-behavior: contain; animation: grips-in 0.18s ease; }
+.view.cols-quer.show-grips .song-view > .sv-secs { grid-column: 2; grid-row: 1; }
+.view.cols-quer .song-view > .sv-top .sv-notes-card { display: none !important; }
+.view.cols-quer.show-grips .song-view > .sv-top .sv-chords-wrap { margin: 0; padding: 8px 6px; min-height: 100%; box-sizing: border-box; }
+.view.cols-quer.show-grips .song-view > .sv-top .sv-chords { flex-direction: column; flex-wrap: nowrap; align-items: center; overflow: visible; padding: 0; gap: 10px; }
 .view.cols-quer .song-view .sv-chords-wrap { position: static !important; }
 .view.cols-quer .song-view .sv-pin { display: none !important; }
 @keyframes grips-in { from { opacity: 0; transform: translateY(-6px); } }
