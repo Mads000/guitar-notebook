@@ -1830,4 +1830,5 @@ export default {
   "Erstellt mit Plekto · {0}": "Made with Plekto · {0}",
   "Erstellt mit Plekto": "Made with Plekto",
   "Teilen sieht besser aus: Song-Links zeigen in WhatsApp, iMessage & Co. ein Vorschaubild und einen kurzen Satz, was Plekto ist. Wer einen Link öffnet, liest oben kurz, woher die Songs kommen. Im PDF steht unten klein „Erstellt mit Plekto“.": "Nicer sharing: song links now show a preview image in WhatsApp, iMessage and others, plus a short line about what Plekto is. Whoever opens a link sees a short note at the top about where the songs come from. PDFs say “Made with Plekto” in small print at the bottom.",
+  "Akkorde stehen jetzt standardmäßig untereinander, jeder Akkord auf einer eigenen Zeile mit Platz für Anschlag und Notiz. Wer sie lieber nebeneinander mag, stellt das unter Einstellungen → Darstellung → „Akkorde“ um.": "Chords are now listed one below the other by default, each on its own line with room for strumming and a note. If you prefer them side by side, switch under Settings → Display → “Chords”.",
 };

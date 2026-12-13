@@ -53,8 +53,8 @@ export const wideQuer = () => { try { return localStorage.getItem('gn-wide-quer'
 export const setWideQuer = (on) => { try { localStorage.setItem('gn-wide-quer', on ? 'on' : 'off'); } catch { /* egal */ } };
 export const setWideMode = (on) => { try { localStorage.setItem('gn-wide', on ? 'on' : 'off'); } catch { /* egal */ } };
 export const deviceScale = () => (Math.min(window.innerWidth, window.innerHeight) >= 700 ? 1.2 : 1);
-// Akkordfolgen im Song: nebeneinander (Standard) oder untereinander. Ein Song kann davon abweichen (song.chordLayout).
-export const chordLayoutPref = () => { try { return localStorage.getItem('gn-chord-layout') === 'rows' ? 'rows' : 'inline'; } catch { return 'inline'; } };
+// Akkordfolgen im Song: untereinander (Standard) oder nebeneinander. Ein Song kann davon abweichen (song.chordLayout).
+export const chordLayoutPref = () => { try { return localStorage.getItem('gn-chord-layout') === 'inline' ? 'inline' : 'rows'; } catch { return 'rows'; } };
 export const setChordLayoutPref = (v) => { try { localStorage.setItem('gn-chord-layout', v === 'rows' ? 'rows' : 'inline'); } catch { /* egal */ } };
 export const chordLayoutOf = (song) => song?.chordLayout || chordLayoutPref();
 export function setHaptics(on) {
