@@ -6,6 +6,7 @@ import { h, sheet, icon } from './ui.js';
 
 export const NEWS = [
   { v: '1.58', date: tr("Dezember 2026"), title: tr("Aufgeräumt"), items: [
+    tr("Querformat: Akkorde stehen wieder untereinander wie hochkant (keine Spalten mit Pfeilen mehr). Neu in Einstellungen → Darstellung → „PC und Querformat“: „Abschnitte nebeneinander“ nutzt den Platz, wenn der Songtext aus ist – zwei Spalten, auf sehr breiten Bildschirmen drei."),
     tr("Ecken vereinheitlicht: Griffkarte, Notizen, Songtext und Kacheln haben jetzt dieselben 8 px Rundung wie die Abschnitte (vorher 10 px)."),
     tr("Neu: Zwei Elemente in einem Abschnitt nebeneinander, z. B. Akkorde links und Tab rechts. Beim Bearbeiten im ··· des Elements „Neben das vorige“ wählen. Gilt am PC und im Querformat, am Handy hochkant bleibt alles untereinander. Zurück mit „Wieder untereinander“."),
     tr("PC: Auch im Songtext rechts zeigt ein Klick die „weiter“-Linie über der Zeile, mit der es weitergeht."),

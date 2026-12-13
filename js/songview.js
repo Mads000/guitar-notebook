@@ -116,7 +116,7 @@ export function openChordZoom(list, start = 0) {
 // Breite Ansicht: Abschnitte wie Zeitungsspalten – links der Reihe nach von oben nach unten, dann rechts weiter.
 // Getrennt wird dort, wo beide Spalten möglichst gleich lang sind. Abschnitte mit langem Tab (data-wide)
 // bekommen die volle Breite, damit der Tab nicht so klein wird wie auf dem Handy; davor und danach geht es zweispaltig weiter.
-function masonry(box) {
+function masonry(box, lyrics = false) {
   const secs = [...box.children];
   let cols = 0;
   // Ein Block aus zwei ausgeglichenen Spalten
@@ -139,7 +139,8 @@ function masonry(box) {
   };
   const layout = () => {
     // Handy quer: lieber zwei Spalten, die Höhe reicht sonst für kaum eine Zeile
-    const two = wideMode() && (box.clientWidth >= 760 || (box.clientWidth >= 560 && window.innerHeight <= 520));
+    // Nur ohne Songtext: mit Songtext gehört die rechte Seite dem Text
+    const two = wideMode() && !lyrics && (box.clientWidth >= 760 || (box.clientWidth >= 560 && window.innerHeight <= 520));
     if (two === (cols === 2) && cols) return;
     cols = two ? 2 : 1;
     box.classList.toggle('two', two);
@@ -239,7 +240,7 @@ export function songView(song, tabs, { tapScroll = false, media, pinned = false,
       const prev = out[out.length - 1];
       const want = wantsBeside(prevBlock, b, { tabs, layout }) && !(b.type === 'chords' && chordsShownInText(sec));
       prevBlock = b;
-      if (want && prev && !prevPair) { out[out.length - 1] = h('div', { class: 'sv-pair' }, prev, el); prevPair = true; } else { out.push(el); prevPair = false; }
+      if (want && prev && !prevPair) { out[out.length - 1] = h('div', { class: 'sv-duo' }, prev, el); prevPair = true; } else { out.push(el); prevPair = false; }
     }
     return out;
   };
@@ -308,7 +309,7 @@ export function songView(song, tabs, { tapScroll = false, media, pinned = false,
     // Auf dem iPad (quer) und am PC stehen die Abschnitte in zwei Spalten nebeneinander
     masonry(h('div', { class: 'sv-secs' }, song.sections.map((sec, i) => h('section', { class: 'sv-sec' + (headPlay(sec) ? ' play-in-head' : ''), 'data-idx': i, 'data-kind': sectionKind(sec.name) || null, 'data-wide': isWide(sec) ? '1' : null },
       h('button', { class: 'sv-sec-name', 'aria-expanded': 'true', onClick: (e) => { const s = e.currentTarget.parentElement; const c = s.classList.toggle('collapsed'); e.currentTarget.setAttribute('aria-expanded', String(!c)); } }, icon('chevron', 'small sec-chev c-only'), icon('bars', 'small sec-bars s-only'), h('span', { class: 'sec-label' }, sec.name), h('span', { class: 'sec-info s-only' }, headPlay(sec)), headRep(sec) ? h('span', { class: 'sec-rep repeat-badge s-only', 'aria-label': tr("{0}× spielen", headRep(sec)) }, '×' + headRep(sec)) : null, icon('fold', 'small sec-fold s-only')),
-      secBody(paired(sec)))))),
+      secBody(paired(sec))))), !!song.showLyrics),
     !song.sections.length && h('p', { class: 'hint' }, sx(tr("Dieser Song hat noch keine Abschnitte. Wechsle zu „Bearbeiten“, um etwas hinzuzufügen."), tr("Noch keine Abschnitte."))),
     // Songtext nur auf Wunsch (Schalter in den Details), immer ganz unten unter allen Abschnitten
     song.showLyrics && lyricsPanel(song),

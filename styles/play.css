@@ -70,8 +70,8 @@
 }
 
 /* ---------- Handy quer: Platz für die Akkorde ----------
-   Kleinere Knöpfe, flacher Kopf, Griffe kleben nicht, Akkorde untereinander laufen in Spalten
-   mit feinen grauen Pfeilen für die Leserichtung. */
+   Kleinere Knöpfe, flacher Kopf, Griffe kleben nicht. Akkorde bleiben untereinander wie hochkant;
+   mehr Platz nutzt die Einstellung „Abschnitte nebeneinander“ (ohne Songtext). */
 @media (orientation: landscape) and (max-height: 560px) {
   :root[data-design="sorell"][data-design] .song-nav .glass-btn, :root[data-design="sorell"][data-design] .song-nav:not(.editing) .glass-btn { width: 34px; height: 34px; min-height: 34px; border-radius: 12px; }
   :root[data-design="sorell"][data-design] .song-nav:not(.editing) .nav-pill { height: 34px; border-radius: 12px; }
@@ -89,11 +89,6 @@
   :root[data-design="sorell"][data-design] .song-view .sv-chords-wrap .chord-card.mini { width: calc(40px * var(--cs, 1) * var(--dw, 1)) !important; }
   :root[data-design="sorell"][data-design] .song-view .sv-chords { gap: 8px; }
   :root[data-design="sorell"][data-design] .song-view .sv-sec-name { height: 30px; min-height: 30px; }
-  :root[data-design="sorell"][data-design] .song-view .prog-list:not(.inline) { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); column-gap: 18px; }
-  :root[data-design="sorell"][data-design] .song-view .prog-list:not(.inline) .pl-row { position: relative; display: flex; align-items: center; min-height: calc(32px * var(--ts, 1)); border-top: 1px solid var(--line); }
-  :root[data-design="sorell"][data-design] .song-view .prog-list:not(.inline) .pl-row > * { border-top: 0 !important; min-height: 0 !important; }
-  :root[data-design="sorell"][data-design] .song-view .prog-list:not(.inline) .pl-note { margin-left: 4px; }
-  :root[data-design="sorell"][data-design] .song-view .prog-list:not(.inline) .pl-row:not(:last-child)::after { content: "→"; margin: 0 auto; padding-right: 8px; font-family: var(--font-ui, sans-serif); font-size: 12px; line-height: 1; color: var(--muted, #8a8a8a); opacity: 0.45; pointer-events: none; }
   :root[data-design="sorell"][data-design] .sec-jump { height: 36px; padding: 0 3px; bottom: calc(6px + var(--sab, 0px)); }
   :root[data-design="sorell"][data-design] .sec-jump .sj-btn { width: 32px; height: 32px; }
   :root[data-design="sorell"][data-design] .sj-chip, :root[data-design="sorell"][data-design] .sj-chips.short .sj-chip { height: 28px; font-size: 13px; }
@@ -148,15 +143,15 @@
 
 /* ---------- Zwei Elemente nebeneinander („Neben das vorige“) ----------
    Am Handy hochkant untereinander wie immer; am PC und im Querformat zwei Spalten. */
-.sv-pair { display: flex; flex-direction: column; }
-.sv-pair > .sv-block { min-width: 0; }
+.sv-duo { display: flex; flex-direction: column; }
+.sv-duo > .sv-block { min-width: 0; }
 @media (min-width: 900px), (orientation: landscape) and (max-height: 560px) {
-  .sv-pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 24px; align-items: start; }
-  .sv-pair > .sv-block + .sv-block { margin-top: 0; }
+  .sv-duo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 24px; align-items: start; }
+  .sv-duo > .sv-block + .sv-block { margin-top: 0; }
 }
 .block-beside { margin-left: 6px; padding: 1px 6px; border-radius: 5px; background: var(--line); font-size: 10px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted, var(--text-3)); }
-:root[data-design="sorell"] .song-view :is(.sv-block, .sv-pair) + .sv-pair, :root[data-design="sorell"] .song-view .sv-pair + .sv-block { border-top: 1px solid var(--line); }
+:root[data-design="sorell"] .song-view :is(.sv-block, .sv-duo) + .sv-duo, :root[data-design="sorell"] .song-view .sv-duo + .sv-block { border-top: 1px solid var(--line); }
 @media (min-width: 900px), (orientation: landscape) and (max-height: 560px) {
-  :root[data-design="sorell"] .song-view .sv-pair { column-gap: 0; }
-  :root[data-design="sorell"] .song-view .sv-pair > .sv-block + .sv-block { border-top: 0; border-left: 1px solid var(--line); align-self: stretch; }
+  :root[data-design="sorell"] .song-view .sv-duo { column-gap: 0; }
+  :root[data-design="sorell"] .song-view .sv-duo > .sv-block + .sv-block { border-top: 0; border-left: 1px solid var(--line); align-self: stretch; }
 }

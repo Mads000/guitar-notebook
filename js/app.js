@@ -1064,10 +1064,10 @@ async function openSettings() {
       formRow(tr("Antippen blättert weiter"), toggle(play.tapNext, (v) => { play.tapNext = v; db.setSetting('tapNext', v); }), tr("auch auf Tabs und Akkorden"), 'down'),
       formRow(tr("Fortschrittsbalken"), toggle(play.secProgress, (v) => { play.secProgress = v; db.setSetting('secProgress', v); }), tr("zeigt, wie weit du im Abschnitt bist"), 'bars')),
     note(tr("Auch im Song unter ••• → Darstellung & Tonart."), tr("Auch im Song unter •••."), { tag: 'p', cls: 'form-foot' }),
-    label(tr("Große Bildschirme")),
+    label(tr("PC und Querformat")),
     h('div', { class: 'form-group' },
-      formRow(tr("Abschnitte"), segmented([{ value: true, label: tr("Nebeneinander") }, { value: false, label: tr("Untereinander") }], wideMode(), (v) => setWideMode(v)), null, 'app')),
-    note(tr("Auf breiten Bildschirmen. Gilt beim nächsten Öffnen eines Songs."), tr("Gilt beim nächsten Song."), { tag: 'p', cls: 'form-foot' })];
+      formRow(tr("Abschnitte"), segmented([{ value: true, label: tr("Nebeneinander") }, { value: false, label: tr("Untereinander") }], wideMode(), (v) => setWideMode(v)), tr("nutzt den Platz, wenn der Songtext aus ist"), 'app')),
+    note(tr("Nebeneinander: Abschnitte stehen in zwei Spalten (sehr breit: drei), die Akkorde darin bleiben untereinander. Mit Songtext immer untereinander. Gilt beim nächsten Öffnen eines Songs."), tr("Ohne Songtext zwei Spalten. Gilt beim nächsten Song."), { tag: 'p', cls: 'form-foot' })];
   const feelPart = () => [
     label(tr("Rückmeldung")),
     h('div', { class: 'form-group' },
