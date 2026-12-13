@@ -1813,4 +1813,5 @@ export default {
   "QR-Sync & Handbuch": "QR sync & manual",
   "Griffe zum aktuellen Abschnitt: Beim Spielen werden die Griffbilder, die im Abschnitt oben gerade nicht vorkommen, blasser – so siehst du sofort, welche Griffe jetzt dran sind.": "Chords for the current section: while playing, chord diagrams that are not used in the section at the top fade out – so you see right away which shapes are up next.",
   "Songs starten jetzt immer ganz oben (keine gemerkte Position mehr).": "Songs now always start at the top (no remembered position anymore).",
+  "Bearbeiten im Querformat: links Titel, Infos und Griffe, rechts die Abschnitte – beide Seiten scrollen für sich, die Seite verrutscht nicht.": "Editing in landscape: title, info and chord diagrams on the left, sections on the right – each side scrolls on its own, nothing slides around.",
 };

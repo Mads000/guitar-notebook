@@ -229,3 +229,13 @@
 /* Griffe zum aktuellen Abschnitt: die übrigen Griffbilder blasser */
 .song-view .sv-chords .chord-card.mini { transition: opacity 0.25s ease; }
 .song-view .sv-chords .chord-card.mini.dim { opacity: 0.28; }
+
+/* ---------- Bearbeiten im Querformat (Handy) ----------
+   Links Kopf, Infos, Griffe und Medien; rechts die Abschnitte. Die Seite steht, beide Seiten scrollen für sich. */
+.view.ed-quer { overflow: hidden !important; overscroll-behavior: none; }
+.view.ed-quer .editor { display: grid; grid-template-columns: minmax(240px, 36%) minmax(0, 1fr); column-gap: 14px; align-items: start; max-width: none !important; }
+.view.ed-quer .editor > .ed-side, .view.ed-quer .editor > .ed-main { height: calc(100dvh - var(--sec-sticky, 56px) - 10px); overflow: hidden auto; overscroll-behavior: contain; padding-bottom: 40px; box-sizing: border-box; scrollbar-width: thin; }
+.view.ed-quer .ed-side .song-head h1, .view.ed-quer .ed-side .song-title { font-size: 24px; }
+.view.ed-quer .ed-side .chord-strip { flex-wrap: wrap; overflow: visible; }
+.view.ed-quer .ed-side .chord-strip-wrap::after { display: none; }
+.view.ed-quer .ed-main .ed-secs { margin-top: 0; }
