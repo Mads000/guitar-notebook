@@ -147,7 +147,7 @@ export async function showEditor(song, { mount, goHome, setlist = null, sidebar 
   // Nach Song-Reihenfolge (in zwei Spalten weicht die Reihenfolge im Dokument davon ab)
   const secEls = () => [...main.querySelectorAll('.sv-sec')].sort((a, b) => a.dataset.idx - b.dataset.idx);
   // Hilfen beim Spielen (Blättern per Tippen, „weiter“-Linie, klebende Abschnittsnamen, Songtext daneben): js/playaids.js
-  const { setStickyTop, layoutLyrics } = setupPlayAids({
+  const { setStickyTop, layoutLyrics, snapCols } = setupPlayAids({
     view, main, nav, jump,
     isViewing: () => mode === 'view',
     tapNext: () => tapNext,
@@ -195,9 +195,21 @@ export async function showEditor(song, { mount, goHome, setlist = null, sidebar 
     const el = secEls()[i];
     if (!el) return;
     if (el.classList.contains('collapsed')) { el.classList.remove('collapsed'); el.querySelector('.sv-sec-name')?.setAttribute('aria-expanded', 'true'); }
-    const top = el.getBoundingClientRect().top - view.getBoundingClientRect().top + view.scrollTop - jumpOffset();
     jumpLock = true;
     jumpCur = i;
+    // Abschnitte nebeneinander: Kopf wegschieben und die Spalte des Abschnitts dorthin scrollen
+    const col = el.closest('.sv-colscroll');
+    if (col) {
+      snapCols();
+      col.scrollTo({ top: el.offsetTop, behavior: 'smooth' });
+      const box = col.parentElement;
+      box.dataset.lastCol = String([...box.children].indexOf(col));
+      markJump();
+      el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
+      setTimeout(() => el.classList.remove('flash'), 900);
+      return;
+    }
+    const top = el.getBoundingClientRect().top - view.getBoundingClientRect().top + view.scrollTop - jumpOffset();
     // Weite Sprünge sofort: Beim Spielen zählt, dass der Abschnitt gleich dasteht
     view.scrollTo({ top: Math.max(0, top), behavior: Math.abs(top - view.scrollTop) > view.clientHeight * 1.5 ? 'auto' : 'smooth' });
     markJump();
@@ -223,11 +235,22 @@ export async function showEditor(song, { mount, goHome, setlist = null, sidebar 
     jumpRaf = 0;
     if (mode !== 'view' || !song.sections.length || !jump.contains(sjChips)) return;
     if (!jumpLock) {
-      const lim = view.getBoundingClientRect().top + jumpOffset() + 40;
-      let cur = 0;
-      secEls().forEach((el, i) => { if (el.getBoundingClientRect().top <= lim) cur = i; });
-      if (view.scrollTop + view.clientHeight >= view.scrollHeight - 4) cur = song.sections.length - 1;
-      jumpCur = cur;
+      const box = main.querySelector('.song-view .sv-secs.cols');
+      if (box) {
+        // Spalten: der Abschnitt oben in der Spalte, in der zuletzt gescrollt wurde
+        const col = box.children[Number(box.dataset.lastCol || 0)] || box.firstChild;
+        const lim = col.getBoundingClientRect().top + 40;
+        const inCol = [...col.querySelectorAll(':scope > .sv-sec')];
+        let cur = Number(inCol[0]?.dataset.idx || 0);
+        inCol.forEach((el) => { if (el.getBoundingClientRect().top <= lim) cur = Number(el.dataset.idx); });
+        jumpCur = cur;
+      } else {
+        const lim = view.getBoundingClientRect().top + jumpOffset() + 40;
+        let cur = 0;
+        secEls().forEach((el, i) => { if (el.getBoundingClientRect().top <= lim) cur = i; });
+        if (view.scrollTop + view.clientHeight >= view.scrollHeight - 4) cur = song.sections.length - 1;
+        jumpCur = cur;
+      }
     }
     sjNext.disabled = !song.sections[jumpCur + 1];
     if (jumpCur === jumpShown) return;

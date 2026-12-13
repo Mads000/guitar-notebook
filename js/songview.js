@@ -141,11 +141,32 @@ function masonry(box, lyrics = false) {
     // Handy quer: lieber zwei Spalten, die Höhe reicht sonst für kaum eine Zeile
     // Nur ohne Songtext: mit Songtext gehört die rechte Seite dem Text
     const two = wideMode() && !lyrics && (box.clientWidth >= 760 || (box.clientWidth >= 560 && window.innerHeight <= 520));
-    if (two === (cols === 2) && cols) return;
-    cols = two ? 2 : 1;
+    // Plekto: Spalten wie in der Zeitung (erst links runter, dann rechts weiter), jede Spalte scrollt für sich.
+    // Sehr breit drei Spalten. Die Höhe der Spalten setzt playaids.js (layoutCols).
+    const n = !two ? 1 : isSorell() && box.clientWidth >= 1150 ? 3 : 2;
+    if (n === cols && cols) return;
+    cols = n;
     box.classList.toggle('two', two);
-    // Plekto: CSS Grid verteilt zeilenweise, die Abschnitte bleiben in Song-Reihenfolge
-    if (isSorell()) { box.replaceChildren(...secs); return; }
+    if (isSorell()) {
+      box.classList.toggle('cols', two);
+      if (!two) { box.replaceChildren(...secs); return; }
+      const colEls = Array.from({ length: n }, () => h('div', { class: 'sv-colscroll' }));
+      box.replaceChildren(...colEls);
+      colEls[0].append(...secs); // in Spaltenbreite messen
+      const hs = secs.map((x) => x.offsetHeight + 10);
+      // Zusammenhängend auf n Spalten verteilen, so dass die längste Spalte möglichst kurz ist
+      const total = hs.reduce((a, b) => a + b, 0);
+      const cuts = [];
+      let acc = 0, part = 1;
+      hs.forEach((v, i) => {
+        if (part < n && acc + v / 2 > (total * part) / n && i > (cuts[cuts.length - 1] ?? 0)) { cuts.push(i); part++; }
+        acc += v;
+      });
+      const bounds = [0, ...cuts, secs.length];
+      colEls.forEach((c, k) => c.replaceChildren(...secs.slice(bounds[k], bounds[k + 1] ?? bounds[k])));
+      box.dispatchEvent(new CustomEvent('cols', { bubbles: true }));
+      return;
+    }
     if (!two) { box.replaceChildren(...secs); return; }
     const parts = [], pairs = [];
     let run = [];
