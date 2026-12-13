@@ -150,7 +150,14 @@ export function setupPlayAids({ view, main, nav, jump, isViewing, tapNext, jumpO
       // Die Griffe stehen eingeblendet über den Spalten, die Spalten werden entsprechend kürzer.
       view.scrollTop = 0;
       const top = box.getBoundingClientRect().top - view.getBoundingClientRect().top;
-      view.style.setProperty('--cols-h', `${Math.max(140, view.clientHeight - top - bottom)}px`);
+      const h = Math.max(140, view.clientHeight - top - bottom);
+      view.style.setProperty('--cols-h', `${h}px`);
+      // Songtext rechts: gleiche Ober- und Unterkante wie die Spalten (einheitlich über der Abschnittsleiste)
+      if (main.querySelector('.song-view > .sv-lyrics')) {
+        const t = Math.round(box.getBoundingClientRect().top);
+        view.style.setProperty('--lyr-top', `${t}px`);
+        view.style.setProperty('--lyr-bottom', `${Math.round(window.innerHeight - t - h)}px`);
+      }
     } else {
       const top = jumpOffset() - 10;
       view.style.setProperty('--cols-h', `${Math.max(180, view.clientHeight - top - bottom)}px`);
@@ -225,6 +232,7 @@ export function setupPlayAids({ view, main, nav, jump, isViewing, tapNext, jumpO
       view.classList.add('lyr-wait');
       Promise.all(moving.map((a) => a.finished.catch(() => {}))).then(() => { view.classList.remove('lyr-wait'); layoutLyrics(); });
     }
+    layoutCols(); // Handy quer: Songtext an die Spalten angleichen
   }
   window.addEventListener('resize', () => requestAnimationFrame(() => { layoutLyrics(); layoutCols(); }));
 

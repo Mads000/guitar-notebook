@@ -118,7 +118,7 @@ export function openChordZoom(list, start = 0) {
 // bekommen die volle Breite, damit der Tab nicht so klein wird wie auf dem Handy; davor und danach geht es zweispaltig weiter.
 function masonry(box, lyrics = false) {
   const secs = [...box.children];
-  let cols = 0;
+  let cols = null;
   // Ein Block aus zwei ausgeglichenen Spalten
   const pair = (run) => {
     const wrap = h('div', { class: 'sv-pair' });
@@ -141,16 +141,18 @@ function masonry(box, lyrics = false) {
     // Handy quer: lieber zwei Spalten, die Höhe reicht sonst für kaum eine Zeile
     // Nur ohne Songtext: mit Songtext gehört die rechte Seite dem Text
     const quer = matchMedia('(orientation: landscape) and (max-height: 560px)').matches;
-    const two = (quer ? wideQuer() : wideMode()) && !lyrics && (box.clientWidth >= 760 || (box.clientWidth >= 560 && quer));
+    // Handy quer mit Songtext: eine Spalte Abschnitte (scrollt für sich), daneben Griffe links und Songtext rechts
+    const lyrQuer = lyrics && quer && isSorell() && wideQuer();
+    const two = !lyrics && (quer ? wideQuer() : wideMode()) && (box.clientWidth >= 760 || (box.clientWidth >= 560 && quer));
     // Plekto: Spalten wie in der Zeitung (erst links runter, dann rechts weiter), jede Spalte scrollt für sich.
     // Sehr breit drei Spalten. Die Höhe der Spalten setzt playaids.js (layoutCols).
-    const n = !two ? 1 : isSorell() && box.clientWidth >= 1150 ? 3 : 2;
-    if (n === cols && cols) return;
+    const n = lyrQuer ? 1 : !two ? 0 : isSorell() && box.clientWidth >= 1150 ? 3 : 2;
+    if (n === cols && cols !== null) return;
     cols = n;
     box.classList.toggle('two', two);
     if (isSorell()) {
-      box.classList.toggle('cols', two);
-      if (!two) { box.replaceChildren(...secs); return; }
+      box.classList.toggle('cols', n > 0);
+      if (!n) { box.replaceChildren(...secs); return; }
       const colEls = Array.from({ length: n }, () => h('div', { class: 'sv-colscroll' }));
       box.replaceChildren(...colEls);
       colEls[0].append(...secs); // in Spaltenbreite messen
