@@ -1823,4 +1823,5 @@ export default {
   "So funktioniert's": "How it works",
   "Tab-Editor im Querformat: Tab links, Tasten rechts – so siehst du wieder alle Saiten. Bearbeiten im Querformat ist wieder wie vorher (alles untereinander).": "Tab editor in landscape: tab on the left, keys on the right – so you can see all strings again. Editing in landscape is back to how it was (everything stacked).",
   "iPad hochkant: Die Griffbilder sind größer und gut vom Notenständer aus lesbar.": "iPad portrait: chord diagrams are bigger and easy to read from a music stand.",
+  "Griffe zum Abschnitt: Am Anfang ist nichts mehr ausgegraut. Erst wenn du in einen Abschnitt tippst oder über die Abschnittsleiste hinspringst, werden die Griffe blasser, die dieser Abschnitt nicht braucht.": "Chords for the section: nothing is greyed out at the start any more. Only when you tap a section or jump to it from the section bar do the chords that section doesn’t need fade out.",
 };

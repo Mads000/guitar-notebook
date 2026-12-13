@@ -6,6 +6,7 @@ import { h, sheet, icon } from './ui.js';
 
 export const NEWS = [
   { v: '1.59', date: tr("Dezember 2026"), title: tr("QR-Sync & Handbuch"), items: [
+    tr("Griffe zum Abschnitt: Am Anfang ist nichts mehr ausgegraut. Erst wenn du in einen Abschnitt tippst oder über die Abschnittsleiste hinspringst, werden die Griffe blasser, die dieser Abschnitt nicht braucht."),
     tr("iPad hochkant: Die Griffbilder sind größer und gut vom Notenständer aus lesbar."),
     tr("Tab-Editor im Querformat: Tab links, Tasten rechts – so siehst du wieder alle Saiten. Bearbeiten im Querformat ist wieder wie vorher (alles untereinander)."),
     tr("Tab-Editor aufgeräumt: Am Handy gibt es über den Zahlen nur noch eine Reihe, oben umschaltbar zwischen Techniken, Verschieben und Akkorde. Tippst du auf eine Note, springt sie von selbst auf „Verschieben“."),

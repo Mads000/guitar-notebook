@@ -10,34 +10,26 @@ export function setupPlayAids({ view, main, nav, jump, isViewing, tapNext, jumpO
   // Mitten im Abschnitt? Klebt der Abschnittsname oben, bekommt er einen Schatten und darunter einen
   // Fortschrittsbalken, wie weit man im Abschnitt schon ist. Am Anfang des Abschnitts ist beides weg.
   let stuckRaf = 0;
-  // Griffe zum aktuellen Abschnitt: Griffbilder, die im Abschnitt oben nicht vorkommen, werden blasser
-  let gripSec = null;
+  // Griffe zum Abschnitt: Am Anfang ist nichts blass. Tippt man in einen Abschnitt (oder springt über die
+  // Abschnittsleiste hin), werden die Griffbilder blasser, die dieser Abschnitt nicht braucht.
+  // Es gilt immer der zuletzt angetippte Abschnitt, Scrollen allein ändert nichts.
+  let gripIdx = null;
   function markGrips() {
     const cards = main.querySelectorAll('.sv-chords .chord-card.mini[data-name]');
-    if (!cards.length) return;
-    const box = main.querySelector('.song-view .sv-secs.cols');
-    let list, lim;
-    if (box) {
-      const col = box.children[Number(box.dataset.lastCol || 0)] || box.firstElementChild;
-      list = [...col.querySelectorAll(':scope > .sv-sec')];
-      lim = col.getBoundingClientRect().top + 40;
-    } else {
-      list = [...main.querySelectorAll('.sv-sec')];
-      lim = view.getBoundingClientRect().top + jumpOffset() + 40;
-    }
-    let sec = list[0] || null;
-    for (const x of list) if (x.getBoundingClientRect().top <= lim) sec = x;
-    if (sec === gripSec) return;
-    gripSec = sec;
+    const sec = gripIdx == null ? null : main.querySelector(`.sv-sec[data-idx="${gripIdx}"]`);
     const names = new Set([...(sec?.querySelectorAll('[data-name]') || [])].map((x) => x.dataset.name));
     const any = [...cards].some((c) => names.has(c.dataset.name));
     for (const c of cards) c.classList.toggle('dim', any && !names.has(c.dataset.name));
+  }
+  function pickGrips(sec) {
+    if (!sec?.classList.contains('sv-sec') || sec.dataset.idx == null) return;
+    gripIdx = sec.dataset.idx;
+    markGrips();
   }
 
   function markStuck() {
     stuckRaf = 0;
     if (!isViewing()) return;
-    markGrips();
     const line = view.getBoundingClientRect().top + jumpOffset() - 10;
     for (const sec of main.querySelectorAll('.sv-sec, .sv-lyrics')) {
       const head = sec.querySelector(':scope > .sv-sec-name, :scope > .lyr-cap');
@@ -53,6 +45,7 @@ export function setupPlayAids({ view, main, nav, jump, isViewing, tapNext, jumpO
   view.addEventListener('scroll', () => { if (!stuckRaf) stuckRaf = requestAnimationFrame(markStuck); }, { passive: true });
   // Nach Song-Reihenfolge (in zwei Spalten weicht die Reihenfolge im Dokument davon ab)
   const secEls = () => [...main.querySelectorAll('.sv-sec')].sort((a, b) => a.dataset.idx - b.dataset.idx);
+  main.addEventListener('click', (e) => { if (isViewing()) pickGrips(e.target.closest('.sv-sec')); });
   main.addEventListener('click', (e) => {
     if (!isViewing() || !tapNext()) return;
     if (e.target.closest('button, a, input, textarea, select, label, [role="button"], .chord-card, .sv-chords-wrap')) return;
@@ -212,7 +205,7 @@ export function setupPlayAids({ view, main, nav, jump, isViewing, tapNext, jumpO
     }, { capture: true, passive: true });
   }
   main.addEventListener('cols', () => requestAnimationFrame(layoutCols));
-  const setStickyTop = () => { view.style.setProperty('--sec-sticky', `${jumpOffset() - 10}px`); layoutLyrics(); layoutCols(); gripSec = null; requestAnimationFrame(markStuck); };
+  const setStickyTop = () => { view.style.setProperty('--sec-sticky', `${jumpOffset() - 10}px`); layoutLyrics(); layoutCols(); markGrips(); requestAnimationFrame(markStuck); };
   if (typeof ResizeObserver === 'function') new ResizeObserver(setStickyTop).observe(nav);
   // Songtext daneben: Ist genug Platz (PC ab 860 px Inhaltsbreite, Handy quer ab 520 px), steht er als feste
   // Spalte rechts und scrollt für sich. Die Akkorde links scrollen mit der Seite – beide unabhängig voneinander.
@@ -274,5 +267,5 @@ export function setupPlayAids({ view, main, nav, jump, isViewing, tapNext, jumpO
   }
   window.addEventListener('resize', () => requestAnimationFrame(() => { layoutLyrics(); layoutCols(); }));
 
-  return { setStickyTop, layoutLyrics, layoutCols, snapCols };
+  return { setStickyTop, layoutLyrics, layoutCols, snapCols, pickGrips };
 }

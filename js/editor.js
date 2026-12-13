@@ -141,7 +141,7 @@ export async function showEditor(song, { mount, goHome, setlist = null, sidebar 
   // Nach Song-Reihenfolge (in zwei Spalten weicht die Reihenfolge im Dokument davon ab)
   const secEls = () => [...main.querySelectorAll('.sv-sec')].sort((a, b) => a.dataset.idx - b.dataset.idx);
   // Hilfen beim Spielen (Blättern per Tippen, „weiter“-Linie, klebende Abschnittsnamen, Songtext daneben): js/playaids.js
-  const { setStickyTop, layoutLyrics, layoutCols, snapCols } = setupPlayAids({
+  const { setStickyTop, layoutLyrics, layoutCols, snapCols, pickGrips } = setupPlayAids({
     view, main, nav, jump,
     isViewing: () => mode === 'view',
     tapNext: () => tapNext,
@@ -188,6 +188,7 @@ export async function showEditor(song, { mount, goHome, setlist = null, sidebar 
   function jumpTo(i) {
     const el = secEls()[i];
     if (!el) return;
+    pickGrips(el); // Griffe zeigen ab jetzt, was dieser Abschnitt braucht
     if (el.classList.contains('collapsed')) { el.classList.remove('collapsed'); el.querySelector('.sv-sec-name')?.setAttribute('aria-expanded', 'true'); }
     jumpLock = true;
     jumpCur = i;
