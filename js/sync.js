@@ -17,6 +17,8 @@ import { normalizeExisting, NORM } from './backup.js';
 import { exportOneMedia, normMedia } from './media.js';
 import { trashSong, now } from './songs.js';
 import { loadUserChords } from './chords.js';
+import { qrSvg } from './qrcode.js';
+import { scanQr } from './qrscan.js';
 import { buildManifest, wantList, planSync, finalizeSync, summarizeSync, needsReview, agreedIds, buildBase, isConflict, ID_STORES } from './syncmerge.js';
 
 const PREFIX = 'guitar-notebook-sync-';
@@ -27,6 +29,9 @@ const IDLE_TIMEOUT = 30000;
 const PING_EVERY = 5000;
 const CHUNK = 200 * 1024;
 
+// Sync-Link im QR-Code: <App>#/sync/123456 – aus Text, Link oder reiner Zahl wird der 6-stellige Code
+export const syncLink = (code) => location.origin + location.pathname + '#/sync/' + code;
+export const codeFrom = (text) => { const m = String(text).match(/#\/sync\/(\d{6})\b/) || String(text).trim().match(/^(\d{6})$/); return m ? m[1] : null; };
 const randomToken = (n = 16) => [...crypto.getRandomValues(new Uint8Array(n))].map((b) => b.toString(16).padStart(2, '0')).join('');
 
 function loadPeer() {
@@ -180,7 +185,7 @@ function channel(conn) {
 
 // ---------- Oberfläche ----------
 // songs: vorausgewählte Songs (aus dem Song-Menü oder der Mehrfachauswahl) – dann gehen nur diese über die Leitung
-export async function openSync({ onDone, songs: preset = null } = {}) {
+export async function openSync({ onDone, songs: preset = null, joinCode = null } = {}) {
   await db.flush();
   const me = await thisDevice();
   let partners = await listPartners();
@@ -221,6 +226,7 @@ export async function openSync({ onDone, songs: preset = null } = {}) {
       partners.length > 0 && h('div', { class: 'form-label' }, tr("Neues Gerät koppeln")),
       h('div', { class: 'sync-start' },
         h('button', { class: 'sync-big', onClick: showCode }, icon('eye'), h('b', null, tr("Code anzeigen")), h('small', null, tr("auf diesem Gerät"))),
+        h('button', { class: 'sync-big', onClick: scanCode }, icon('camera'), h('b', null, tr("QR scannen")), h('small', null, tr("mit der Kamera"))),
         h('button', { class: 'sync-big', onClick: enterCode }, icon('pencil'), h('b', null, tr("Code eingeben")), h('small', null, tr("vom anderen Gerät")))),
       partners.length > 0 && note(tr("Damit das klappt, muss auf dem anderen Gerät ebenfalls diese Seite geöffnet sein.", ), tr("Seite auf dem anderen Gerät öffnen."), { tag: 'p', cls: 'form-foot' }),
       h('details', { class: 'disclosure' },
@@ -232,7 +238,7 @@ export async function openSync({ onDone, songs: preset = null } = {}) {
       h('details', { class: 'disclosure' },
         h('summary', null, tr("Wie funktioniert das?")),
         h('div', { class: 'disclosure-text' },
-          h('p', null, tr("Beim ersten Mal koppelst du die Geräte einmal per Code. Danach reicht ein Tipp.")),
+          h('p', null, tr("Beim ersten Mal koppelst du die Geräte einmal per QR-Code oder Zahlencode. Danach reicht ein Tipp.")),
           h('p', null, tr("Hat nur ein Gerät einen Song geändert, gilt diese Version. Haben beide denselben Teil geändert, gilt die neuere Version (abschaltbar unter Optionen, dann entscheidest du). Gelöschte Songs bleiben 30 Tage unter „Zuletzt gelöscht“, und vor jeder Übernahme entsteht eine interne Sicherung.")),
           h('p', null, tr("Beide Geräte brauchen Internet und müssen die App geöffnet haben, am zuverlässigsten im selben WLAN. Die Songs gehen verschlüsselt direkt von Gerät zu Gerät. Nur der Verbindungsaufbau läuft über den kostenlosen Dienst PeerJS, der keine Songs sieht oder speichert.")))));
   }
@@ -395,7 +401,11 @@ export async function openSync({ onDone, songs: preset = null } = {}) {
     running = true;
     lastAttempt = showCode;
     stepList = ['code', 'connect', 'transfer', 'done'];
-    const makeExtra = (code) => h('div', { class: 'sync-code' }, h('div', { class: 'sync-code-num', 'aria-label': tr("Code {0}", code.split('').join(' ')) }, code.slice(0, 3) + ' ' + code.slice(3)), h('div', { class: 'sync-code-label' }, tr("Auf dem anderen Gerät „Code eingeben“ wählen.")));
+    // QR-Code mit Link: in Plekto „QR scannen“ – oder mit der Handy-Kamera, dann öffnet sich Plekto im Browser und verbindet
+    const makeExtra = (code) => h('div', { class: 'sync-code' },
+      h('div', { class: 'sync-qr' }, qrSvg(syncLink(code))),
+      h('div', { class: 'sync-code-num', 'aria-label': tr("Code {0}", code.split('').join(' ')) }, code.slice(0, 3) + ' ' + code.slice(3)),
+      h('div', { class: 'sync-code-label' }, tr("Auf dem anderen Gerät „QR scannen“ oder „Code eingeben“ wählen.")));
     extra = null;
     setStep('code', tr("Code wird erstellt …"));
     keepAwake(true);
@@ -417,6 +427,11 @@ export async function openSync({ onDone, songs: preset = null } = {}) {
       });
       codePeer.on('error', (e) => { if (e.type === 'unavailable-id') { stopCode(); showCode(); } else fail(e); });
     } catch (e) { fail(e); }
+  }
+
+  async function scanCode() {
+    const code = await scanQr({ title: tr("QR-Code scannen"), hint: tr("Halte die Kamera auf den QR-Code, den das andere Gerät bei „Code anzeigen“ zeigt."), accept: codeFrom });
+    if (code) join(code);
   }
 
   async function enterCode() {
@@ -709,4 +724,6 @@ export async function openSync({ onDone, songs: preset = null } = {}) {
   } });
   drawStart();
   listen();
+  // Geöffnet über einen gescannten Sync-Link (#/sync/123456): gleich verbinden
+  if (joinCode) join(joinCode);
 }

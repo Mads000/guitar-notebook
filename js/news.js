@@ -5,6 +5,9 @@ import * as db from './storage.js';
 import { h, sheet, icon } from './ui.js';
 
 export const NEWS = [
+  { v: '1.59', date: tr("Dezember 2026"), title: tr("Sync per QR-Code"), items: [
+    tr("Sync per QR-Code: Bei „Code anzeigen“ erscheint jetzt zusätzlich ein QR-Code. Auf dem anderen Gerät „QR scannen“ antippen – die Kamera öffnet sich in Plekto, und die Geräte verbinden sich. Mit der normalen Handy-Kamera geht es auch: Dann öffnet sich Plekto im Browser und verbindet sich direkt."),
+  ] },
   { v: '1.58', date: tr("Dezember 2026"), title: tr("Aufgeräumt"), items: [
     tr("Antippen zum Weiterblättern: Der Abschnitt, mit dem es weitergeht, blinkt kurz farbig auf. Am Ende einer Spalte geht es per Tippen in der nächsten Spalte weiter – deren erster Abschnitt kommt nach oben und blinkt auf."),
     tr("Spalten: Am Ende einer Spalte steht klein, wo es weitergeht („Weiter rechts mit Bridge →“). Antippen holt den Anfang der nächsten Spalte nach oben, der Abschnitt blinkt kurz farbig auf."),

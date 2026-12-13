@@ -94,6 +94,12 @@ async function route(initial) {
       .then(async (ok) => { if (ok) { await loadUserChords(); showLibrary(); } })
       .catch((e) => alertDialog(tr("Link lässt sich nicht öffnen"), String(e.message || e)));
   }
+  // Sync-Link aus einem QR-Code (#/sync/123456): Adresse aufräumen und mit dem anderen Gerät verbinden
+  const sy = location.hash.match(/^#\/sync\/(\d{6})$/);
+  if (sy) {
+    history.replaceState(null, '', '#/');
+    setTimeout(() => openSync({ joinCode: sy[1], onDone: async () => { await loadUserChords(); showLibrary(); } }), first ? 600 : 0);
+  }
   const m = location.hash.match(/^#\/song\/(.+)$/);
   if (m) {
     const song = await db.get('songs', decodeURIComponent(m[1]));
