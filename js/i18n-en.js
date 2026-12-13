@@ -1822,4 +1822,5 @@ export default {
   "Hilfe zum Koppeln": "Help with pairing",
   "So funktioniert's": "How it works",
   "Tab-Editor im Querformat: Tab links, Tasten rechts – so siehst du wieder alle Saiten. Bearbeiten im Querformat ist wieder wie vorher (alles untereinander).": "Tab editor in landscape: tab on the left, keys on the right – so you can see all strings again. Editing in landscape is back to how it was (everything stacked).",
+  "iPad hochkant: Die Griffbilder sind größer und gut vom Notenständer aus lesbar. Zwei Elemente nebeneinander („Neben das vorige“) stehen jetzt auch auf dem iPad hochkant nebeneinander, nicht nur am PC und im Querformat.": "iPad portrait: chord diagrams are bigger and easy to read from a music stand. Two elements side by side (“Next to the previous”) now also sit side by side on an iPad in portrait, not just on a computer or in landscape.",
 };

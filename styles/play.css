@@ -258,3 +258,18 @@
   .tab-sheet .tab-editor > .keypad > .tech-grid { min-height: 36px; flex: none; }
   .tab-sheet .tab-editor > .keypad .key-grid { flex: 1 1 auto; grid-auto-rows: minmax(36px, 1fr); }
 }
+
+/* ---------- iPad / Tablet hochkant ----------
+   Breiter als ein Handy, aber noch kein PC-Layout (das beginnt bei 1000 px). Das iPad steht meist auf dem
+   Notenständer: Griffbilder größer, zwei Elemente nebeneinander wie am PC. --cs enthält schon den Tablet-Faktor 1,2. */
+@media (orientation: portrait) and (min-width: 700px) and (max-width: 999.98px) {
+  :root[data-design="sorell"][data-design] .song-view .sv-chords-wrap:not(.pinned) .chord-card.mini { width: calc(56px * var(--cs, 1)); padding: 0 1px; }
+  :root[data-design="sorell"][data-design] .song-view .sv-chords-wrap:not(.pinned) .chord-card.mini .cd-name { font-size: 12px; }
+  :root[data-design="sorell"][data-design] .song-view .sv-chords-wrap:not(.pinned) .sv-chords { gap: 4px; padding: 8px 10px; }
+  /* Fixierte Leiste: Ausgangsgröße größer, fitPinned verkleinert bei vielen Griffen wie gewohnt */
+  .sv-chords-wrap.pinned .chord-card.mini, .sv-chords-wrap.pinned .chord-missing { width: var(--pin-w, calc(56px * var(--cs, 1))); }
+  .sv-duo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 24px; align-items: start; }
+  .sv-duo > .sv-block + .sv-block { margin-top: 0; }
+  :root[data-design="sorell"] .song-view .sv-duo { column-gap: 0; }
+  :root[data-design="sorell"] .song-view .sv-duo > .sv-block + .sv-block { border-top: 0; border-left: 1px solid var(--line); align-self: stretch; }
+}
