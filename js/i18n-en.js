@@ -1806,4 +1806,9 @@ export default {
   "Auf dem anderen Gerät „QR scannen“ oder „Code eingeben“ wählen.": "On the other device choose “Scan QR” or “Enter code”.",
   "Sync per QR-Code": "Sync via QR code",
   "Beim ersten Mal koppelst du die Geräte einmal per QR-Code oder Zahlencode. Danach reicht ein Tipp.": "The first time, pair the devices once via QR code or number code. After that one tap is enough.",
+  "Neu: Das Plekto-Handbuch mit allen Funktionen und Einstellungen – mit Bildern zum Antippen und kleinen Demos. Unter Einstellungen → Über Plekto → Handbuch. Die Website ist auch neu gemacht.": "New: the Plekto manual with every feature and setting – with tappable screenshots and small demos (German). Under Settings → About Plekto → Manual. The website is also new.",
+  "Handbuch": "Manual",
+  "Handbuch öffnen": "Open manual",
+  "version neuigkeiten handbuch anleitung hilfe beispiel offline datenformat website": "version news manual guide help sample offline data format website",
+  "QR-Sync & Handbuch": "QR sync & manual",
 };

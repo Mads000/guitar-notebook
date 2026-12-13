@@ -1204,13 +1204,15 @@ async function openSettings() {
       note(tr("Du siehst eine Vorschau, bevor ein neuer Song gespeichert wird. Einzelne Songs teilst du über ihr Menü."), tr("Mit Vorschau vor dem Speichern."), { tag: 'p', cls: 'form-foot' }),
     ] },
     ai: { title: tr('KI-Funktionen'), icon: 'magic', keys: tr("gemini schlüssel modell"), sub: aiConfig().key ? (sorell ? tr("An") : tr("Aktiv")) : tr("Aus"), build: () => [aiSettings()] },
-    info: { title: tr("Über Plekto"), icon: 'info', keys: tr("version neuigkeiten beispiel offline datenformat"), sub: version, build: () => [
+    info: { title: tr("Über Plekto"), icon: 'info', keys: tr("version neuigkeiten handbuch anleitung hilfe beispiel offline datenformat website"), sub: version, build: () => [
       tileRow([
         [tr("Neuigkeiten"), 'star', openNews, tr("Neuigkeiten (Version {0})", NEWS[0].v)],
         [tr("QR App"), 'app', () => openQr(tr("Plekto-App"), appUrl(), sx(tr("Mit der Kamera scannen – Plekto öffnet sich direkt im Browser. Auf dem iPhone dann „Teilen → Zum Home-Bildschirm“ wählen."), tr("Scannen, Plekto öffnet sich. Dann „Zum Home-Bildschirm“."))), tr("QR-Code zur App")],
-        [tr("QR Website"), 'globe', () => openQr(tr("Plekto-Website"), SITE_URL, sx(tr("Mit der Kamera scannen, um die Plekto-Website zu öffnen."), tr("Scannen, die Website öffnet sich."))), tr("QR-Code zur Website")],
+        [tr("Handbuch"), 'doc', () => window.open(SITE_URL + 'handbuch.html', '_blank', 'noopener'), tr("Handbuch öffnen")],
         [tr("Website"), 'open', () => window.open(SITE_URL, '_blank', 'noopener'), tr("Website öffnen")],
       ]),
+      h('div', { class: 'form-group' },
+        actionRow(tr("QR-Code zur Website"), () => openQr(tr("Plekto-Website"), SITE_URL, sx(tr("Mit der Kamera scannen, um die Plekto-Website zu öffnen."), tr("Scannen, die Website öffnet sich."))), { iconName: 'globe' })),
       h('div', { class: 'form-group' },
         formRow(tr("App-Version"), h('span', { class: 'muted' }, version), null, 'tag'),
         formRow(tr("Datenformat"), h('span', { class: 'muted' }, 'v' + db.DATA_VERSION), null, 'doc'),
