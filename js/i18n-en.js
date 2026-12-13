@@ -1821,4 +1821,5 @@ export default {
   "Mehr im Handbuch": "More in the handbook",
   "Hilfe zum Koppeln": "Help with pairing",
   "So funktioniert's": "How it works",
+  "Tab-Editor im Querformat: Tab links, Tasten rechts – so siehst du wieder alle Saiten. Bearbeiten im Querformat ist wieder wie vorher (alles untereinander).": "Tab editor in landscape: tab on the left, keys on the right – so you can see all strings again. Editing in landscape is back to how it was (everything stacked).",
 };

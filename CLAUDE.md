@@ -51,6 +51,7 @@ Antworten an den Nutzer auf Deutsch, kurz und direkt. Nutzer: Mads.
 - Songs starten immer ganz oben (keine gemerkte Scroll-Position).
 - Abschnitte klappen nur über den Namen zu.
 - PC und Handy quer: Seite selbst scrollt nicht, nur Spalten/Songtext (`.cols-fixed`). Höchstens 2 Spalten.
+- Bearbeiten im Querformat: alles untereinander (keine zwei Spalten). Tab-Editor quer: Tab links, Tasten rechts.
 - Wiederholung „×n“ im Abschnittskopf neben dem Strumming, keine Klammern.
 - Songtext nie speichern, immer live von LRCLIB.
 - Keine echten Songtexte in Tests/Screenshots (Platzhalter verwenden).

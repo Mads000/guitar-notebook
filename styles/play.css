@@ -232,14 +232,29 @@
 
 /* ---------- Bearbeiten im Querformat (Handy) ----------
    Links Kopf, Infos, Griffe und Medien; rechts die Abschnitte. Die Seite steht, beide Seiten scrollen für sich. */
-.view.ed-quer { overflow: hidden !important; overscroll-behavior: none; }
-.view.ed-quer .editor { display: grid; grid-template-columns: minmax(240px, 36%) minmax(0, 1fr); column-gap: 14px; align-items: start; max-width: none !important; }
-.view.ed-quer .editor > .ed-side, .view.ed-quer .editor > .ed-main { height: calc(100dvh - var(--sec-sticky, 56px) - 10px); overflow: hidden auto; overscroll-behavior: contain; padding-bottom: 40px; box-sizing: border-box; scrollbar-width: thin; }
-.view.ed-quer .ed-side .song-head h1, .view.ed-quer .ed-side .song-title { font-size: 24px; }
-.view.ed-quer .ed-side .chord-strip { flex-wrap: wrap; overflow: visible; }
-.view.ed-quer .ed-side .chord-strip-wrap::after { display: none; }
-.view.ed-quer .ed-main .ed-secs { margin-top: 0; }
 
 /* Link ins Handbuch – klein, grau, nur dort, wo Hilfe wirklich nötig ist */
 .hb-link { color: var(--text-2, var(--muted)); font-size: 12px; font-weight: 600; text-decoration: underline; text-underline-offset: 2px; white-space: nowrap; }
 .sync-code .hb-link { display: inline-block; margin-top: 8px; }
+
+/* ---------- Tab-Editor, Handy quer: Tab links, Tasten rechts ----------
+   (Plekto stapelt sonst alles untereinander – dann bleibt für den Tab nur eine Saite übrig.) */
+@media (orientation: landscape) and (max-height: 520px) {
+  :root[data-design="sorell"][data-design="sorell"] .tab-sheet .tab-editor:not(.no-pad) {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); grid-template-rows: auto auto 1fr;
+    column-gap: 0; height: 100%; min-height: 0;
+  }
+  :root[data-design="sorell"][data-design="sorell"] .tab-sheet .tab-editor:not(.no-pad) > .tab-wrap { grid-column: 1; grid-row: 1; margin: 4px 8px 0 12px; max-height: calc(100dvh - 120px); overflow-y: auto; }
+  :root[data-design="sorell"][data-design="sorell"] .tab-sheet .tab-editor:not(.no-pad) > .tab-info-row { grid-column: 1; grid-row: 2; padding: 6px 8px 0 16px; flex-wrap: wrap; }
+  :root[data-design="sorell"][data-design="sorell"] .tab-sheet .tab-editor:not(.no-pad) > .tab-hint { grid-column: 1; grid-row: 3; align-self: start; margin: 6px 8px 0 16px; overflow-y: auto; }
+  :root[data-design="sorell"][data-design="sorell"] .tab-sheet .tab-editor:not(.no-pad) > .keypad {
+    grid-column: 2; grid-row: 1 / 4; margin: 0; min-height: 0; overflow-y: auto;
+    padding: 6px max(10px, var(--sar, 0px)) calc(6px + var(--sab, 0px)) 8px;
+    border-top: 0; border-left: 1px solid var(--line); gap: 4px; display: flex; flex-direction: column;
+  }
+  .tab-sheet .tab-editor:not(.no-pad) > .keypad .pad-tabs { margin-bottom: 2px; flex: none; }
+  .tab-sheet .tab-editor:not(.no-pad) > .keypad > .sel-row,
+  .tab-sheet .tab-editor:not(.no-pad) > .keypad > .tab-chords,
+  .tab-sheet .tab-editor:not(.no-pad) > .keypad > .tech-grid { min-height: 36px; flex: none; }
+  .tab-sheet .tab-editor:not(.no-pad) > .keypad .key-grid { flex: 1 1 auto; grid-auto-rows: minmax(36px, 1fr); }
+}

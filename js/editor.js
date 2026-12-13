@@ -320,9 +320,6 @@ export async function showEditor(song, { mount, goHome, setlist = null, sidebar 
   // Akkordfolge, die gerade direkt im Song bearbeitet wird (nur eine zur Zeit)
   let editing = null;
 
-  // Handy quer erkennen; beim Drehen im Bearbeiten-Modus neu aufbauen
-  const querMq = matchMedia('(orientation: landscape) and (max-height: 560px)');
-  querMq.addEventListener?.('change', () => { if (mode === 'edit' && view.isConnected) render(); });
   function render() {
     const st = view.scrollTop;
     nav.classList.toggle('editing', mode === 'edit');
@@ -345,12 +342,7 @@ export async function showEditor(song, { mount, goHome, setlist = null, sidebar 
       // Der große Titel steht auch hier oben im Inhalt, an derselben Stelle wie in der Ansicht
       fill(main, h('div', { class: 'insp-head' }, head()), extras(), chordStrip(), editSections(), song.sections.length ? addSectionEl() : quickStart());
       seenReady = true;
-    } else if (isSorell() && querMq.matches) {
-      // Handy quer: links Kopf, Infos und Griffe, rechts die Abschnitte – beide Seiten scrollen für sich
-      fill(main, h('div', { class: 'ed-side' }, head(), extras(), chordStrip(), media), h('div', { class: 'ed-main' }, editSections(), song.sections.length ? addSectionEl() : quickStart()));
-      seenReady = true;
     } else { fill(main, head(), extras(), chordStrip(), editSections(), song.sections.length ? addSectionEl() : quickStart(), media); seenReady = true; }
-    view.classList.toggle('ed-quer', mode === 'edit' && isSorell() && querMq.matches && !useInspector());
     drawInspector();
     setStickyTop();
     view.classList.toggle('no-sec-prog', !secProg);
