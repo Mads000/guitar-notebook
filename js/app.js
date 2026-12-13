@@ -16,7 +16,7 @@ import { mailBackup, editBackupEmail, getBackupEmail } from './mailbackup.js';
 import { openSetlists, addToSetlist, setlistSongs, newSetlist } from './setlists.js';
 import { startTour } from './tour.js';
 import { showTheory, detectKey, keyShort } from './theory.js';
-import { haptic, hapticsEnabled, setHaptics, wideMode, setWideMode, chordLayoutPref, setChordLayoutPref } from './ui.js';
+import { haptic, hapticsEnabled, setHaptics, wideMode, setWideMode, chordLayoutPref, setChordLayoutPref, deviceScale as deviceScaleOf } from './ui.js';
 import { openNews, showNewsOnce, NEWS } from './news.js';
 import { openTuner } from './tuner.js';
 import { seedSamples, removeSamples } from './samples.js';
@@ -1035,6 +1035,23 @@ async function openSettings() {
     h('section', { class: 'sv-sec', 'data-kind': 'chorus', 'aria-label': tr("Vorschau") },
       h('div', { class: 'sv-sec-name' }, icon('bars', 'small sec-bars'), h('span', { class: 'sec-label' }, tr("Chorus")), h('span', { class: 'sec-info' }, 'D DU UDU')),
       h('div', { class: 'set-prev-row' }, ['G', 'D', 'Em', 'C'].map((c) => h('span', { class: 'prog-chord' }, h('b', null, c))), h('span', { class: 'set-prev-gap' }), h('span', { class: 'repeat-badge' }, '×2')))));
+  // Plekto: Demo-Song mit den echten Bausteinen der Song-Ansicht. Er zeigt sofort, was die Einstellungen ändern,
+  // ohne dass man in einen Song wechseln muss (Akkord-Layout, Griffbilder, Schrift, Hell/Dunkel).
+  let demoEl = null;
+  const demoSong = () => {
+    const chords = (names, repeat = 1, play = '') => ({ id: 'd' + Math.random().toString(36).slice(2), type: 'chords', items: names.split(' ').map((n) => ({ id: 'i' + n + Math.random(), name: n, chordId: null })), repeat, play });
+    return { id: 'demo', title: tr("Beispiel"), artist: '', instrument: 'guitar', capo: 0, tuning: '', tags: [], notes: '',
+      sections: [{ id: 'ds1', name: 'Verse', blocks: [chords('G D Em C', 2, 'D DU UDU')] }, { id: 'ds2', name: 'Chorus', blocks: [chords('C G D', 1, 'D DU UDU')] }] };
+  };
+  const drawDemo = async () => {
+    if (!demoEl) return;
+    const { songView } = await import('./songview.js');
+    const ds = deviceScaleOf();
+    demoEl.style.setProperty('--vs', sizes.view * ds);
+    demoEl.style.setProperty('--cs', sizes.chord * ds);
+    demoEl.replaceChildren(songView(demoSong(), new Map(), { scale: sizes.chord }));
+  };
+  const demo = () => { demoEl = h('div', { class: 'set-demo', 'aria-hidden': 'true', inert: '' }); drawDemo(); return demoEl; };
   // Regler für Griffbilder und Schrift, Wert in Prozent
   const sizeRow = (text, key, prop, min, max, step) => {
     const out = h('span', { class: 'size-val' }, `${Math.round(sizes[prop] * 100)}%`);
@@ -1043,6 +1060,9 @@ async function openSettings() {
       sizes[prop] = Number(r.value);
       out.textContent = `${Math.round(sizes[prop] * 100)}%`;
       prevEl?.style.setProperty('--ts', sizes.view);
+      const ds = deviceScaleOf();
+      demoEl?.style.setProperty('--vs', sizes.view * ds);
+      demoEl?.style.setProperty('--cs', sizes.chord * ds);
       db.setSetting(key, sizes[prop]);
     });
     return h('label', { class: 'form-row size-row' }, h('span', { class: 'lbl' }, text), r, out);
@@ -1086,12 +1106,28 @@ async function openSettings() {
   };
   const PAGES = {
     look: { title: tr("Darstellung"), icon: sorell ? 'palette' : 'sun', keys: tr("design erscheinungsbild hell dunkel automatisch vorschau griffbilder größe schrift app-größe zoom vibration haptik song-ansicht akkorde nebeneinander untereinander abschnitte spielen blättern fortschritt spalten ipad pc"), sub: { system: tr("Automatisch"), light: tr("Hell"), dark: tr("Dunkel") }[theme], build: () => (sorell ? [
-      label(tr("Vorschau")), preview(),
-      label(tr("Design")), lookCard(),
-      label(tr("Größen")),
-      h('div', { class: 'form-group' }, sizeRow(tr("Griffbilder"), 'chordScale', 'chord', 0.8, 2.2, 0.1), sizeRow(tr("Schrift"), 'viewScale', 'view', 0.8, 1.6, 0.05)),
-      h('p', { class: 'form-foot' }, tr("Gilt für die Song-Ansicht und den Bearbeiten-Modus.")),
-      ...songPart(), ...zoomPart(), ...feelPart(),
+      // Aufgeräumt: oben die Vorschau, darunter nach Bereichen – Aussehen, Song, Spielen, große Bildschirme, App
+      h('div', { class: 'set-demo-wrap' }, demo()),
+      label(tr("Aussehen")), lookCard(),
+      label(tr("Song-Ansicht")),
+      h('div', { class: 'form-group' },
+        formRow(tr("Akkorde"), segmented([{ value: 'inline', label: tr("Nebeneinander") }, { value: 'rows', label: tr("Untereinander") }], chordLayoutPref(), (v) => { setChordLayoutPref(v); drawDemo(); }), null, 'guitar'),
+        sizeRow(tr("Griffbilder"), 'chordScale', 'chord', 0.8, 2.2, 0.1),
+        sizeRow(tr("Schrift"), 'viewScale', 'view', 0.8, 1.6, 0.05)),
+      note(tr("Ein Song kann abweichen: im Song unter ••• → Darstellung."), tr("Pro Song änderbar unter •••."), { tag: 'p', cls: 'form-foot' }),
+      label(tr("Beim Spielen")),
+      h('div', { class: 'form-group' },
+        formRow(tr("Griffe fixieren"), toggle(play.chordPin, (v) => { play.chordPin = v; db.setSetting('chordPin', v); }), tr("bleiben beim Scrollen oben"), 'pin'),
+        formRow(tr("Abschnitte unten"), toggle(play.jumpBar, (v) => { play.jumpBar = v; db.setSetting('jumpBar', v); }), tr("zum Springen beim Spielen"), 'list'),
+        formRow(tr("Antippen blättert weiter"), toggle(play.tapNext, (v) => { play.tapNext = v; db.setSetting('tapNext', v); }), tr("mit „weiter“-Linie"), 'down'),
+        formRow(tr("Fortschrittsbalken"), toggle(play.secProgress, (v) => { play.secProgress = v; db.setSetting('secProgress', v); }), tr("wie weit du im Abschnitt bist"), 'bars')),
+      label(tr("PC und Querformat")),
+      h('div', { class: 'form-group' },
+        formRow(tr("Abschnitte"), segmented([{ value: true, label: tr("Nebeneinander") }, { value: false, label: tr("Untereinander") }], wideMode(), (v) => setWideMode(v)), tr("Spalten, wenn der Songtext aus ist"), 'app')),
+      label(tr("App")),
+      h('div', { class: 'form-group' },
+        formRow(tr("App-Größe"), segmented(ZOOMS.map((z) => ({ value: z, label: `${Math.round(z * 100)} %` })), zoomLevel(), (v) => applyZoom(v)), tr("wie Zoomen im Browser"), 'text'),
+        formRow(tr("Vibration beim Tippen"), toggle(hapticsEnabled(), (v) => { setHaptics(v); if (v) haptic(); }), tr("iPhone ab iOS 18"), 'wave')),
     ] : [
       label(tr("Design")),
       h('div', { class: 'seg-block' }, segmented([{ value: 'sorell', label: tr("Plekto") }, { value: 'classic', label: tr("Klassisch") }], designChoice(), (v) => { applyDesign(v); updateSplit(sideSong); })),

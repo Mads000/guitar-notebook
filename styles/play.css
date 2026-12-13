@@ -163,3 +163,13 @@
 :root[data-design="sorell"] .song-view .sv-secs.cols > .sv-colscroll:empty { display: none; }
 :root[data-design="sorell"][data-design] .song-view .sv-secs.cols .sv-sec { margin: 0 0 10px; max-width: none; }
 :root[data-design="sorell"][data-design] .song-view .sv-secs.cols .sv-sec-name { top: 0 !important; }
+
+/* Einstellungen → Darstellung: Demo-Song oben (echte Song-Ansicht, nicht bedienbar) */
+.set-demo-wrap { margin: 4px 0 6px; border-radius: 8px; overflow: hidden; background: var(--bg); border: 1px solid var(--line); }
+.set-demo { pointer-events: none; padding: 10px 10px 2px; max-height: 340px; overflow: hidden; -webkit-mask-image: linear-gradient(#000 85%, transparent); mask-image: linear-gradient(#000 85%, transparent); }
+.set-demo .song-view { padding: 0; }
+.set-demo .sv-head, .set-demo .sv-title, .set-demo .sv-meta, .set-demo .sv-pills, .set-demo .sv-lyrics { display: none !important; }
+.set-demo .sv-chords-wrap { position: static !important; margin-bottom: 8px; }
+.set-demo .sv-sec { margin-bottom: 8px !important; }
+.set-demo .sv-sec-name { position: static !important; }
+.set-demo .sv-pin { display: none !important; }
