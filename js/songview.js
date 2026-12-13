@@ -1,7 +1,7 @@
 // Kompakte Leseansicht zum Spielen: dicht gesetzt, ohne Bearbeitungselemente,
 // Akkorde aus „[G]Liedtext“ stehen über dem Text.
 import { tr } from './i18n.js';
-import { h, icon, toast, deviceScale, wideMode, chordLayoutOf, isSorell, sx, scrollX } from './ui.js';
+import { h, icon, toast, deviceScale, wideMode, wideQuer, chordLayoutOf, isSorell, sx, scrollX } from './ui.js';
 import { metaParts, songChordItems, instrumentOf, sectionKind, INSTRUMENTS } from './songs.js';
 import { findChord, diagramSVG, isChordName, chordsShownInText, songChordList, chordLabels } from './chords.js';
 import { progressionView } from './progression.js';
@@ -140,7 +140,8 @@ function masonry(box, lyrics = false) {
   const layout = () => {
     // Handy quer: lieber zwei Spalten, die Höhe reicht sonst für kaum eine Zeile
     // Nur ohne Songtext: mit Songtext gehört die rechte Seite dem Text
-    const two = wideMode() && !lyrics && (box.clientWidth >= 760 || (box.clientWidth >= 560 && window.innerHeight <= 520));
+    const quer = matchMedia('(orientation: landscape) and (max-height: 560px)').matches;
+    const two = (quer ? wideQuer() : wideMode()) && !lyrics && (box.clientWidth >= 760 || (box.clientWidth >= 560 && quer));
     // Plekto: Spalten wie in der Zeitung (erst links runter, dann rechts weiter), jede Spalte scrollt für sich.
     // Sehr breit drei Spalten. Die Höhe der Spalten setzt playaids.js (layoutCols).
     const n = !two ? 1 : isSorell() && box.clientWidth >= 1150 ? 3 : 2;

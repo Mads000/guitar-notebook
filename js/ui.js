@@ -48,6 +48,9 @@ export const hapticsEnabled = () => hapticsOn;
 // Breite Bildschirme: Abschnitte nebeneinander (Spalten) oder untereinander – Einstellungen → Song-Ansicht.
 // Ohne eigene Wahl: im Plekto-Design untereinander, im klassischen Design nebeneinander.
 export const wideMode = () => { try { const v = localStorage.getItem('gn-wide'); return v === 'on' || (v !== 'off' && !isSorell()); } catch { return !isSorell(); } };
+// Handy quer: eigene Einstellung, Standard „nebeneinander“ (Spalten)
+export const wideQuer = () => { try { return localStorage.getItem('gn-wide-quer') !== 'off'; } catch { return true; } };
+export const setWideQuer = (on) => { try { localStorage.setItem('gn-wide-quer', on ? 'on' : 'off'); } catch { /* egal */ } };
 export const setWideMode = (on) => { try { localStorage.setItem('gn-wide', on ? 'on' : 'off'); } catch { /* egal */ } };
 export const deviceScale = () => (Math.min(window.innerWidth, window.innerHeight) >= 700 ? 1.2 : 1);
 // Akkordfolgen im Song: nebeneinander (Standard) oder untereinander. Ein Song kann davon abweichen (song.chordLayout).

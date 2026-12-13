@@ -6,6 +6,7 @@ import { h, sheet, icon } from './ui.js';
 
 export const NEWS = [
   { v: '1.58', date: tr("Dezember 2026"), title: tr("Aufgeräumt"), items: [
+    tr("Handy quer: „Abschnitte nebeneinander“ ist jetzt Standard. In Einstellungen → Darstellung → „PC und Querformat“ lassen sich PC und Handy quer getrennt einstellen."),
     tr("Handy quer mit „Abschnitte nebeneinander“: Die Spalten füllen gleich den ganzen Bildschirm, der Titel steht oben in der Leiste. Die Griffe holst du mit dem neuen Raster-Knopf oben ein und wieder weg."),
     tr("Einstellungen → Darstellung aufgeräumt: oben ein Beispiel-Song, der sofort zeigt, was du einstellst (Akkorde, Griffbilder, Schrift, Hell/Dunkel). Darunter Aussehen, Song-Ansicht, Beim Spielen, PC und Querformat, App."),
     tr("Neuer Song: Im „+“-Menü stehen jetzt alle Wege als Kacheln – Leer, Aus Text, Aus Foto, KI-Idee. Das Erstellen-Fenster ist in allen drei Arten gleich aufgebaut: oben Instrument, Titel und Künstler, dann die Quelle, die Vorschau erst, wenn es etwas zu sehen gibt."),

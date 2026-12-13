@@ -1775,4 +1775,9 @@ export default {
   "Akkordblatt, Apple Notizen, Ultimate Guitar, ChordPro oder OnSong – erkannt wird ohne Internet.": "Chord sheet, Apple Notes, Ultimate Guitar, ChordPro or OnSong – recognized offline.",
   "Handy quer mit „Abschnitte nebeneinander“: Die Spalten füllen gleich den ganzen Bildschirm, der Titel steht oben in der Leiste. Die Griffe holst du mit dem neuen Raster-Knopf oben ein und wieder weg.": "Phone in landscape with “Sections side by side”: the columns fill the whole screen right away, the title sits in the top bar. Show and hide the chord diagrams with the new grid button at the top.",
   "Griffe zeigen": "Show chord diagrams",
+  "Handy quer: „Abschnitte nebeneinander“ ist jetzt Standard. In Einstellungen → Darstellung → „PC und Querformat“ lassen sich PC und Handy quer getrennt einstellen.": "Phone in landscape: “Sections side by side” is now the default. In Settings → Display → “Computer and landscape” you can set computer and phone landscape separately.",
+  "Am PC": "On computer",
+  "Handy quer": "Phone landscape",
+  "Nebeneinander: Abschnitte in Spalten, jede scrollt für sich. Nur wenn der Songtext aus ist.": "Side by side: sections in columns, each scrolls on its own. Only when lyrics are off.",
+  "Spalten, nur ohne Songtext.": "Columns, only without lyrics.",
 };

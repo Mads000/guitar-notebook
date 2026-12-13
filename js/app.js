@@ -16,7 +16,7 @@ import { mailBackup, editBackupEmail, getBackupEmail } from './mailbackup.js';
 import { openSetlists, addToSetlist, setlistSongs, newSetlist } from './setlists.js';
 import { startTour } from './tour.js';
 import { showTheory, detectKey, keyShort } from './theory.js';
-import { haptic, hapticsEnabled, setHaptics, wideMode, setWideMode, chordLayoutPref, setChordLayoutPref, deviceScale as deviceScaleOf } from './ui.js';
+import { haptic, hapticsEnabled, setHaptics, wideMode, setWideMode, wideQuer, setWideQuer, chordLayoutPref, setChordLayoutPref, deviceScale as deviceScaleOf } from './ui.js';
 import { openNews, showNewsOnce, NEWS } from './news.js';
 import { openTuner } from './tuner.js';
 import { seedSamples, removeSamples } from './samples.js';
@@ -1126,7 +1126,9 @@ async function openSettings() {
         formRow(tr("Fortschrittsbalken"), toggle(play.secProgress, (v) => { play.secProgress = v; db.setSetting('secProgress', v); }), tr("wie weit du im Abschnitt bist"), 'bars')),
       label(tr("PC und Querformat")),
       h('div', { class: 'form-group' },
-        formRow(tr("Abschnitte"), segmented([{ value: true, label: tr("Nebeneinander") }, { value: false, label: tr("Untereinander") }], wideMode(), (v) => setWideMode(v)), tr("Spalten, wenn der Songtext aus ist"), 'app')),
+        formRow(tr("Am PC"), segmented([{ value: true, label: tr("Nebeneinander") }, { value: false, label: tr("Untereinander") }], wideMode(), (v) => setWideMode(v)), null, 'app'),
+        formRow(tr("Handy quer"), segmented([{ value: true, label: tr("Nebeneinander") }, { value: false, label: tr("Untereinander") }], wideQuer(), (v) => setWideQuer(v)), null, 'columns')),
+      note(tr("Nebeneinander: Abschnitte in Spalten, jede scrollt für sich. Nur wenn der Songtext aus ist."), tr("Spalten, nur ohne Songtext."), { tag: 'p', cls: 'form-foot' }),
       label(tr("App")),
       h('div', { class: 'form-group' },
         formRow(tr("App-Größe"), segmented(ZOOMS.map((z) => ({ value: z, label: `${Math.round(z * 100)} %` })), zoomLevel(), (v) => applyZoom(v)), tr("wie Zoomen im Browser"), 'text'),
