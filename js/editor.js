@@ -79,17 +79,8 @@ function edgeSwipeBack(view, back) {
   view.addEventListener('touchcancel', end);
 }
 
-// Scrollposition je Song merken: Ein Song öffnet dort, wo man aufgehört hat
-const POS_KEY = 'gn-song-pos';
-const readPos = () => { try { return JSON.parse(localStorage.getItem(POS_KEY) || '{}') || {}; } catch { return {}; } };
-function storePos(id, y) {
-  const all = readPos();
-  delete all[id]; // neu einsortieren, damit die ältesten zuerst herausfallen
-  if (y > 0) all[id] = Math.round(y);
-  const keys = Object.keys(all);
-  for (const k of keys.slice(0, Math.max(0, keys.length - 100))) delete all[k];
-  try { localStorage.setItem(POS_KEY, JSON.stringify(all)); } catch { /* ohne Merken weiter */ }
-}
+// Früher gemerkte Scroll-Positionen aufräumen: Songs starten jetzt immer oben
+try { localStorage.removeItem('gn-song-pos'); } catch { /* egal */ }
 
 // setlist: { name, pos, total, prev, next } – Song wird als Teil einer Setlist geöffnet (unten ‹ › zum Blättern)
 export async function showEditor(song, { mount, goHome, setlist = null, sidebar = null, openTag = null }) {
@@ -1272,13 +1263,8 @@ export async function showEditor(song, { mount, goHome, setlist = null, sidebar 
   // Beim Öffnen erscheinen die Karten leicht gestaffelt; beim Bearbeiten selbst wird nicht animiert
   main.classList.add('anim');
   setTimeout(() => main.classList.remove('anim'), 1000);
-  const rememberPos = () => { if (!setlist && mode === 'view') storePos(song.id, view.scrollTop); };
-  const onHide = () => { if (document.visibilityState === 'hidden') rememberPos(); };
-  document.addEventListener('visibilitychange', onHide);
-  mount(view, 'push', () => { wideEdit.removeEventListener?.('change', onWideEdit); rememberPos(); closePlayer(); closeMetronome(); status.dispose(); media.dispose(); setWake(false); offTouch(); clearTimeout(recordTimer); document.removeEventListener('visibilitychange', onVisible); document.removeEventListener('visibilitychange', onHide); });
-  // Dort weiterlesen, wo man aufgehört hat. In einer Setlist beginnt jeder Song oben.
-  const savedY = !setlist && mode === 'view' ? readPos()[song.id] : 0;
-  if (savedY) requestAnimationFrame(() => requestAnimationFrame(() => { view.scrollTop = savedY; markJump(); }));
+  mount(view, 'push', () => { wideEdit.removeEventListener?.('change', onWideEdit); closePlayer(); closeMetronome(); status.dispose(); media.dispose(); setWake(false); offTouch(); clearTimeout(recordTimer); document.removeEventListener('visibilitychange', onVisible); });
+  // Songs starten immer ganz oben (Wunsch des Nutzers) – keine gemerkte Scroll-Position mehr
   if (!song.sections.length && song.title === tr("Neuer Song") && !setlist) main.querySelector('.song-title')?.select();
   if (setlist) { view.classList.add('in-setlist'); setWake(true); }
 }

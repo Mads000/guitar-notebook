@@ -10,9 +10,34 @@ export function setupPlayAids({ view, main, nav, jump, isViewing, tapNext, jumpO
   // Mitten im Abschnitt? Klebt der Abschnittsname oben, bekommt er einen Schatten und darunter einen
   // Fortschrittsbalken, wie weit man im Abschnitt schon ist. Am Anfang des Abschnitts ist beides weg.
   let stuckRaf = 0;
+  // Griffe zum aktuellen Abschnitt: Griffbilder, die im Abschnitt oben nicht vorkommen, werden blasser
+  let gripSec = null;
+  function markGrips() {
+    const cards = main.querySelectorAll('.sv-chords .chord-card.mini[data-name]');
+    if (!cards.length) return;
+    const box = main.querySelector('.song-view .sv-secs.cols');
+    let list, lim;
+    if (box) {
+      const col = box.children[Number(box.dataset.lastCol || 0)] || box.firstElementChild;
+      list = [...col.querySelectorAll(':scope > .sv-sec')];
+      lim = col.getBoundingClientRect().top + 40;
+    } else {
+      list = [...main.querySelectorAll('.sv-sec')];
+      lim = view.getBoundingClientRect().top + jumpOffset() + 40;
+    }
+    let sec = list[0] || null;
+    for (const x of list) if (x.getBoundingClientRect().top <= lim) sec = x;
+    if (sec === gripSec) return;
+    gripSec = sec;
+    const names = new Set([...(sec?.querySelectorAll('[data-name]') || [])].map((x) => x.dataset.name));
+    const any = [...cards].some((c) => names.has(c.dataset.name));
+    for (const c of cards) c.classList.toggle('dim', any && !names.has(c.dataset.name));
+  }
+
   function markStuck() {
     stuckRaf = 0;
     if (!isViewing()) return;
+    markGrips();
     const line = view.getBoundingClientRect().top + jumpOffset() - 10;
     for (const sec of main.querySelectorAll('.sv-sec, .sv-lyrics')) {
       const head = sec.querySelector(':scope > .sv-sec-name, :scope > .lyr-cap');
@@ -187,7 +212,7 @@ export function setupPlayAids({ view, main, nav, jump, isViewing, tapNext, jumpO
     }, { capture: true, passive: true });
   }
   main.addEventListener('cols', () => requestAnimationFrame(layoutCols));
-  const setStickyTop = () => { view.style.setProperty('--sec-sticky', `${jumpOffset() - 10}px`); layoutLyrics(); layoutCols(); };
+  const setStickyTop = () => { view.style.setProperty('--sec-sticky', `${jumpOffset() - 10}px`); layoutLyrics(); layoutCols(); gripSec = null; requestAnimationFrame(markStuck); };
   if (typeof ResizeObserver === 'function') new ResizeObserver(setStickyTop).observe(nav);
   // Songtext daneben: Ist genug Platz (PC ab 860 px Inhaltsbreite, Handy quer ab 520 px), steht er als feste
   // Spalte rechts und scrollt für sich. Die Akkorde links scrollen mit der Seite – beide unabhängig voneinander.

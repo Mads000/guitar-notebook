@@ -1811,4 +1811,6 @@ export default {
   "Handbuch öffnen": "Open manual",
   "version neuigkeiten handbuch anleitung hilfe beispiel offline datenformat website": "version news manual guide help sample offline data format website",
   "QR-Sync & Handbuch": "QR sync & manual",
+  "Griffe zum aktuellen Abschnitt: Beim Spielen werden die Griffbilder, die im Abschnitt oben gerade nicht vorkommen, blasser – so siehst du sofort, welche Griffe jetzt dran sind.": "Chords for the current section: while playing, chord diagrams that are not used in the section at the top fade out – so you see right away which shapes are up next.",
+  "Songs starten jetzt immer ganz oben (keine gemerkte Position mehr).": "Songs now always start at the top (no remembered position anymore).",
 };

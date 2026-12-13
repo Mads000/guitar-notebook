@@ -6,6 +6,8 @@ import { h, sheet, icon } from './ui.js';
 
 export const NEWS = [
   { v: '1.59', date: tr("Dezember 2026"), title: tr("QR-Sync & Handbuch"), items: [
+    tr("Griffe zum aktuellen Abschnitt: Beim Spielen werden die Griffbilder, die im Abschnitt oben gerade nicht vorkommen, blasser – so siehst du sofort, welche Griffe jetzt dran sind."),
+    tr("Songs starten jetzt immer ganz oben (keine gemerkte Position mehr)."),
     tr("Neu: Das Plekto-Handbuch mit allen Funktionen und Einstellungen – mit Bildern zum Antippen und kleinen Demos. Unter Einstellungen → Über Plekto → Handbuch. Die Website ist auch neu gemacht."),
     tr("Sync per QR-Code: Bei „Code anzeigen“ erscheint jetzt zusätzlich ein QR-Code. Auf dem anderen Gerät „QR scannen“ antippen – die Kamera öffnet sich in Plekto, und die Geräte verbinden sich. Mit der normalen Handy-Kamera geht es auch: Dann öffnet sich Plekto im Browser und verbindet sich direkt."),
   ] },
