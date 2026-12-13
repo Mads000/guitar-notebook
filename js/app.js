@@ -495,11 +495,14 @@ async function showLibrary(dir = null) {
   }
   function newMenu() {
     actionSheet(tr("Neu"), [
-      { label: tr("Neuer Song"), quick: tr("Song"), icon: 'compose', onClick: newSongFlow },
-      { label: tr("Aus Text erstellen …"), quick: tr("Aus Text"), icon: 'magic', onClick: importFlow },
+      // Alle Wege zu einem neuen Song sichtbar als Kacheln (vorher stand nur „Aus Text“ da)
+      { label: tr("Leerer Song"), quick: tr("Leer"), icon: 'compose', onClick: newSongFlow },
+      { label: tr("Aus Text oder Datei …"), quick: tr("Aus Text"), icon: 'doc', onClick: () => importFlow('text') },
+      { label: tr("Aus Foto, PDF oder Video …"), quick: tr("Aus Foto"), icon: 'camera', onClick: () => importFlow('media') },
+      { label: tr("KI-Idee …"), quick: tr("KI-Idee"), icon: 'magic', onClick: () => importFlow('ai') },
       { section: ' ' },
-      { label: tr("Setlist"), quick: tr("Setlist"), icon: 'list', onClick: () => newSetlist() },
-      { label: tr("Ordner"), quick: tr("Ordner"), icon: 'folder', onClick: () => newFolderFlow() },
+      { label: tr("Neue Setlist"), icon: 'list', onClick: () => newSetlist() },
+      { label: tr("Neuer Ordner"), icon: 'folder', onClick: () => newFolderFlow() },
     ]);
   }
   view.append(nav, content, toolbar);
@@ -649,7 +652,7 @@ async function showLibrary(dir = null) {
         h('p', null, tr("Lege deinen ersten Song an – nur der Titel ist nötig.")),
         h('div', { class: 'stack', style: 'max-width:280px;margin:22px auto 0' },
           h('button', { class: 'btn primary', onClick: newSongFlow }, icon('plus', 'small'), tr("Neuer Song")),
-          h('button', { class: 'btn', onClick: importFlow }, icon('magic', 'small'), tr("Aus Text erstellen")),
+          h('button', { class: 'btn', onClick: () => importFlow() }, icon('magic', 'small'), tr("Aus Text, Foto oder KI")),
           h('button', { class: 'btn', onClick: async () => { await seedSamples(); showLibrary(); } }, tr("Beispiel-Songs laden")))));
       return;
     }
@@ -889,8 +892,8 @@ async function backupNow() {
   } catch (e) { alertDialog(tr("Backup fehlgeschlagen"), sx(tr("Die Sicherung konnte nicht erstellt werden: {0}", e.message || e), `${e.message || e}`)); }
 }
 
-function importFlow() {
-  openImporter({ onDone: (song) => openSong(song) });
+function importFlow(mode = 'text') {
+  openImporter({ mode, onDone: (song) => openSong(song) });
 }
 
 async function newSongFlow() {

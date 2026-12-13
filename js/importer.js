@@ -975,6 +975,7 @@ export function openImporter({ intoSong = null, onDone, mode = 'text', photos = 
   const curInst = () => inst || parsed?.instrument || 'guitar';
   const instSeg = segmented(Object.entries(INSTRUMENTS).map(([value, i]) => ({ value, label: i.label })), curInst(), (v) => { inst = v; instTouched = true; update(); });
 
+  let prevBox = null;
   function update() {
     if (mode !== 'text') parsed = aiResult || { title: '', artist: '', capo: 0, tuning: '', bpm: null, timeSig: '', notes: [], sections: [], instrument: null };
     else parsed = aiResult || parseText(ta.value);
@@ -985,6 +986,8 @@ export function openImporter({ intoSong = null, onDone, mode = 'text', photos = 
     const { sections, tabs } = buildSections(parsed, 'preview', opts);
     const tabsById = new Map(tabs.map((t) => [t.id, t]));
     syncAiState();
+    // Vorschau erst zeigen, wenn es etwas zu sehen gibt (aufgeräumt)
+    if (prevBox) prevBox.hidden = (mode === 'text' && !ta.value.trim()) || (mode !== 'text' && !aiResult);
     if (mode === 'text' && !ta.value.trim()) { fill(preview, h('p', { class: 'hint' }, sx(tr("Die Vorschau erscheint, sobald du Text einfügst."), tr("Vorschau nach dem Einfügen.")))); return; }
     if (mode !== 'text' && !aiResult) { fill(preview, h('p', { class: 'hint' }, sx(tr("Das Ergebnis erscheint hier, bevor etwas gespeichert wird."), tr("Ergebnis erscheint hier.")))); return; }
     fill(preview,
@@ -1170,9 +1173,9 @@ export function openImporter({ intoSong = null, onDone, mode = 'text', photos = 
   const setText = (t) => { ta.value = t; aiResult = null; titleTouched = false; update(); };
   const canPaste = !!navigator.clipboard?.readText;
   const instSlot = { text: h('div'), ai: h('div'), media: h('div') };
-  const instRow = !intoSong && h('div', { class: 'form-group' }, formRow(tr("Instrument"), instSeg));
+  const instRow = null; // Instrument steht jetzt immer in der Song-Karte oben
   const textPane = h('div', null,
-    note(tr("Text einfügen oder eine Datei öffnen: Akkordblatt, Apple Notizen, Ultimate Guitar, ChordPro oder OnSong. Erkannt wird ohne Internet."), tr("Text einfügen oder Datei öffnen."), { tag: 'p', cls: 'pane-intro' }),
+    note(tr("Akkordblatt, Apple Notizen, Ultimate Guitar, ChordPro oder OnSong – erkannt wird ohne Internet."), tr("Text einfügen oder Datei öffnen."), { tag: 'p', cls: 'pane-intro' }),
     ta,
     h('div', { class: 'btn-row tool-row' },
       canPaste && h('button', { class: 'btn small', onClick: async () => {
@@ -1187,8 +1190,6 @@ export function openImporter({ intoSong = null, onDone, mode = 'text', photos = 
       note(tr("Google Gemini ordnet den Text in Abschnitte, Akkorde, Anschlag und Tabs."), tr("Die KI ordnet den Text."), { tag: 'p', cls: 'hint' }),
       aiBtn, aiWhy));
   const aiPane = h('div', null,
-    note(tr("Die KI macht einen Vorschlag – gespeichert wird erst mit „Erstellen“."), tr("Gespeichert wird erst mit „Erstellen“."), { tag: 'p', cls: 'pane-intro' }),
-    instSlot.ai,
     h('div', { class: 'form-label' }, tr("Was soll entstehen?")),
     kindRow,
     h('div', { class: 'form-label', style: 'margin-top:14px' }, tr("Beschreibung")),
@@ -1230,15 +1231,14 @@ export function openImporter({ intoSong = null, onDone, mode = 'text', photos = 
   const songPhotos = intoSong ? h('div') : null;
   const mediaPane = h('div', null,
     note(tr("Die KI liest Fotos, PDFs (Akkordblätter, Notizen, Tabs) oder ein YouTube-Tutorial aus."), tr("Die KI liest deine Datei."), { tag: 'p', cls: 'pane-intro' }),
-    instSlot.media,
-    h('div', { class: 'form-label' }, tr("1 · Fotos oder PDF")),
+    h('div', { class: 'form-label' }, tr("Fotos oder PDF")),
     h('div', { class: 'btn-row' },
       h('button', { class: 'btn small', onClick: () => pickIn(true) }, icon('camera', 'small'), tr("Aufnehmen")),
       h('button', { class: 'btn small', onClick: () => pickIn(false) }, icon('photo', 'small'), tr("Auswählen")),
       songPhotos),
     shotRow,
     keepRow,
-    h('div', { class: 'form-label', style: 'margin-top:14px' }, tr("2 · oder YouTube-Link")),
+    h('div', { class: 'form-label', style: 'margin-top:14px' }, tr("Oder YouTube-Link")),
     ytIn,
     ytInfo,
     h('details', { class: 'ai-more', style: 'margin-top:10px' },
@@ -1271,17 +1271,17 @@ export function openImporter({ intoSong = null, onDone, mode = 'text', photos = 
       formRow(tr("Akkorde im Text"), toggle(true, (v) => { opts.inline = v; update(); }), tr("als [G] über dem Liedtext"))));
   optsBox.hidden = mode === 'ai';
 
+  // Aufgeräumt, in allen drei Arten gleich: Art wählen → Song (Instrument, Titel, Künstler) → Quelle → Vorschau → Optionen
+  prevBox = h('div', { class: 'import-prev' }, h('div', { class: 'form-label', style: 'margin-top:22px' }, tr("Vorschau")), preview);
   const body = h('div', { class: 'importer' },
     h('div', { style: 'margin-bottom:14px' }, modeSeg),
-    panes,
-    aiState,
-    h('div', { class: 'form-label', style: 'margin-top:22px' }, tr("Vorschau")),
-    preview,
-    !intoSong && h('div', { class: 'form-label', style: 'margin-top:22px' }, tr("Song")),
-    !intoSong && instSlot.text,
-    !intoSong && h('div', { class: 'form-group' },
+    !intoSong && h('div', { class: 'form-group', style: 'margin-bottom:16px' },
+      formRow(tr("Instrument"), instSeg),
       formRow(tr("Titel"), titleIn),
       formRow(tr("Künstler"), artistIn)),
+    panes,
+    aiState,
+    prevBox,
     optsBox);
 
   const s = sheet({
