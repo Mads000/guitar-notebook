@@ -6,6 +6,7 @@ import { h, sheet, icon } from './ui.js';
 
 export const NEWS = [
   { v: '1.58', date: tr("Dezember 2026"), title: tr("Aufgeräumt"), items: [
+    tr("Lange Tabs im Querformat: Songs mit langen Tabs bekommen automatisch eine breite Spalte statt zwei, am PC stehen sie untereinander. Pro Song einstellbar im ··· → Darstellung → „Spalten in diesem Song“: Automatisch, 1 oder 2."),
     tr("Handy quer mit Songtext: genauso aufgeräumt – links die Griffe, in der Mitte die Abschnitte, rechts der Songtext. Alle drei Spalten fangen oben gleich an, enden über der Abschnittsleiste und scrollen jeweils für sich."),
     tr("Handy quer: Die Griffe stehen jetzt als schmale dritte Spalte links, untereinander und für sich scrollbar. So sind die beiden Akkord-Spalten so lang wie möglich. Der Raster-Knopf oben blendet die Griff-Spalte aus. Am PC ändert sich nichts."),
     tr("Handy quer: Die Seite selbst rutscht nicht mehr, gescrollt wird nur in den Spalten. Die eingeblendeten Griffe stehen fest über den Spalten statt darüber zu schweben. Abschnitte klappen nur noch beim Tippen auf den Namen zu, nicht mehr auf die ganze Leiste."),

@@ -177,6 +177,7 @@ export function normSong(s) {
     sample: !!s.sample,
     folderId: hasId(s.folderId) ? s.folderId.slice(0, 100) : null,
     ...(s.chordLayout === 'inline' || s.chordLayout === 'rows' ? { chordLayout: s.chordLayout } : {}),
+    ...(s.cols === 1 || s.cols === 2 ? { cols: s.cols } : {}),
     ...(int(s.transposed, -11, 11, 0) ? { transposed: int(s.transposed, -11, 11, 0) } : {}),
     ...(s.simplified === true ? { simplified: true } : {}),
     ...(s.reharmonized === true ? { reharmonized: true } : {}),

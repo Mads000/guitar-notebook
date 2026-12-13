@@ -520,6 +520,12 @@ export async function showEditor(song, { mount, goHome, setlist = null, sidebar 
           save();
           render();
         })),
+        // Spalten (Querformat/PC, ohne Songtext): Automatisch = eine breite Spalte bei langen Tabs, sonst zwei
+        formRow(tr("Spalten in diesem Song"), segmented([{ value: '', label: tr("Automatisch") }, { value: '1', label: '1' }, { value: '2', label: '2' }], song.cols ? String(song.cols) : '', (v) => {
+          if (v) song.cols = Number(v); else delete song.cols;
+          save();
+          render();
+        }), tr("im Querformat und am PC")),
         formRow(tr("Griffe fixieren"), toggle(pinned, (v) => setPinned(v)), tr("bleiben beim Scrollen oben")),
         formRow(tr("Abschnitte unten"), toggle(jumpOn, (v) => { jumpOn = v; db.setSetting('jumpBar', v); drawJump(); }), tr("zum Springen beim Spielen")),
         formRow(tr("Antippen blättert weiter"), toggle(tapNext, (v) => { tapNext = v; db.setSetting('tapNext', v); render(); }), tr("auch auf Tabs und Akkorden")),

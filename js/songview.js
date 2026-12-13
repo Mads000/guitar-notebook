@@ -116,7 +116,7 @@ export function openChordZoom(list, start = 0) {
 // Breite Ansicht: Abschnitte wie Zeitungsspalten – links der Reihe nach von oben nach unten, dann rechts weiter.
 // Getrennt wird dort, wo beide Spalten möglichst gleich lang sind. Abschnitte mit langem Tab (data-wide)
 // bekommen die volle Breite, damit der Tab nicht so klein wird wie auf dem Handy; davor und danach geht es zweispaltig weiter.
-function masonry(box, lyrics = false) {
+function masonry(box, lyrics = false, { forced = 0, hasWide = false } = {}) {
   const secs = [...box.children];
   let cols = null;
   // Ein Block aus zwei ausgeglichenen Spalten
@@ -146,10 +146,17 @@ function masonry(box, lyrics = false) {
     const two = !lyrics && (quer ? wideQuer() : wideMode()) && (box.clientWidth >= 760 || (box.clientWidth >= 560 && quer));
     // Plekto: Spalten wie in der Zeitung (erst links runter, dann rechts weiter), jede Spalte scrollt für sich.
     // Sehr breit drei Spalten. Die Höhe der Spalten setzt playaids.js (layoutCols).
-    const n = lyrQuer ? 1 : !two ? 0 : isSorell() && box.clientWidth >= 1150 ? 3 : 2;
+    // Lange Tabs brauchen Breite: dann automatisch eine breite Spalte (quer) bzw. untereinander (PC).
+    // Pro Song einstellbar (song.cols: 1 oder 2).
+    let n = lyrQuer ? 1 : !two ? 0 : isSorell() && box.clientWidth >= 1150 ? 3 : 2;
+    if (two && isSorell()) {
+      if (forced === 1) n = quer ? 1 : 0;
+      else if (forced === 2) n = 2;
+      else if (hasWide) n = quer ? 1 : 0;
+    }
     if (n === cols && cols !== null) return;
     cols = n;
-    box.classList.toggle('two', two);
+    box.classList.toggle('two', isSorell() ? n > 1 : two);
     if (isSorell()) {
       box.classList.toggle('cols', n > 0);
       if (!n) { box.replaceChildren(...secs); return; }
@@ -333,7 +340,7 @@ export function songView(song, tabs, { tapScroll = false, media, pinned = false,
     // Auf dem iPad (quer) und am PC stehen die Abschnitte in zwei Spalten nebeneinander
     masonry(h('div', { class: 'sv-secs' }, song.sections.map((sec, i) => h('section', { class: 'sv-sec' + (headPlay(sec) ? ' play-in-head' : ''), 'data-idx': i, 'data-kind': sectionKind(sec.name) || null, 'data-wide': isWide(sec) ? '1' : null },
       h('button', { class: 'sv-sec-name', 'aria-expanded': 'true', onClick: (e) => { if (isSorell() && !e.target.closest('.sec-label, .sec-fold, .sec-bars')) return; /* nur der Name klappt zu, nicht die ganze Leiste */ const s = e.currentTarget.parentElement; const c = s.classList.toggle('collapsed'); e.currentTarget.setAttribute('aria-expanded', String(!c)); } }, icon('chevron', 'small sec-chev c-only'), icon('bars', 'small sec-bars s-only'), h('span', { class: 'sec-label' }, sec.name), h('span', { class: 'sec-info s-only' }, headPlay(sec)), headRep(sec) ? h('span', { class: 'sec-rep repeat-badge s-only', 'aria-label': tr("{0}× spielen", headRep(sec)) }, '×' + headRep(sec)) : null, icon('fold', 'small sec-fold s-only')),
-      secBody(paired(sec))))), !!song.showLyrics),
+      secBody(paired(sec))))), !!song.showLyrics, { forced: song.cols || 0, hasWide: song.sections.some((x) => isWide(x)) }),
     !song.sections.length && h('p', { class: 'hint' }, sx(tr("Dieser Song hat noch keine Abschnitte. Wechsle zu „Bearbeiten“, um etwas hinzuzufügen."), tr("Noch keine Abschnitte."))),
     // Songtext nur auf Wunsch (Schalter in den Details), immer ganz unten unter allen Abschnitten
     song.showLyrics && lyricsPanel(song),
