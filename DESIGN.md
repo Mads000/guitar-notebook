@@ -10,7 +10,7 @@ Farben, Schriften und Bausteine im Detail: `SORELL-DESIGN.md`. Spiel-Hilfen im C
 |---|---|---|
 | Akzentfarbe | Schwarz (im Dunkelmodus Weiß) | Farbe gehört den Abschnitten, nicht der Bedienung |
 | Abschnittsköpfe | Punkt in Abschnittsfarbe + Name | Ruhig, gut lesbar, klebt sauber oben |
-| Schrift | Titel/Überschriften Bricolage Grotesque (ab 1.59.45, „Klassisch“ = Inter Tight wählbar), Bedienung Inter, Akkorde und Tabs Monospace | Eigener Charakter, Akkorde immer gleich breit |
+| Schrift | Titel/Überschriften Bricolage Grotesque, Text DM Sans, Akkorde und Tabs IBM Plex Mono (ab 1.59.46; „Klassisch“ = Inter Tight/Inter/JetBrains Mono wählbar) | Eigener Charakter, Akkorde immer gleich breit |
 | Icons | Strich 1,6, runde Enden | ruhiger, eigener Look |
 | Bereich oben (Uhrzeit, Akku) | „Wie die App“ | Kein Farbsprung zwischen Statusleiste und App |
 

@@ -1954,7 +1954,7 @@ export default {
   "Noch keine – alles war gleich": "None yet – everything was the same",
   "Abgleich-Details": "Sync details",
   "Cloud-Backup: Tippe auf „Zuletzt abgeglichen“, um zu sehen, welche Songs hoch- oder heruntergeladen wurden, wie groß die Cloud-Daten sind und welche Cloud-Backups bereitliegen.": "Cloud backup: tap “Last synced” to see which songs were uploaded or downloaded, how big the cloud data is and which cloud backups are available.",
-  "Neuer Look: Titel und Überschriften haben eine eigene Schrift, die Symbole sind feiner und runder. Die alte Schrift gibt es unter Einstellungen → Darstellung → Überschriften → Klassisch.": "New look: titles and headings use their own typeface, and icons are finer and rounder. The previous font is still available under Settings → Appearance → Headings → Classic.",
-  "Überschriften": "Headings",
-  "Schrift für Titel und Überschriften": "Typeface for titles and headings",
+  "Neuer Look: Titel und Überschriften haben eine eigene Schrift, die Symbole sind feiner und runder. Die alte Schrift gibt es unter Einstellungen → Darstellung → Schriftart → Klassisch.": "New look: titles and headings use their own typeface, and icons are finer and rounder. The previous font is still available under Settings → Appearance → Font → Classic.",
+  "Schrift für Text, Überschriften und Akkorde": "Font for text, headings and chords",
+  "Neue Schriften für alles: DM Sans für Texte und IBM Plex Mono für Akkorde und Tabs, passend zu den neuen Überschriften. Die alten Schriften gibt es unter Einstellungen → Darstellung → Schriftart → Klassisch.": "New fonts throughout: DM Sans for text and IBM Plex Mono for chords and tabs, matching the new headings. The previous fonts are available under Settings → Appearance → Font → Classic.",
 };
