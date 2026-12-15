@@ -6,6 +6,7 @@ import { h, sheet, icon } from './ui.js';
 
 export const NEWS = [
   { v: '1.59', date: tr("Dezember 2026"), title: tr("QR-Sync & Handbuch"), items: [
+    tr("Am PC laufen die Abschnitte bis zum unteren Fensterrand weiter, die Abschnittsleiste schwebt darüber."),
     tr("Am PC stehen die Notizen wieder über den Abschnitten und verschwinden, sobald du in den Abschnitten scrollst. So haben die Abschnitte mehr Platz, rechts stehen nur noch die Griffe. Ganz oben erscheinen die Notizen wieder."),
     tr("Am PC haben die Abschnitte wieder die volle Breite, nur ihr Inhalt ist etwas kleiner. Der letzte Griff rechts wird nicht mehr abgeschnitten."),
     tr("Am PC wirkt „App-Größe“ (Einstellungen → Darstellung) jetzt wirklich und steht standardmäßig auf 80 %, damit mehr ins Fenster passt."),

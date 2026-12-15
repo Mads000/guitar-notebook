@@ -178,7 +178,10 @@ export function setupPlayAids({ view, main, nav, jump, isViewing, tapNext, jumpO
     // Quer: die Griffe stehen von Anfang an als schmale dritte Spalte links (Knopf oben blendet sie aus)
     else if (!view.dataset.gripsInit) { view.dataset.gripsInit = '1'; view.classList.add('show-grips'); }
     if (!box) return;
-    const bottom = view.classList.contains('has-jump') ? jump.offsetHeight + 24 : 12;
+    // PC: Spalten laufen bis zum Fensterrand unter der Abschnittsleiste weiter (Leiste schwebt darüber;
+    // das Polster unten in .sv-colscroll hält das Ende frei)
+    const under = !quer && matchMedia('(hover: hover) and (pointer: fine)').matches;
+    const bottom = under ? 0 : view.classList.contains('has-jump') ? jump.offsetHeight + 24 : 12;
     {
       // Nur die Spalten scrollen, die Seite selbst steht fest (kein Verrutschen beim Wischen daneben).
       // Kopf und Griffe stehen darüber (quer: Griffe links), die Spalten füllen den Rest bis zur Abschnittsleiste.

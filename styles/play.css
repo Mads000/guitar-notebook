@@ -294,3 +294,4 @@
   /* Eine Spalte Abschnitte darf jetzt die ganze Breite links nutzen */
   :root[data-design="sorell"][data-design] .view.cols-fixed:not(.cols-quer):not(.lyr-side) .song-view:not(.has-lyrics):has(> .sv-top) .sv-secs.cols > .sv-colscroll:only-child { max-width: none; }
 }
+
