@@ -28,7 +28,7 @@ Abschnitte auf großen Bildschirmen, App-Größe und Vibration.
 ## 3. Formen
 
 - **Karten 8 px Ecken**: Abschnitte, Griffkarte, Notizen, Songtext, Kacheln. Überall gleich (geprüft mit getComputedStyle).
-- **Knöpfe rund bzw. Pillen** wie bisher (Kopfleiste, Chips, Segmente). Kein Mix aus eckig und rund innerhalb einer Leiste.
+- **Knöpfe mit 12 px Ecken** (`--r-ctl`, ab 1.59.47): Kopfleiste, Hauptknöpfe, Nebenknöpfe, Dialoge. Hauptknopf schwarz mit kurzem versetztem Schatten (`--ctl-stamp`), Nebenknöpfe grau mit feinem Rand (`--ctl-edge`). Chips und Segmente bleiben Pillen. Menüs: feine Trennlinien zwischen den Einträgen.
 - **Kein Glas, keine Verläufe**, Schatten nur leicht (Karten) oder als Hinweis (klebender Abschnittsname mitten im Abschnitt).
 
 ## 4. Akkorde und Wiederholungen

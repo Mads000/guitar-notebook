@@ -1933,3 +1933,25 @@
 
 /* Einstellungen am PC: Zurück zur übergeordneten Seite */
 .link-btn.set-up { text-decoration: none; display: inline-flex; align-items: center; gap: 4px; font-weight: 500; color: var(--text-2); }
+
+/* ---------- Plekto-Bedienelemente (ab 1.59.47, siehe DESIGN.md „Knöpfe“) ----------
+   Ein System für alle Knöpfe: gleiche Ecken (--r-ctl) statt Pillen, Hauptknopf schwarz mit kurzem versetztem Schatten,
+   Nebenknöpfe grau gefüllt mit feinem Rand. Menüs mit feinen Trennlinien. Größen bleiben unverändert. */
+:root[data-design="sorell"] {
+  --r-ctl: 12px;
+  --ctl-edge: inset 0 0 0 1px color-mix(in srgb, var(--text) 10%, transparent);
+  --ctl-stamp: 2px 2px 0 0 color-mix(in srgb, var(--accent) 28%, transparent);
+  .btn, .btn.small, .sheet-btn.bold, .tab-sheet .sheet-btn.bold, .tab-head-right .sheet-btn.bold,
+  .dlg-btn, .dlg-btn + .dlg-btn, .dlg-btns.stacked .dlg-btn + .dlg-btn,
+  .glass-btn, .navbar .glass-btn, .library-view .glass-btn, .nav-pill,
+  .insp-btn, .tab-info-row .tab-playbtn, .tab-info-row .hint-q, .tab-head-right .hint-q, .tab-head-right .tab-playbtn,
+  .tab-undo, .pe-rep .stepper { border-radius: var(--r-ctl); }
+  /* Kopfleiste: viele ältere, sehr genaue Regeln setzen Pillen – hier einmal zentral überschrieben */
+  .glass-btn, .nav-pill, .nav-back, .nav-icon, .nav-pill .glass-btn { border-radius: var(--r-ctl) !important; }
+  .btn { letter-spacing: -0.005em; }
+  .btn.primary, .sheet-btn.bold { box-shadow: var(--ctl-stamp); }
+  .btn:not(.primary):not(.danger) { box-shadow: var(--ctl-edge); }
+  .s-menu .as-btn + .as-btn { border-top: 1px solid color-mix(in srgb, var(--text) 7%, transparent); }
+  /* Akkorde etwas schmaler (nur mit den neuen Schriften) */
+  &:not([data-headfont="classic"]) .prog-chord b { font-weight: 500; letter-spacing: -0.06em; }
+}

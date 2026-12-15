@@ -6,6 +6,7 @@ import { h, sheet, icon } from './ui.js';
 
 export const NEWS = [
   { v: '1.59', date: tr("Dezember 2026"), title: tr("QR-Sync & Handbuch"), items: [
+    tr("Eigene Knöpfe: Alle Knöpfe haben jetzt die gleichen, leicht abgerundeten Ecken, der Hauptknopf einen kleinen versetzten Schatten. Menüs haben feine Trennlinien, und die Akkorde sind etwas schmaler gesetzt."),
     tr("Neue Schriften für alles: DM Sans für Texte und IBM Plex Mono für Akkorde und Tabs, passend zu den neuen Überschriften. Die alten Schriften gibt es unter Einstellungen → Darstellung → Schriftart → Klassisch."),
     tr("Neuer Look: Titel und Überschriften haben eine eigene Schrift, die Symbole sind feiner und runder. Die alte Schrift gibt es unter Einstellungen → Darstellung → Schriftart → Klassisch."),
     tr("Am PC sind die Notizen jetzt die erste Karte in der Abschnitts-Spalte: Sie scrollen ganz natürlich weg und wieder herein, nichts ruckelt mehr. Der Schatten unter klebenden Abschnittsnamen blendet passend zum Scrollen weich ein und vor dem nächsten Abschnitt wieder aus."),
