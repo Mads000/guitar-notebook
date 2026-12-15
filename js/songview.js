@@ -364,10 +364,13 @@ export function songView(song, tabs, { tapScroll = false, media, pinned = false,
   // Am PC ohne Songtext stehen die Griffe rechts als eigene Spalte (styles/play.css), dort auch fixiert in der Hülle
   const notesCard = notes && h('section', { class: 'sv-notes-card', 'aria-label': tr("Notizen") }, h('div', { class: 'sv-notes-cap' }, tr("Notizen")), notes);
   // PC-Griffspalte: Notizen stehen links über den Abschnitten (beim Scrollen ausgeblendet, playaids.js), rechts nur die Griffe
-  const top = pcSide && chordBar ? [notesCard && (notesCard.classList.add('sv-notes-top'), notesCard), h('div', { class: 'sv-top' }, chordBar)]
+  // Mit Songtext daneben: Griffe klein oben im Songtext-Kopf (bleibt stehen), Abschnitte links behalten die ganze Breite
+  const lyrChords = pcSide && chordBar && song.showLyrics;
+  const top = lyrChords ? [notesCard && (notesCard.classList.add('sv-notes-top'), notesCard)]
+    : pcSide && chordBar ? [notesCard && (notesCard.classList.add('sv-notes-top'), notesCard), h('div', { class: 'sv-top' }, chordBar)]
     : (pinned && !pcSide) || !isSorell() ? [chordBar, notes]
     : (chordBar || notes) && h('div', { class: 'sv-top' }, chordBar, notesCard);
-  if (pcSide && chordBar) fitRail(top[1]);
+  if (pcSide && chordBar && !lyrChords) fitRail(top[1]);
 
   return h('div', { class: 'song-view' + (song.showLyrics ? ' has-lyrics' : ''), onClick: onTap },
     h('header', { class: 'sv-head' },
@@ -385,6 +388,6 @@ export function songView(song, tabs, { tapScroll = false, media, pinned = false,
       secBody(paired(sec))))), !!song.showLyrics, { forced: song.cols || 0, hasWide: song.sections.some((x) => isWide(x)) }),
     !song.sections.length && h('p', { class: 'hint' }, sx(tr("Dieser Song hat noch keine Abschnitte. Wechsle zu „Bearbeiten“, um etwas hinzuzufügen."), tr("Noch keine Abschnitte."))),
     // Songtext nur auf Wunsch (Schalter in den Details), immer ganz unten unter allen Abschnitten
-    song.showLyrics && lyricsPanel(song),
+    song.showLyrics && (() => { const p = lyricsPanel(song); if (lyrChords) { chordBar.classList.add('lyr-chords'); p.querySelector('.lyr-cap').append(chordBar); } return p; })(),
     media);
 }

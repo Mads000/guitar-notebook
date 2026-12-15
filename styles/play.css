@@ -303,3 +303,9 @@
   :root[data-design="sorell"][data-design] :is(.view.cols-fixed:not(.cols-quer):not(.lyr-side) .song-view:not(.has-lyrics), .view.cols-fixed.lyr-side:not(.cols-quer) .song-view):has(> .sv-top) .sv-secs.cols > .sv-colscroll:only-child { max-width: none; }
 }
 
+
+/* PC mit Songtext daneben: Griffe klein im (klebenden) Kopf des Songtexts */
+:root[data-design="sorell"][data-design] .sv-lyrics .lyr-cap .sv-chords-wrap.lyr-chords { display: block; position: static !important; margin: 10px 0 0; padding: 0; box-shadow: none; background: none; border-radius: 0; text-transform: none; letter-spacing: 0; }
+:root[data-design="sorell"][data-design] .sv-lyrics .lyr-cap .sv-chords-wrap.lyr-chords::after, .sv-lyrics .lyr-cap .sv-chords-wrap.lyr-chords .sv-pin { display: none; }
+:root[data-design="sorell"][data-design] .sv-lyrics .lyr-cap .sv-chords-wrap.lyr-chords .sv-chords { display: flex; flex-wrap: wrap; gap: 4px 6px; padding: 0; max-height: none; overflow: visible; -webkit-mask-image: none; mask-image: none; }
+:root[data-design="sorell"][data-design] .sv-lyrics .lyr-cap .sv-chords-wrap.lyr-chords .chord-card.mini, :root[data-design="sorell"][data-design] .sv-lyrics .lyr-cap .sv-chords-wrap.lyr-chords .chord-missing { width: min(calc(40px * var(--cs, 1) / var(--app-zoom, 1)), calc(60px / var(--app-zoom, 1))) !important; }
