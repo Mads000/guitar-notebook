@@ -58,6 +58,10 @@
     // Seit 1.58 fest: Akzent Schwarz, Abschnittsköpfe als Punkt, Schrift „Gemischt“ (Einstellungen entfernt, siehe DESIGN.md)
     document.documentElement.dataset.secStyle = 'dot';
     try { ['gn-accent', 'gn-sec-style', 'gn-font'].forEach(function (k) { localStorage.removeItem(k); }); } catch (e) {}
+    // Seit 1.59.17 stehen Akkorde standardmäßig untereinander. Eine alte gespeicherte Wahl „Nebeneinander“
+    // (aus der Zeit, als das Standard war, oder aus einem Backup) wird einmalig zurückgesetzt – auch am PC.
+    // Wer danach wieder „Nebeneinander“ wählt, behält es.
+    try { if (!localStorage.getItem('gn-rows-reset')) { if (localStorage.getItem('gn-chord-layout') === 'inline') localStorage.removeItem('gn-chord-layout'); localStorage.setItem('gn-rows-reset', '1'); } } catch (e) {}
     // Ganz neue Installation (noch keine Sprache gewählt): von Anfang an hell, damit die Sprachwahl nicht dunkel aufblitzt
     try { var t = localStorage.getItem('gn-theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; else if (!localStorage.getItem('gn-lang')) document.documentElement.dataset.theme = 'light'; } catch (e) {}
   </script>
