@@ -1943,18 +1943,18 @@
   --ctl-stamp: 2px 2px 0 0 color-mix(in srgb, var(--accent) 28%, transparent);
   .btn, .btn.small, .sheet-btn.bold, .tab-sheet .sheet-btn.bold, .tab-head-right .sheet-btn.bold,
   .dlg-btn, .dlg-btn + .dlg-btn, .dlg-btns.stacked .dlg-btn + .dlg-btn,
-  .glass-btn, .navbar .glass-btn, .library-view .glass-btn, .nav-pill,
   .insp-btn, .tab-info-row .tab-playbtn, .tab-info-row .hint-q, .tab-head-right .hint-q, .tab-head-right .tab-playbtn,
   .tab-undo, .pe-rep .stepper { border-radius: var(--r-ctl); }
-  /* Kopfleiste: viele ältere, sehr genaue Regeln setzen Pillen – hier einmal zentral überschrieben */
-  .glass-btn, .nav-pill, .nav-back, .nav-icon, .nav-pill .glass-btn { border-radius: var(--r-ctl) !important; }
+  /* Kopfleiste bleibt rund (Pillen) – passend zur Abschnittsleiste unten (Wunsch von Mads, 1.59.49) */
   /* Chips/Schildchen (Instrument, Künstler, Capo, Filter, „Beispiel“): gleiche Familie, kleinere Ecken */
   --r-chip: 8px;
   .sv-pill, .pill, .pe-quick .pill, .badge { border-radius: var(--r-chip); }
   .btn { letter-spacing: -0.005em; }
   .btn.primary, .sheet-btn.bold { box-shadow: var(--ctl-stamp); }
   .btn:not(.primary):not(.danger) { box-shadow: var(--ctl-edge); }
-  .s-menu .as-btn + .as-btn { border-top: 1px solid color-mix(in srgb, var(--text) 7%, transparent); }
+  /* Trennlinien mit Abstand zum Rand (wie die Zeilen im Abschnitt), nicht durchgezogen */
+  .s-menu .as-btn + .as-btn { position: relative; }
+  .s-menu .as-btn + .as-btn::before { content: ""; position: absolute; top: 0; left: 20px; right: 20px; height: 1px; background: color-mix(in srgb, var(--text) 8%, transparent); pointer-events: none; }
   /* Akkorde etwas schmaler (nur mit den neuen Schriften) */
   &:not([data-headfont="classic"]) .prog-chord b { font-weight: 500; letter-spacing: -0.06em; }
 }
