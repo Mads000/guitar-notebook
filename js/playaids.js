@@ -6,6 +6,9 @@
 import { tr } from './i18n.js';
 import { h, haptic } from './ui.js';
 
+// Fensterhöhe in den Einheiten der Seite (am PC verkleinert CSS-zoom die App)
+const vpH = () => window.innerHeight / (parseFloat(document.documentElement.style.zoom) || 1);
+
 export function setupPlayAids({ view, main, nav, jump, isViewing, tapNext, jumpOffset }) {
   // Mitten im Abschnitt? Klebt der Abschnittsname oben, bekommt er einen Schatten und darunter einen
   // Fortschrittsbalken, wie weit man im Abschnitt schon ist. Am Anfang des Abschnitts ist beides weg.
@@ -200,7 +203,7 @@ export function setupPlayAids({ view, main, nav, jump, isViewing, tapNext, jumpO
       if (main.querySelector('.song-view > .sv-lyrics')) {
         const t = Math.round(box.getBoundingClientRect().top);
         if (quer) view.style.setProperty('--lyr-top', `${t}px`); // am PC beginnt der Songtext oben neben dem Titel
-        view.style.setProperty('--lyr-bottom', `${Math.round(window.innerHeight - t - h)}px`);
+        view.style.setProperty('--lyr-bottom', `${Math.max(12, Math.round(vpH() - t - h))}px`);
       }
     }
     if (box.dataset.wired) return;
@@ -253,14 +256,14 @@ export function setupPlayAids({ view, main, nav, jump, isViewing, tapNext, jumpO
     const width = main.clientWidth;
     if (width < (landscape ? 520 : 860)) return;
     const w = Math.round(Math.min(480, Math.max(230, width * (landscape ? 0.4 : 0.38))));
-    const jumpTop = view.classList.contains('has-jump') && jump.offsetHeight ? jump.getBoundingClientRect().top : window.innerHeight;
+    const jumpTop = view.classList.contains('has-jump') && jump.offsetHeight ? jump.getBoundingClientRect().top : vpH();
     const probe = h('div', { style: 'position:fixed;visibility:hidden;padding-right:var(--sar)' });
     document.body.append(probe);
     const sar = parseFloat(getComputedStyle(probe).paddingRight) || 0;
     probe.remove();
     view.style.setProperty('--lyr-w', `${w}px`);
     view.style.setProperty('--lyr-top', `${Math.round(nav.getBoundingClientRect().bottom + 6)}px`);
-    view.style.setProperty('--lyr-bottom', `${Math.round(window.innerHeight - jumpTop + 12)}px`);
+    view.style.setProperty('--lyr-bottom', `${Math.round(vpH() - jumpTop + 12)}px`);
     let right = Math.round(Math.max(16, sar + 12)), pad = null;
     // PC mit Akkorden untereinander: Akkord-Spalte und Songtext teilen sich den ganzen Bildschirm
     // (Akkorde ca. 55 %, Songtext den Rest bis zum rechten Rand) – keine Lücke, kein leerer Rand.

@@ -312,7 +312,9 @@
 :root[data-design="sorell"][data-design] .sv-lyrics > .sv-chords-wrap.lyr-chords { margin: 12px 0 14px; }
 :root[data-design="sorell"][data-design] .sv-lyrics .sv-chords-wrap.lyr-chords::after { display: none; }
 :root[data-design="sorell"][data-design] .sv-lyrics .sv-chords-wrap.lyr-chords .sv-chords { display: flex; flex-wrap: wrap; gap: 4px 6px; padding: 0 34px 0 0; max-height: none; overflow: visible; -webkit-mask-image: none; mask-image: none; }
-:root[data-design="sorell"][data-design] .sv-lyrics .sv-chords-wrap.lyr-chords .chord-card.mini, :root[data-design="sorell"][data-design] .sv-lyrics .sv-chords-wrap.lyr-chords .chord-missing { width: min(calc(40px * var(--cs, 1) / var(--app-zoom, 1)), calc(60px / var(--app-zoom, 1))) !important; }
+:root[data-design="sorell"][data-design] .sv-lyrics .sv-chords-wrap.lyr-chords .chord-card.mini, :root[data-design="sorell"][data-design] .sv-lyrics .sv-chords-wrap.lyr-chords .chord-missing { width: clamp(calc(40px / var(--app-zoom, 1)), 10cqi, calc(100px / var(--app-zoom, 1))) !important; }
+/* Griffe im Songtext wachsen mit der Breite des Songtexts (Laptop kleiner, großer Bildschirm größer) */
+.view.lyr-side .song-view > .sv-lyrics { container-type: inline-size; }
 :root[data-design="sorell"][data-design] .sv-lyrics .sv-chords-wrap.lyr-chords .sv-pin { position: absolute; top: 0; right: 0; margin: 0; width: 28px; height: 28px; min-width: 28px; min-height: 28px; padding: 0; border-radius: 14px; background: none; box-shadow: none; color: var(--faint); }
 :root[data-design="sorell"][data-design] .sv-lyrics .sv-chords-wrap.lyr-chords .sv-pin.on { color: var(--text); background: var(--chip, rgba(0,0,0,.06)); }
 .view.cols-fixed:not(.cols-quer) .song-view .sv-lyrics .sv-chords-wrap.lyr-chords .sv-pin { display: inline-flex !important; align-items: center; justify-content: center; }

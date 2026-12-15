@@ -6,6 +6,7 @@ import { h, sheet, icon } from './ui.js';
 
 export const NEWS = [
   { v: '1.59', date: tr("Dezember 2026"), title: tr("QR-Sync & Handbuch"), items: [
+    tr("Songtext am PC: Er reicht jetzt genau bis zum Fensterrand, so lässt er sich wieder bis zum Ende scrollen. Die Griffe darin wachsen mit der Breite des Songtexts, auf großen Bildschirmen sind sie größer als auf dem Laptop."),
     tr("Bestehende Songs lassen sich jetzt als Version zusammenfügen: Im Song über „…“ → „Als Version zu … hinzufügen“ den Hauptsong wählen. Danach steht der Song nur noch einmal in der Liste, die Fassungen (z. B. mit Capo) schaltest du oben im Song um."),
     tr("Handy quer: Auch mit fixierten Griffen stehen wieder drei Spalten nebeneinander (Griffe links, zwei Spalten Abschnitte)."),
     tr("Mit Songtext daneben: Der Kopf „Songtext“ hat immer einen Schatten. Die Griffe darin lassen sich mit der Nadel fixieren, dann bleiben sie oben stehen, ohne Fixieren scrollen sie mit weg und der Songtext hat den ganzen Platz. Die Notizen über den Abschnitten kommen beim Hochscrollen weich zurück."),

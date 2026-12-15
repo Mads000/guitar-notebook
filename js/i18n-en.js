@@ -1857,4 +1857,5 @@ export default {
   "Als Version hinzufügen zu …": "Add as a version of …",
   "Als Version zu … hinzufügen": "Add as a version of …",
   "Bestehende Songs lassen sich jetzt als Version zusammenfügen: Im Song über „…“ → „Als Version zu … hinzufügen“ den Hauptsong wählen. Danach steht der Song nur noch einmal in der Liste, die Fassungen (z. B. mit Capo) schaltest du oben im Song um.": "Existing songs can now be combined as versions: in the song, choose “…” → “Add as a version of …” and pick the main song. The song then appears only once in the list, and you switch between versions (e.g. with capo) at the top of the song.",
+  "Songtext am PC: Er reicht jetzt genau bis zum Fensterrand, so lässt er sich wieder bis zum Ende scrollen. Die Griffe darin wachsen mit der Breite des Songtexts, auf großen Bildschirmen sind sie größer als auf dem Laptop.": "Lyrics on a computer: they now end exactly at the window edge, so you can scroll to the end again. The chord diagrams in them grow with the width of the lyrics, so they are bigger on large screens than on a laptop.",
 };
