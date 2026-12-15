@@ -1963,6 +1963,11 @@
   /* Trennlinien mit Abstand zum Rand (wie die Zeilen im Abschnitt), nicht durchgezogen */
   .s-menu .as-btn + .as-btn { position: relative; }
   .s-menu .as-btn + .as-btn::before { content: ""; position: absolute; top: 0; left: 20px; right: 20px; height: 1px; background: color-mix(in srgb, var(--text) 8%, transparent); pointer-events: none; }
+  /* Einstellungen & Formulare im Plekto-System (1.59.54): Karten 8 px mit feinem Rand statt weicher Gruppen,
+     Abschnittstitel in der Akkord-Schrift, Trennlinien mit Abstand zum Rand (wie in Menüs) */
+  .sheet .form-group, .sheet.sheet-full .form-group, .form-group { border-radius: 8px; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 9%, transparent); }
+  .form-label, .sheet.settings-phone .form-label { font-family: var(--mono); font-weight: 500; letter-spacing: 0.05em; }
+  .form-group .form-row + .form-row::before, .form-row + .form-row::before { left: 16px !important; right: 16px !important; }
   /* Akkorde etwas schmaler (nur mit den neuen Schriften) */
   &:not([data-headfont="classic"]) .prog-chord b { font-weight: 500; letter-spacing: -0.06em; }
 }

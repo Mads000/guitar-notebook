@@ -1963,4 +1963,5 @@ export default {
   "Einheitliche Regel für Knöpfe: Knöpfe mit Text (z. B. „Neuer Song“, „Bearbeiten“, Suche, Auswahlfelder in den Einstellungen) haben Ecken, reine Symbol-Knöpfe und Schalter bleiben rund.": "One rule for buttons: buttons with text (e.g. “New song”, “Edit”, search, choices in Settings) have corners; icon-only buttons and switches stay round.",
   "Schwarze Knöpfe (z. B. „Aktualisieren“, „Neuer Song“) haben keinen Schatten mehr.": "Black buttons (e.g. “Update”, “New song”) no longer have a shadow.",
   "Am PC stehen die Schnellfilter (Gitarre, Ukulele, Capo …) jetzt rechts direkt unter dem Suchfeld.": "On desktop, the quick filters (guitar, ukulele, capo …) now sit on the right, directly below the search field.",
+  "Die Einstellungen passen jetzt zum restlichen Design: Gruppen mit feinem Rand und kleineren Ecken, Überschriften in der Akkord-Schrift und Trennlinien mit Abstand zum Rand.": "Settings now match the rest of the design: groups with a fine border and smaller corners, headings in the chord font, and dividers inset from the edge.",
 };

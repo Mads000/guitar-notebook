@@ -6,6 +6,7 @@ import { h, sheet, icon } from './ui.js';
 
 export const NEWS = [
   { v: '1.59', date: tr("Dezember 2026"), title: tr("QR-Sync & Handbuch"), items: [
+    tr("Die Einstellungen passen jetzt zum restlichen Design: Gruppen mit feinem Rand und kleineren Ecken, Überschriften in der Akkord-Schrift und Trennlinien mit Abstand zum Rand."),
     tr("Am PC stehen die Schnellfilter (Gitarre, Ukulele, Capo …) jetzt rechts direkt unter dem Suchfeld."),
     tr("Schwarze Knöpfe (z. B. „Aktualisieren“, „Neuer Song“) haben keinen Schatten mehr."),
     tr("Einheitliche Regel für Knöpfe: Knöpfe mit Text (z. B. „Neuer Song“, „Bearbeiten“, Suche, Auswahlfelder in den Einstellungen) haben Ecken, reine Symbol-Knöpfe und Schalter bleiben rund."),
