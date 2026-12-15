@@ -1919,3 +1919,6 @@
 /* PC mit Inspektor: oben im Inhalt steht nur der große Titel (Felder, Notizen und Griffe stehen rechts) */
 :root[data-design="sorell"] .insp-head .song-head > :not(.song-title) { display: none; }
 :root[data-design="sorell"] .insp-head .song-head { margin-bottom: 14px; }
+
+/* Einstellungen am PC: Zurück zur übergeordneten Seite */
+.link-btn.set-up { text-decoration: none; display: inline-flex; align-items: center; gap: 4px; font-weight: 500; color: var(--text-2); }

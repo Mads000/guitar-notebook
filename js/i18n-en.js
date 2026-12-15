@@ -1857,8 +1857,10 @@ export default {
   "Als Version hinzufügen zu …": "Add as a version of …",
   "Als Version zu … hinzufügen": "Add as a version of …",
   "Bestehende Songs lassen sich jetzt als Version zusammenfügen: Im Song über „…“ → „Als Version zu … hinzufügen“ den Hauptsong wählen. Danach steht der Song nur noch einmal in der Liste, die Fassungen (z. B. mit Capo) schaltest du oben im Song um.": "Existing songs can now be combined as versions: in the song, choose “…” → “Add as a version of …” and pick the main song. The song then appears only once in the list, and you switch between versions (e.g. with capo) at the top of the song.",
-  "Erweitert": "Advanced",
   "Hilfe & Extras": "Help & extras",
   "Anleitung": "Guide",
-  "Einstellungen aufgeräumt: Selten Gebrauchtes (z. B. Backup-Ordner, interne Sicherungen, Speicher, PC-Spalten) steht jetzt zugeklappt unter „Erweitert“. Einführung und Anleitung findest du unter „Hilfe & Extras“. Alle bisherigen Einstellungen bleiben wie sie sind.": "Settings tidied up: rarely used options (e.g. backup folder, internal backups, storage, PC columns) are now folded away under “Advanced”. The tour and the guide are under “Help & extras”. All your existing settings stay as they are.",
+  "Einstellungen aufgeräumt wie beim iPhone: weniger Text, Seltenes (Backup-Ordner, Sicherungen, Speicher, PC-Spalten, App-Größe) liegt eine Ebene tiefer. Einführung und Anleitung stehen unter „Hilfe & Extras“. Deine Einstellungen bleiben, wie sie sind.": "Settings tidied up iPhone-style: less text, rarely used options (backup folder, backups, storage, PC columns, app size) are one level deeper. The tour and the guide are under “Help & extras”. Your settings stay as they are.",
+  "Bildschirm & App": "Screen & app",
+  "Automatische Sicherungen": "Automatic backups",
+  "Nur ohne Songtext.": "Only without lyrics.",
 };

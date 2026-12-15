@@ -96,7 +96,7 @@ export async function openSettings() {
   const fileAge = lastFile ? (Date.now() - Date.parse(lastFile)) / 864e5 : Infinity;
   const sizes = { view: Number(await db.getSetting('viewScale', 1)) || 1, chord: Number(await db.getSetting('chordScale', 1)) || 1 };
 
-  const refresh = () => { sub?.close(); s.close(); showLibrary(); };
+  const refresh = () => { deep?.close(); sub?.close(); s.close(); showLibrary(); };
   const fileInput = h('input', { type: 'file', accept: 'application/json,.json', class: 'hidden' });
   fileInput.addEventListener('change', async () => {
     const f = fileInput.files[0];
@@ -104,8 +104,14 @@ export async function openSettings() {
     if (f && await importBackupFile(f)) { await loadUserChords(); await loadAiConfig(); A.setSortKey(await db.getSetting('sort', A.sortKey)); applyTheme((await db.getSetting('theme', A.theme)) || 'system'); applyZoom(zoomLevel()); applyDesign(storedDesign()); refresh(); }
   });
   const label = (t) => h('div', { class: 'form-label' }, t);
-  // Selten Gebrauchtes zugeklappt, damit neue Nutzer nur das Wichtige sehen
-  const more = (...kids) => h('details', { class: 'disclosure set-more' }, h('summary', null, tr("Erweitert")), ...kids);
+  // Wie bei Apple: Seltenes liegt eine Ebene tiefer auf einer eigenen Seite (Zeile mit Pfeil)
+  let deep = null;
+  const openSub = (title, parent, build) => {
+    if (desk) { fill(pane, h('button', { class: 'link-btn set-up', onClick: () => openPage(parent, parent.row) }, icon('back', 'small'), parent.title), h('h2', { class: 'set-h' }, title), ...build()); return; }
+    const top = sorell && h('div', { class: 'set-top sub' }, backBtn(() => deep?.close()), h('div', { class: 'set-crumb' }, h('span', null, parent.title), h('h1', { class: 'set-big' }, title)));
+    deep = sheet({ title, body: h('div', null, top, ...build()), full: true, push: true, cls: sorell ? 'settings-phone' : '', left: { label: tr("Zurück") }, right: { label: tr("Fertig"), bold: true, onClick: () => closeAll() } });
+  };
+  const subRow = (title, iconName, subText, parent, build) => linkRow(title, iconName, subText, () => openSub(title, parent, build));
   const sorell = designChoice() === 'sorell';
   const desk = sorell && wide.matches;
   // Plekto: Design, Erscheinungsbild und Akzentfarbe stehen gemeinsam in einer Karte
@@ -197,22 +203,22 @@ export async function openSettings() {
         formRow(tr("Akkorde"), segmented([{ value: 'inline', label: tr("Nebeneinander") }, { value: 'rows', label: tr("Untereinander") }], chordLayoutPref(), (v) => { setChordLayoutPref(v); drawDemo(); }), null, 'guitar'),
         sizeRow(tr("Griffbilder"), 'chordScale', 'chord', 0.8, 2.2, 0.1),
         sizeRow(tr("Schrift"), 'viewScale', 'view', 0.8, 1.6, 0.05)),
-      note(tr("Ein Song kann abweichen: im Song unter ••• → Darstellung."), tr("Pro Song änderbar unter •••."), { tag: 'p', cls: 'form-foot' }),
       label(tr("Beim Spielen")),
       h('div', { class: 'form-group' },
         formRow(tr("Griffe fixieren"), toggle(play.chordPin, (v) => { play.chordPin = v; db.setSetting('chordPin', v); }), tr("bleiben beim Scrollen oben"), 'pin'),
         formRow(tr("Abschnitte unten"), toggle(play.jumpBar, (v) => { play.jumpBar = v; db.setSetting('jumpBar', v); }), tr("zum Springen beim Spielen"), 'list'),
         formRow(tr("Antippen blättert weiter"), toggle(play.tapNext, (v) => { play.tapNext = v; db.setSetting('tapNext', v); }), tr("mit „weiter“-Linie"), 'down'),
         formRow(tr("Fortschrittsbalken"), toggle(play.secProgress, (v) => { play.secProgress = v; db.setSetting('secProgress', v); }), tr("wie weit du im Abschnitt bist"), 'bars')),
-      more(label(tr("PC und Querformat")),
+      h('div', { class: 'form-group' }, subRow(tr("Bildschirm & App"), 'app', '', PAGES.look, () => [
+        label(tr("PC und Querformat")),
       h('div', { class: 'form-group' },
         formRow(tr("Am PC"), segmented([{ value: true, label: tr("Nebeneinander") }, { value: false, label: tr("Untereinander") }], wideMode(), (v) => setWideMode(v)), null, 'app'),
         formRow(tr("Handy quer"), segmented([{ value: true, label: tr("Nebeneinander") }, { value: false, label: tr("Untereinander") }], wideQuer(), (v) => setWideQuer(v)), null, 'columns')),
-      h('p', { class: 'form-foot' }, note(tr("Nebeneinander: Abschnitte in Spalten, jede scrollt für sich. Nur wenn der Songtext aus ist."), tr("Spalten, nur ohne Songtext."), { tag: 'span', cls: '' }), ' ', handbookLink('spalten', tr("So funktioniert's"))),
+      h('p', { class: 'form-foot' }, tr("Nur ohne Songtext."), ' ', handbookLink('spalten', tr("So funktioniert's"))),
       label(tr("App")),
       h('div', { class: 'form-group' },
         formRow(tr("App-Größe"), segmented(ZOOMS.map((z) => ({ value: z, label: `${Math.round(z * 100)} %` })), zoomLevel(), (v) => applyZoom(v)), tr("wie Zoomen im Browser"), 'text'),
-        formRow(tr("Vibration beim Tippen"), toggle(hapticsEnabled(), (v) => { setHaptics(v); if (v) haptic(); }), tr("iPhone ab iOS 18"), 'wave'))),
+        formRow(tr("Vibration beim Tippen"), toggle(hapticsEnabled(), (v) => { setHaptics(v); if (v) haptic(); }), tr("iPhone ab iOS 18"), 'wave'))])),
     ] : [
       label(tr("Design")),
       h('div', { class: 'seg-block' }, segmented([{ value: 'sorell', label: tr("Plekto") }, { value: 'classic', label: tr("Klassisch") }], designChoice(), (v) => { applyDesign(v); updateSplit(A.sideSong); })),
@@ -232,32 +238,32 @@ export async function openSettings() {
         [tr("Per Mail"), 'mail', mailBackup, tr("Backup per Mail senden")],
         [tr("Importieren"), 'doc', () => fileInput.click(), tr("Backup oder Song-Datei importieren …")],
       ]),
-      note(tr("Importieren führt immer zusammen: Nichts wird gelöscht, Konflikte entscheidest du vorher."), tr("Import löscht nichts."), { tag: 'p', cls: 'form-foot' }),
       label(tr("Sichern")),
       h('div', { class: 'form-group' },
         h('button', { class: 'form-row action', onClick: async () => { if (await editBackupEmail() != null) { refresh(); openSettings(); } } }, icon('mail', 'row-icon'), h('span', { class: 'action-label' }, tr("E-Mail für Backups")), h('span', { class: 'muted' }, backupEmail || tr("nicht hinterlegt")), icon('chevron', 'small chev')),
         formRow(tr("Letzte Datei"), h('span', { class: 'muted' }, lastFile ? fullDate(lastFile) : tr("noch keine")), null, 'doc'),
         formRow(tr("Fotos & Aufnahmen im Backup"), toggle(withMedia, (v) => { withMedia = v; db.setSetting('backupMedia', v); }), media.count ? tr("{0} Dateien, {1} MB", media.count, (media.bytes / 1048576).toFixed(1)) : tr("noch keine"), 'photo'),
         actionRow(tr("Vor dem Löschen der App …"), deleteAppInfo, { iconName: 'info' })),
-      note(tr("Plekto speichert alles nur auf diesem Gerät. Eine Backup-Datei in iCloud Drive oder per Mail in deinem Postfach schützt deine Songs, auch wenn die App gelöscht wird. „Per Mail“ öffnet das Teilen-Menü mit der Datei – dort „Mail“ wählen."), tr("Eine Backup-Datei schützt deine Songs."), { tag: 'p', cls: 'form-foot' }),
-      more(h('div', { class: 'form-group' },
+      h('div', { class: 'form-group' },
+        subRow(tr("Backup-Ordner"), 'folder', backupDir?.name || '', PAGES.backup, () => [h('div', { class: 'form-group' },
         canPickFolder() && formRow(tr("Backup-Ordner"), h('span', { class: 'muted' }, backupDir?.name || tr("nicht festgelegt")), null, 'folder'),
         canPickFolder() && actionRow(backupDir ? tr("Anderen Backup-Ordner wählen …") : tr("Backup-Ordner wählen …"), async () => {
           try { const d = await pickBackupFolder(); toast(tr("Backups werden in „{0}“ gespeichert", d.name)); refresh(); openSettings(); } catch (e) { if (e?.name !== 'AbortError') alertDialog(tr("Ordner nicht gesetzt"), String(e.message || e)); }
         }, { iconName: 'folder' }),
         canPickFolder() && backupDir && actionRow(tr("Backup-Ordner entfernen"), async () => { await clearBackupFolder(); refresh(); openSettings(); }, { danger: true, iconName: 'trash' }),
-        !canPickFolder() && actionRow(tr("Fester Backup-Ordner auf dem iPhone …"), shortcutGuide, { iconName: 'folder' }),
-        actionRow(tr("App-Paket herunterladen (Notfall)"), appPack, { iconName: 'app' })),
-      backups.length > 0 && label(tr("Wiederherstellen")),
-      backups.length > 0 && h('div', { class: 'form-group' },
+        !canPickFolder() && actionRow(tr("Fester Backup-Ordner auf dem iPhone …"), shortcutGuide, { iconName: 'folder' }))]),
+        backups.length > 0 && subRow(tr("Automatische Sicherungen"), 'clock', String(backups.length), PAGES.backup, () => [
+      label(tr("Wiederherstellen")),
+      h('div', { class: 'form-group' },
         actionRow(tr("Ordner aus Sicherung wiederherstellen …"), () => restoreFolders(backups), { iconName: 'folder' })),
-      backups.length > 0 && label(tr("Interne Sicherungen")),
-      backups.length > 0 && h('div', { class: 'form-group' }, backups.map((b) => actionRow(`${fullDate(b.createdAt)} – ${b.reason}`, () => actionSheet(describeCounts(counts(b.data)), [
+      label(tr("Interne Sicherungen")),
+      h('div', { class: 'form-group' }, backups.map((b) => actionRow(`${fullDate(b.createdAt)} – ${b.reason}`, () => actionSheet(describeCounts(counts(b.data)), [
         { label: tr("Als Datei exportieren"), icon: 'download', onClick: () => { const f = internalBackupFile(b); offerFile(f.blob, f.filename, { title: tr("Sicherung"), onSaved: () => markFileExported() }); } },
         { label: tr("Wiederherstellen (Vorschau) …"), icon: 'undo', onClick: async () => { if (await restoreInternalBackup(b)) { await loadUserChords(); refresh(); } } },
         { label: tr("Nur Ordner wiederherstellen …"), icon: 'folder', onClick: () => restoreFolders([b]) },
       ]), { iconName: 'clock' }))),
-      backups.length > 0 && note(tr("Entstehen automatisch, die letzten 10 bleiben. Sie liegen im selben Speicher wie die Songs und schützen nicht, wenn iOS die App-Daten löscht. Dafür braucht es die Datei."), tr("Automatisch, die letzten 10. Ersetzen keine Datei."), { tag: 'p', cls: 'form-foot' }),
+      note(tr("Entstehen automatisch, die letzten 10 bleiben. Sie liegen im selben Speicher wie die Songs und schützen nicht, wenn iOS die App-Daten löscht. Dafür braucht es die Datei."), tr("Automatisch, die letzten 10. Ersetzen keine Datei."), { tag: 'p', cls: 'form-foot' })]),
+        subRow(tr("Speicher"), 'storage', usage, PAGES.backup, () => [
       label(tr("Speicher")),
       h('div', { class: 'form-group' },
         formRow(tr("Speicherort"), h('span', { class: 'muted' }, tr("Nur auf diesem Gerät")), null, 'storage'),
@@ -268,7 +274,8 @@ export async function openSettings() {
           await db.deleteMany(media.orphans.map((m) => ['media', m.id]));
           toast(tr("Entfernt"));
           refresh();
-        }, { danger: true, iconName: 'trash' }))),
+        }, { danger: true, iconName: 'trash' }))]),
+        actionRow(tr("App-Paket herunterladen (Notfall)"), appPack, { iconName: 'app' })),
     ] },
     io: { title: tr("Import & Export"), icon: sorell ? 'swap' : 'doc', keys: 'text pdf songbook json export import', build: () => [
       tileRow([
@@ -276,7 +283,6 @@ export async function openSettings() {
         [tr("Alle als JSON"), 'download', async () => { const f = await exportSongsFile(songs); offerFile(f.blob, f.filename, { title: tr("Songs-Datei") }); }, tr("Alle Songs als JSON exportieren")],
         [tr("Songbook"), 'doc', () => { closeAll(); openSongbook(); }, tr("Songbook als PDF …")],
       ]),
-      note(tr("Du siehst eine Vorschau, bevor ein neuer Song gespeichert wird. Einzelne Songs teilst du über ihr Menü."), tr("Mit Vorschau vor dem Speichern."), { tag: 'p', cls: 'form-foot' }),
     ] },
     ai: { title: tr('KI-Funktionen'), icon: 'magic', keys: tr("gemini schlüssel modell"), sub: aiConfig().key ? (sorell ? tr("An") : tr("Aktiv")) : tr("Aus"), build: () => [aiSettings()] },
     info: { title: tr("Über Plekto"), icon: 'info', keys: tr("version neuigkeiten handbuch anleitung hilfe beispiel offline datenformat website"), sub: version, build: () => [
@@ -320,7 +326,7 @@ export async function openSettings() {
   }
 
   let sub = null;
-  const closeAll = () => { sub?.close(); s.close(); };
+  const closeAll = () => { deep?.close(); sub?.close(); s.close(); };
   // Plekto am PC: Die Unterseiten erscheinen rechts neben der Liste statt als eigenes Blatt
   const pane = desk && h('div', { class: 'set-pane' });
   const openPage = (p, row) => {
