@@ -53,9 +53,12 @@ function applyTheme(t) {
 // Schrift, Akzentfarbe, Abschnittsstil und Bereich oben sind seit 1.58 fest (siehe DESIGN.md).
 // App-Größe: Standard seit 1.58 ist 90 %. verkleinert oder vergrößert die ganze App wie Zoomen im Browser (index.html setzt sie schon beim Start)
 const ZOOMS = [0.8, 0.9, 1, 1.1];
-const zoomLevel = () => { try { const z = Number(localStorage.getItem('gn-zoom')); return ZOOMS.includes(z) ? z : 0.9; } catch { return 0.9; } };
+// Am PC (Maus) wirkt die Viewport-Angabe nicht – dort verkleinert CSS-zoom die ganze App; Standard dort 80 %.
+const isPC = () => typeof matchMedia === 'function' && matchMedia('(hover: hover) and (pointer: fine)').matches;
+const zoomLevel = () => { const d = isPC() ? 0.8 : 0.9; try { const z = Number(localStorage.getItem('gn-zoom')); return ZOOMS.includes(z) ? z : d; } catch { return d; } };
 function applyZoom(z) {
   try { localStorage.setItem('gn-zoom', String(z)); } catch { /* egal */ }
+  if (isPC()) { document.documentElement.style.zoom = z === 1 ? '' : String(z); dispatchEvent(new Event('resize')); return; }
   document.querySelector('meta[name="viewport"]')?.setAttribute('content', z === 1
     ? 'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover'
     : `initial-scale=${z}, minimum-scale=${z}, maximum-scale=${z}, user-scalable=no, viewport-fit=cover`);

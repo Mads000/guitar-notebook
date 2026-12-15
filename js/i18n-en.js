@@ -1836,4 +1836,5 @@ export default {
   "Am PC stehen die Griffbilder jetzt rechts als eigene Box, die Abschnitte bekommen links die ganze Breite.": "On a computer the chord diagrams now sit on the right in their own box, and the sections get the full width on the left.",
   "Am PC: Die Griffbilder rechts stehen immer zu zweit nebeneinander und laufen nicht mehr in die Notizen, auch wenn sie fixiert sind. Die Abschnitte links sind schmaler.": "On a computer: the chord diagrams on the right are always two per row and no longer run into the notes, even when pinned. The sections on the left are narrower.",
   "Am PC stehen die Notizen rechts jetzt über den Griffbildern, und die Griffe werden so groß gezeigt, dass alle ohne Scrollen hineinpassen.": "On a computer the notes on the right now sit above the chord diagrams, and the diagrams are sized so they all fit without scrolling.",
+  "Am PC wirkt „App-Größe“ (Einstellungen → Darstellung) jetzt wirklich und steht standardmäßig auf 80 %, damit mehr ins Fenster passt.": "On a computer, “App size” (Settings → Display) now really takes effect and defaults to 80 %, so more fits in the window.",
 };
