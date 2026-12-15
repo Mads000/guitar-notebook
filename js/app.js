@@ -58,7 +58,7 @@ const isPC = () => typeof matchMedia === 'function' && matchMedia('(hover: hover
 const zoomLevel = () => { const d = isPC() ? 0.8 : 0.9; try { const z = Number(localStorage.getItem('gn-zoom')); return ZOOMS.includes(z) ? z : d; } catch { return d; } };
 function applyZoom(z) {
   try { localStorage.setItem('gn-zoom', String(z)); } catch { /* egal */ }
-  if (isPC()) { document.documentElement.style.zoom = z === 1 ? '' : String(z); dispatchEvent(new Event('resize')); return; }
+  if (isPC()) { document.documentElement.style.zoom = z === 1 ? '' : String(z); document.documentElement.style.setProperty('--app-zoom', String(z)); /* Griffbilder rechts unabhängig von der App-Größe */ dispatchEvent(new Event('resize')); return; }
   document.querySelector('meta[name="viewport"]')?.setAttribute('content', z === 1
     ? 'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover'
     : `initial-scale=${z}, minimum-scale=${z}, maximum-scale=${z}, user-scalable=no, viewport-fit=cover`);

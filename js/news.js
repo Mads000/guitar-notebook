@@ -6,6 +6,7 @@ import { h, sheet, icon } from './ui.js';
 
 export const NEWS = [
   { v: '1.59', date: tr("Dezember 2026"), title: tr("QR-Sync & Handbuch"), items: [
+    tr("Am PC sind die Griffbilder rechts etwas kleiner und bleiben gleich groß, egal welche App-Größe eingestellt ist (Griffgröße unter Darstellung wirkt weiter)."),
     tr("Am PC reicht die Griff-Box rechts bei jeder App-Größe genau bis zum Fensterrand, alle Griffe bleiben sichtbar."),
     tr("Abschnittsnamen, die beim Scrollen oben kleben, bekommen ihren Schatten und die Fortschrittslinie jetzt mit weichem Übergang."),
     tr("Am PC beginnt die Griff-Box auf gleicher Höhe wie Notizen und Abschnitte. Die Notizen gleiten beim Scrollen weich weg, die Abschnitte wachsen fließend mit, und die Abschnittsleiste hat einen deutlicheren Schatten."),

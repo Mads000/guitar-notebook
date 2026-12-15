@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <script>
     // App-Größe (Einstellungen → Darstellung), wie Zoomen im Browser. Ohne Wahl: 90 %
-    try { var pc = matchMedia('(hover: hover) and (pointer: fine)').matches; var z = parseFloat(localStorage.getItem('gn-zoom') || (pc ? '0.8' : '0.9')); if (pc) { if (z === 0.8 || z === 0.9 || z === 1.1) document.documentElement.style.zoom = z; } else if (z === 0.8 || z === 0.9 || z === 1.1) document.querySelector('meta[name="viewport"]').content = 'initial-scale=' + z + ', minimum-scale=' + z + ', maximum-scale=' + z + ', user-scalable=no, viewport-fit=cover'; } catch (e) {}
+    try { var pc = matchMedia('(hover: hover) and (pointer: fine)').matches; var z = parseFloat(localStorage.getItem('gn-zoom') || (pc ? '0.8' : '0.9')); if (pc) { if (z === 0.8 || z === 0.9 || z === 1.1) { document.documentElement.style.zoom = z; document.documentElement.style.setProperty('--app-zoom', z); } } else if (z === 0.8 || z === 0.9 || z === 1.1) document.querySelector('meta[name="viewport"]').content = 'initial-scale=' + z + ', minimum-scale=' + z + ', maximum-scale=' + z + ', user-scalable=no, viewport-fit=cover'; } catch (e) {}
   </script>
   <title>Plekto</title>
   <meta name="description" content="Plekto – persönliches Gitarren- und Ukulele-Notizbuch – vollständig lokal und offline.">
