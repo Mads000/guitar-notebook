@@ -104,6 +104,8 @@ export async function openSettings() {
     if (f && await importBackupFile(f)) { await loadUserChords(); await loadAiConfig(); A.setSortKey(await db.getSetting('sort', A.sortKey)); applyTheme((await db.getSetting('theme', A.theme)) || 'system'); applyZoom(zoomLevel()); applyDesign(storedDesign()); refresh(); }
   });
   const label = (t) => h('div', { class: 'form-label' }, t);
+  // Selten Gebrauchtes zugeklappt, damit neue Nutzer nur das Wichtige sehen
+  const more = (...kids) => h('details', { class: 'disclosure set-more' }, h('summary', null, tr("Erweitert")), ...kids);
   const sorell = designChoice() === 'sorell';
   const desk = sorell && wide.matches;
   // Plekto: Design, Erscheinungsbild und Akzentfarbe stehen gemeinsam in einer Karte
@@ -202,7 +204,7 @@ export async function openSettings() {
         formRow(tr("Abschnitte unten"), toggle(play.jumpBar, (v) => { play.jumpBar = v; db.setSetting('jumpBar', v); }), tr("zum Springen beim Spielen"), 'list'),
         formRow(tr("Antippen blättert weiter"), toggle(play.tapNext, (v) => { play.tapNext = v; db.setSetting('tapNext', v); }), tr("mit „weiter“-Linie"), 'down'),
         formRow(tr("Fortschrittsbalken"), toggle(play.secProgress, (v) => { play.secProgress = v; db.setSetting('secProgress', v); }), tr("wie weit du im Abschnitt bist"), 'bars')),
-      label(tr("PC und Querformat")),
+      more(label(tr("PC und Querformat")),
       h('div', { class: 'form-group' },
         formRow(tr("Am PC"), segmented([{ value: true, label: tr("Nebeneinander") }, { value: false, label: tr("Untereinander") }], wideMode(), (v) => setWideMode(v)), null, 'app'),
         formRow(tr("Handy quer"), segmented([{ value: true, label: tr("Nebeneinander") }, { value: false, label: tr("Untereinander") }], wideQuer(), (v) => setWideQuer(v)), null, 'columns')),
@@ -210,7 +212,7 @@ export async function openSettings() {
       label(tr("App")),
       h('div', { class: 'form-group' },
         formRow(tr("App-Größe"), segmented(ZOOMS.map((z) => ({ value: z, label: `${Math.round(z * 100)} %` })), zoomLevel(), (v) => applyZoom(v)), tr("wie Zoomen im Browser"), 'text'),
-        formRow(tr("Vibration beim Tippen"), toggle(hapticsEnabled(), (v) => { setHaptics(v); if (v) haptic(); }), tr("iPhone ab iOS 18"), 'wave')),
+        formRow(tr("Vibration beim Tippen"), toggle(hapticsEnabled(), (v) => { setHaptics(v); if (v) haptic(); }), tr("iPhone ab iOS 18"), 'wave'))),
     ] : [
       label(tr("Design")),
       h('div', { class: 'seg-block' }, segmented([{ value: 'sorell', label: tr("Plekto") }, { value: 'classic', label: tr("Klassisch") }], designChoice(), (v) => { applyDesign(v); updateSplit(A.sideSong); })),
@@ -229,7 +231,6 @@ export async function openSettings() {
         [tr("Als Datei"), 'download', backupNow, tr("Backup als Datei sichern")],
         [tr("Per Mail"), 'mail', mailBackup, tr("Backup per Mail senden")],
         [tr("Importieren"), 'doc', () => fileInput.click(), tr("Backup oder Song-Datei importieren …")],
-        [tr("Notfall\u00adpaket"), 'app', appPack, tr("App-Paket herunterladen (Notfall)")],
       ]),
       note(tr("Importieren führt immer zusammen: Nichts wird gelöscht, Konflikte entscheidest du vorher."), tr("Import löscht nichts."), { tag: 'p', cls: 'form-foot' }),
       label(tr("Sichern")),
@@ -237,14 +238,16 @@ export async function openSettings() {
         h('button', { class: 'form-row action', onClick: async () => { if (await editBackupEmail() != null) { refresh(); openSettings(); } } }, icon('mail', 'row-icon'), h('span', { class: 'action-label' }, tr("E-Mail für Backups")), h('span', { class: 'muted' }, backupEmail || tr("nicht hinterlegt")), icon('chevron', 'small chev')),
         formRow(tr("Letzte Datei"), h('span', { class: 'muted' }, lastFile ? fullDate(lastFile) : tr("noch keine")), null, 'doc'),
         formRow(tr("Fotos & Aufnahmen im Backup"), toggle(withMedia, (v) => { withMedia = v; db.setSetting('backupMedia', v); }), media.count ? tr("{0} Dateien, {1} MB", media.count, (media.bytes / 1048576).toFixed(1)) : tr("noch keine"), 'photo'),
+        actionRow(tr("Vor dem Löschen der App …"), deleteAppInfo, { iconName: 'info' })),
+      note(tr("Plekto speichert alles nur auf diesem Gerät. Eine Backup-Datei in iCloud Drive oder per Mail in deinem Postfach schützt deine Songs, auch wenn die App gelöscht wird. „Per Mail“ öffnet das Teilen-Menü mit der Datei – dort „Mail“ wählen."), tr("Eine Backup-Datei schützt deine Songs."), { tag: 'p', cls: 'form-foot' }),
+      more(h('div', { class: 'form-group' },
         canPickFolder() && formRow(tr("Backup-Ordner"), h('span', { class: 'muted' }, backupDir?.name || tr("nicht festgelegt")), null, 'folder'),
         canPickFolder() && actionRow(backupDir ? tr("Anderen Backup-Ordner wählen …") : tr("Backup-Ordner wählen …"), async () => {
           try { const d = await pickBackupFolder(); toast(tr("Backups werden in „{0}“ gespeichert", d.name)); refresh(); openSettings(); } catch (e) { if (e?.name !== 'AbortError') alertDialog(tr("Ordner nicht gesetzt"), String(e.message || e)); }
         }, { iconName: 'folder' }),
         canPickFolder() && backupDir && actionRow(tr("Backup-Ordner entfernen"), async () => { await clearBackupFolder(); refresh(); openSettings(); }, { danger: true, iconName: 'trash' }),
         !canPickFolder() && actionRow(tr("Fester Backup-Ordner auf dem iPhone …"), shortcutGuide, { iconName: 'folder' }),
-        actionRow(tr("Vor dem Löschen der App …"), deleteAppInfo, { iconName: 'info' })),
-      note(tr("Plekto speichert alles nur auf diesem Gerät. Eine Backup-Datei in iCloud Drive oder per Mail in deinem Postfach schützt deine Songs, auch wenn die App gelöscht wird. „Per Mail“ öffnet das Teilen-Menü mit der Datei – dort „Mail“ wählen."), tr("Eine Backup-Datei schützt deine Songs."), { tag: 'p', cls: 'form-foot' }),
+        actionRow(tr("App-Paket herunterladen (Notfall)"), appPack, { iconName: 'app' })),
       backups.length > 0 && label(tr("Wiederherstellen")),
       backups.length > 0 && h('div', { class: 'form-group' },
         actionRow(tr("Ordner aus Sicherung wiederherstellen …"), () => restoreFolders(backups), { iconName: 'folder' })),
@@ -265,7 +268,7 @@ export async function openSettings() {
           await db.deleteMany(media.orphans.map((m) => ['media', m.id]));
           toast(tr("Entfernt"));
           refresh();
-        }, { danger: true, iconName: 'trash' })),
+        }, { danger: true, iconName: 'trash' }))),
     ] },
     io: { title: tr("Import & Export"), icon: sorell ? 'swap' : 'doc', keys: 'text pdf songbook json export import', build: () => [
       tileRow([
@@ -334,18 +337,22 @@ export async function openSettings() {
   const linkRow = (title, iconName, subText, onClick, warn) => h('button', { class: 'form-row action settings-nav', onClick },
     icon(iconName), h('span', { class: 'set-title' }, title), subText && h('span', { class: 'muted nav-sub' + (warn ? ' warn' : '') }, subText), icon('chevron', 'small chev'));
   const navRow = (p) => { const row = linkRow(p.title, p.icon, p.sub, (e) => openPage(p, e.currentTarget), p.warn); row.dataset.keys = p.keys || ''; p.row = row; return row; };
-  // Drei Gruppen: Allgemein, Daten, Extras
+  // Drei Gruppen: Allgemein, Daten, Hilfe & Extras
+  const syncRow = linkRow(tr("Sync"), 'sync', syncStatus, () => openSync({ onDone: async () => { await loadUserChords(); refresh(); } }));
+  const trashRow = linkRow(tr("Zuletzt gelöscht"), 'trash', trashCount ? String(trashCount) : '', () => openTrash(() => refresh()));
   const GROUPS = [
     [tr("Allgemein"), [linkRow('Sprache · Language', 'globe', lang === 'en' ? 'English' : 'Deutsch', async () => {
       const v = await actionSheet('Sprache · Language', [{ label: 'Deutsch', value: 'de' }, { label: 'English', value: 'en' }]);
       if (v && v !== lang) switchLang(v);
     }), navRow(PAGES.look), navRow(PAGES.inst)]],
-    [tr("Daten"), [linkRow(tr("Sync"), 'sync', syncStatus, () => openSync({ onDone: async () => { await loadUserChords(); refresh(); } })),
+    // Platz für „Cloud-Backup“: eine Seite PAGES.cloud erscheint automatisch direkt nach Sync
+    [tr("Daten"), [syncRow, ...(PAGES.cloud ? [navRow(PAGES.cloud)] : []),
       navRow(PAGES.backup),
       navRow(PAGES.io),
-      linkRow(tr("Zuletzt gelöscht"), 'trash', trashCount ? String(trashCount) : '', () => openTrash(() => refresh()))]],
-    [tr("Extras"), [navRow(PAGES.ai),
-      linkRow(sorell ? tr("Einführung") : tr("Interaktive Einführung"), 'play', '', () => { closeAll(); startTour(); }),
+      trashRow]],
+    [tr("Hilfe & Extras"), [linkRow(sorell ? tr("Einführung") : tr("Interaktive Einführung"), 'play', '', () => { closeAll(); startTour(); }),
+      linkRow(tr("Anleitung"), 'doc', '', () => window.open(SITE_URL + 'handbuch.html', '_blank', 'noopener')),
+      navRow(PAGES.ai),
       navRow(PAGES.info)]],
   ];
   const groups = GROUPS.map(([, rows]) => rows);
@@ -363,7 +370,7 @@ export async function openSettings() {
     tile(tr("Gelöscht"), 'trash', () => openTrash(() => refresh()), tr("zuletzt gelöscht papierkorb")),
   ] : [];
   const tileBox = phoneTiles && h('div', { class: 'as-tiles set-tiles', style: '--n:4' }, tiles);
-  const tiled = new Set(phoneTiles ? [PAGES.look.row, PAGES.backup.row, GROUPS[1][1][0], GROUPS[1][1][3]] : []);
+  const tiled = new Set(phoneTiles ? [PAGES.look.row, PAGES.backup.row, syncRow, trashRow] : []);
   const navBox = desk ? h('nav', { class: 'form-group set-nav' }, GROUPS.map(([title, rows]) => [h('div', { class: 'set-nav-cap' }, title), rows])) : null;
   // Plekto am Handy: Suchfeld filtert die Zeilen (auch nach Begriffen auf der jeweiligen Seite)
   const groupEls = sorell && !desk ? GROUPS.map(([title, rows]) => h('section', { class: 'set-group' }, label(title), h('div', { class: 'form-group' }, rows.filter((r) => !tiled.has(r))))) : [];
