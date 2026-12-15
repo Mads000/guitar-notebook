@@ -215,6 +215,7 @@ function fitPinned(wrap) {
   let seen = '';
   const fit = () => {
     box.style.removeProperty('--pin-w');
+    if (wrap.closest('.cols-quer')) return; // quer: Griffe stehen als Spalte, nicht verkleinern
     let w = box.firstChild?.offsetWidth || 0;
     while (w > 30 && box.offsetHeight > window.innerHeight * 0.24) {
       w -= 2;
@@ -368,7 +369,9 @@ export function songView(song, tabs, { tapScroll = false, media, pinned = false,
   const lyrChords = pcSide && chordBar && song.showLyrics;
   const top = lyrChords ? [notesCard && (notesCard.classList.add('sv-notes-top'), notesCard)]
     : pcSide && chordBar ? [notesCard && (notesCard.classList.add('sv-notes-top'), notesCard), h('div', { class: 'sv-top' }, chordBar)]
-    : (pinned && !pcSide) || !isSorell() ? [chordBar, notes]
+    : !isSorell() ? [chordBar, notes]
+    // Fixiert: Hülle ohne eigene Box (display: contents) – Handy quer macht daraus wie sonst die Griffspalte links
+    : pinned && !pcSide ? [chordBar && h('div', { class: 'sv-pin-box' }, chordBar), notes]
     : (chordBar || notes) && h('div', { class: 'sv-top' }, chordBar, notesCard);
   if (pcSide && chordBar && !lyrChords) fitRail(top[1]);
 
