@@ -1935,4 +1935,5 @@ export default {
   "Gut zu wissen": "Good to know",
   "Wird geladen …": "Loading …",
   "Neu: Cloud-Backup mit Google Drive. Unter Einstellungen → Cloud-Backup verbinden, dann sichert Plekto jede Änderung automatisch und gleicht deine Songs zwischen deinen Geräten ab. Plekto sieht dabei nur einen eigenen, versteckten Ordner.": "New: cloud backup with Google Drive. Connect under Settings → Cloud backup, and Plekto saves every change automatically and syncs your songs between your devices. Plekto only sees its own hidden folder.",
+  "Am PC sind die Notizen jetzt die erste Karte in der Abschnitts-Spalte: Sie scrollen ganz natürlich weg und wieder herein, nichts ruckelt mehr. Der Schatten unter klebenden Abschnittsnamen blendet passend zum Scrollen weich ein und vor dem nächsten Abschnitt wieder aus.": "On a computer the notes are now the first card in the sections column: they scroll away and back in naturally, nothing jerks any more. The shadow under sticky section names fades in smoothly as you scroll and fades out again before the next section.",
 };

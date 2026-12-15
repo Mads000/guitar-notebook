@@ -367,13 +367,15 @@ export function songView(song, tabs, { tapScroll = false, media, pinned = false,
   // PC-Griffspalte: Notizen stehen links über den Abschnitten (beim Scrollen ausgeblendet, playaids.js), rechts nur die Griffe
   // Mit Songtext daneben: Griffe klein oben im Songtext-Kopf (bleibt stehen), Abschnitte links behalten die ganze Breite
   const lyrChords = pcSide && chordBar && song.showLyrics;
-  const top = lyrChords ? [notesCard && (notesCard.classList.add('sv-notes-top'), notesCard)]
-    : pcSide && chordBar ? [notesCard && (notesCard.classList.add('sv-notes-top'), notesCard), h('div', { class: 'sv-top' }, chordBar)]
+  // PC: Notizen stehen als erste Karte in der Abschnitts-Spalte und scrollen mit ihr weg und wieder herein – ganz ohne Ruckeln
+  const notesInCol = (lyrChords || (pcSide && chordBar)) && notesCard ? (notesCard.classList.add('sv-notes-top'), notesCard) : null;
+  const top = lyrChords ? null
+    : pcSide && chordBar ? [h('div', { class: 'sv-top' }, chordBar)]
     : !isSorell() ? [chordBar, notes]
     // Fixiert: Hülle ohne eigene Box (display: contents) – Handy quer macht daraus wie sonst die Griffspalte links
     : pinned && !pcSide ? [chordBar && h('div', { class: 'sv-pin-box' }, chordBar), notes]
     : (chordBar || notes) && h('div', { class: 'sv-top' }, chordBar, notesCard);
-  if (pcSide && chordBar && !lyrChords) fitRail(top[1]);
+  if (pcSide && chordBar && !lyrChords) fitRail(top[0]);
 
   return h('div', { class: 'song-view' + (song.showLyrics ? ' has-lyrics' : ''), onClick: onTap },
     h('header', { class: 'sv-head' },
@@ -386,7 +388,7 @@ export function songView(song, tabs, { tapScroll = false, media, pinned = false,
     notice,
     top,
     // Auf dem iPad (quer) und am PC stehen die Abschnitte in zwei Spalten nebeneinander
-    masonry(h('div', { class: 'sv-secs' }, song.sections.map((sec, i) => h('section', { class: 'sv-sec' + (headPlay(sec) ? ' play-in-head' : ''), 'data-idx': i, 'data-kind': sectionKind(sec.name) || null, 'data-wide': isWide(sec) ? '1' : null },
+    masonry(h('div', { class: 'sv-secs' }, notesInCol, song.sections.map((sec, i) => h('section', { class: 'sv-sec' + (headPlay(sec) ? ' play-in-head' : ''), 'data-idx': i, 'data-kind': sectionKind(sec.name) || null, 'data-wide': isWide(sec) ? '1' : null },
       h('button', { class: 'sv-sec-name', 'aria-expanded': 'true', onClick: (e) => { if (isSorell() && !e.target.closest('.sec-label, .sec-fold, .sec-bars')) return; /* nur der Name klappt zu, nicht die ganze Leiste */ const s = e.currentTarget.parentElement; const c = s.classList.toggle('collapsed'); e.currentTarget.setAttribute('aria-expanded', String(!c)); } }, icon('chevron', 'small sec-chev c-only'), icon('bars', 'small sec-bars s-only'), h('span', { class: 'sec-label' }, sec.name), h('span', { class: 'sec-info s-only' }, headPlay(sec)), headRep(sec) ? h('span', { class: 'sec-rep repeat-badge s-only', 'aria-label': tr("{0}× spielen", headRep(sec)) }, '×' + headRep(sec)) : null, icon('fold', 'small sec-fold s-only')),
       secBody(paired(sec))))), !!song.showLyrics, { forced: song.cols || 0, hasWide: song.sections.some((x) => isWide(x)) }),
     !song.sections.length && h('p', { class: 'hint' }, sx(tr("Dieser Song hat noch keine Abschnitte. Wechsle zu „Bearbeiten“, um etwas hinzuzufügen."), tr("Noch keine Abschnitte."))),

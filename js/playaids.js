@@ -44,6 +44,9 @@ export function setupPlayAids({ view, main, nav, jump, isViewing, tapNext, jumpO
       const own = sec.classList.contains('sv-lyrics') && sec.scrollHeight > sec.clientHeight + 1 && getComputedStyle(sec).overflowY !== 'visible';
       const stuck = own ? sec.scrollTop > 2 : r.top < at - 2 && r.bottom > at + head.offsetHeight;
       head.classList.toggle('stuck', stuck);
+      // Schatten folgt dem Scrollen: blendet am Anfang weich ein und vor dem Ende des Abschnitts weich aus
+      if (stuck && !own) head.style.setProperty('--stuck-k', Math.max(0, Math.min(1, (at - r.top) / 28, (r.bottom - at - head.offsetHeight) / 36)).toFixed(3));
+      else head.style.removeProperty('--stuck-k');
       if (stuck) head.style.setProperty('--sec-prog', Math.min(1, (at - r.top) / Math.max(1, r.height - head.offsetHeight)).toFixed(3));
     }
   }
