@@ -334,7 +334,9 @@ export function songView(song, tabs, { tapScroll = false, media, pinned = false,
   const notes = song.notes?.trim() && notesEl(song.notes.trim());
   // Plekto: Griffe und Notizen stehen als zwei Karten nebeneinander (am Handy untereinander).
   // Fixierte Griffe bleiben außerhalb, sonst könnten sie nicht oben haften.
-  const top = pinned || !isSorell() ? [chordBar, notes]
+  // Am PC ohne Songtext stehen die Griffe rechts als eigene Spalte (styles/play.css), dort auch fixiert in der Hülle
+  const pcSide = isSorell() && !song.showLyrics && typeof matchMedia === 'function' && matchMedia('(min-width: 1100px) and (hover: hover)').matches;
+  const top = (pinned && !pcSide) || !isSorell() ? [chordBar, notes]
     : (chordBar || notes) && h('div', { class: 'sv-top' }, chordBar,
       notes && h('section', { class: 'sv-notes-card', 'aria-label': tr("Notizen") }, h('div', { class: 'sv-notes-cap' }, tr("Notizen")), notes));
 
