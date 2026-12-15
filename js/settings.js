@@ -8,6 +8,8 @@ import { showEditor } from './editor.js';
 import { loadUserChords, openChordLibrary } from './chords.js';
 import { exportBackupFile, importBackupFile, importRaw, restoreInternalBackup, internalBackupFile, describeCounts, counts, markFileExported, exportSongsFile, autoBackup, repairMissingFolders, folderRestorePlan, applyFolderRestore, canPickFolder, getBackupFolder, pickBackupFolder, clearBackupFolder, saveToBackupFolder } from './backup.js';
 import { openSync, syncStatusText } from './sync.js';
+import { cloudPage, cloudSub, cloudWarn } from './cloud.js';
+import { configured as cloudReady } from './gdrive.js';
 import { openTextShare } from './textexport.js';
 import { shareSongLink, decodeSongs, appBase, isLocal } from './sharelink.js';
 import { qrSvg } from './qrcode.js';
@@ -284,6 +286,7 @@ export async function openSettings() {
         [tr("Songbook"), 'doc', () => { closeAll(); openSongbook(); }, tr("Songbook als PDF …")],
       ]),
     ] },
+    cloud: cloudReady() && { title: tr("Cloud-Backup"), icon: 'sync', keys: tr("google drive cloud online automatisch abgleichen geräte passwort"), sub: cloudSub(), warn: cloudWarn(), build: () => [cloudPage()] },
     ai: { title: tr('KI-Funktionen'), icon: 'magic', keys: tr("gemini schlüssel modell"), sub: aiConfig().key ? (sorell ? tr("An") : tr("Aktiv")) : tr("Aus"), build: () => [aiSettings()] },
     info: { title: tr("Über Plekto"), icon: 'info', keys: tr("version neuigkeiten handbuch anleitung hilfe beispiel offline datenformat website"), sub: version, build: () => [
       tileRow([

@@ -25,6 +25,7 @@ import { openImporter } from './importer.js';
 import { mediaStats } from './media.js';
 import { loadAiConfig, aiConfig, setAiKey, setAiModel, listModels, testKey, DEFAULT_MODEL, KEY_URL, loadAiUsage, aiUsage } from './ai.js';
 import { openSettings, initSettings } from './settings.js';
+import { cloudEarly, startCloud } from './cloud.js';
 
 const app = document.getElementById('app');
 let current = null;
@@ -1025,6 +1026,8 @@ async function init() {
       h('p', null, tr("Die App kann ihre Datenbank nicht öffnen ({0}). Bitte schließe die App vollständig und öffne sie erneut.", e.message || e)))));
     return;
   }
+  // Cloud-Backup: Rückkehr von der Google-Anmeldung auswerten bzw. still neu anmelden (dann geht es gleich zu Google)
+  if (cloudEarly()) return;
   if (!langChosen) {
     const fresh = !(await db.getAll('songs')).length;
     // Neue Installation: Erscheinungsbild „Hell“ (in den Einstellungen auf Automatisch oder Dunkel umstellbar)
@@ -1054,6 +1057,7 @@ async function init() {
   if (info.newerData) banner(tr("Bitte App aktualisieren"), tr("Deine Daten stammen aus einer neueren App-Version. Sie werden nicht verändert."));
   registerSW();
   autoBackup();
+  startCloud({ pulled: () => { if (!/^#\/(song|set)\//.test(location.hash)) showLibrary(); } });
   // Nach einem Update einmal zeigen, was neu ist (nicht bei der ersten Installation, nicht mitten in einem Song)
   const isFirstRun = !(await db.getAll('songs')).length;
   if (!linkImport && !location.hash.startsWith('#/song/') && !location.hash.startsWith('#/set/')) setTimeout(() => showNewsOnce(isFirstRun), 900);

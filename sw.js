@@ -2,7 +2,7 @@
 // Songdaten liegen in IndexedDB und werden hier NIE gelesen, verändert oder gelöscht.
 //
 // Bei jedem Update der App VERSION erhöhen – nur dann erkennt das iPhone die neue Version.
-const VERSION = '1.59.38';
+const VERSION = '1.59.39';
 const CACHE = 'gn-app-' + VERSION;
 
 const ASSETS = [
@@ -51,6 +51,9 @@ const ASSETS = [
   './js/textexport.js',
   './js/aiedit.js',
   './js/sync.js',
+  './js/cloud.js',
+  './js/cloudmerge.js',
+  './js/gdrive.js',
   './js/transpose.js',
   './js/tuner.js',
   './js/setlists.js',
