@@ -37,12 +37,16 @@ export function setupPlayAids({ view, main, nav, jump, isViewing, tapNext, jumpO
       const r = sec.getBoundingClientRect();
       const col = sec.closest('.sv-colscroll');
       const at = col ? col.getBoundingClientRect().top + 1 : line; // in Spalten klebt der Name oben an der Spalte
-      const stuck = r.top < at - 2 && r.bottom > at + head.offsetHeight;
+      // Songtext als eigene Spalte (scrollt für sich): Schatten, sobald er gescrollt ist
+      const own = sec.classList.contains('sv-lyrics') && sec.scrollHeight > sec.clientHeight + 1 && getComputedStyle(sec).overflowY !== 'visible';
+      const stuck = own ? sec.scrollTop > 2 : r.top < at - 2 && r.bottom > at + head.offsetHeight;
       head.classList.toggle('stuck', stuck);
       if (stuck) head.style.setProperty('--sec-prog', Math.min(1, (at - r.top) / Math.max(1, r.height - head.offsetHeight)).toFixed(3));
     }
   }
   view.addEventListener('scroll', () => { if (!stuckRaf) stuckRaf = requestAnimationFrame(markStuck); }, { passive: true });
+  // Auch eigene Scroller (Songtext daneben) melden sich – sonst stimmte der Schatten nur zufällig
+  main.addEventListener('scroll', (e) => { if (e.target.classList?.contains('sv-lyrics') && !stuckRaf) stuckRaf = requestAnimationFrame(markStuck); }, { capture: true, passive: true });
   // Nach Song-Reihenfolge (in zwei Spalten weicht die Reihenfolge im Dokument davon ab)
   const secEls = () => [...main.querySelectorAll('.sv-sec')].sort((a, b) => a.dataset.idx - b.dataset.idx);
   main.addEventListener('click', (e) => { if (isViewing()) pickGrips(e.target.closest('.sv-sec')); });

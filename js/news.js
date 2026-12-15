@@ -6,6 +6,7 @@ import { h, sheet, icon } from './ui.js';
 
 export const NEWS = [
   { v: '1.59', date: tr("Dezember 2026"), title: tr("QR-Sync & Handbuch"), items: [
+    tr("Der Schatten unter „Songtext“ erscheint jetzt zuverlässig, sobald du den Songtext scrollst, und verschwindet ganz oben wieder – genau wie bei den Abschnittsnamen."),
     tr("Mit Songtext daneben stehen die Griffe am PC jetzt klein oben im Songtext und bleiben dort beim Scrollen stehen. Die Abschnitte links haben wieder die ganze Breite, gut für lange Tabs."),
     tr("Mit Songtext daneben sieht die Song-Ansicht am PC jetzt genauso aus wie ohne: Notizen über den Abschnitten (beim Scrollen ausgeblendet), Griffe als schmale Spalte zwischen Abschnitten und Songtext."),
     tr("Am PC sind die Griffbilder rechts etwas kleiner und bleiben gleich groß, egal welche App-Größe eingestellt ist (Griffgröße unter Darstellung wirkt weiter)."),
