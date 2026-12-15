@@ -1947,6 +1947,8 @@
   /* Kopfleiste bleibt rund (Pillen) – passend zur Abschnittsleiste unten (Wunsch von Mads, 1.59.49) */
   /* Ausnahme: „Bearbeiten“/„Fertig“ als Text-Knopf mit Ecken wie die übrigen Knöpfe (1.59.50) */
   .nav-edit, .nav-done { border-radius: var(--r-ctl) !important; }
+  /* PC: Schnellfilter rechtsbündig direkt unter dem Suchfeld (1.59.53) */
+  @media (min-width: 1000px) { .library-view .kw-pills { justify-content: flex-end; margin-top: 0; } }
   /* Regel (1.59.51): Text-Knöpfe und Textfelder mit Ecken, reine Symbol-Knöpfe und Schalter bleiben rund */
   .glass-btn.text, .lib-nav .search, .float-bar .search { border-radius: var(--r-ctl) !important; }
   .seg:not(.view-seg), .look-card .seg { border-radius: var(--r-ctl); }

@@ -1962,4 +1962,5 @@ export default {
   "Die Knöpfe oben sind wieder rund, passend zur Abschnittsleiste unten. Die Trennlinien in Menüs lassen jetzt links und rechts Platz.": "The top buttons are round again, matching the section bar at the bottom. Menu dividers now leave space on the left and right.",
   "Einheitliche Regel für Knöpfe: Knöpfe mit Text (z. B. „Neuer Song“, „Bearbeiten“, Suche, Auswahlfelder in den Einstellungen) haben Ecken, reine Symbol-Knöpfe und Schalter bleiben rund.": "One rule for buttons: buttons with text (e.g. “New song”, “Edit”, search, choices in Settings) have corners; icon-only buttons and switches stay round.",
   "Schwarze Knöpfe (z. B. „Aktualisieren“, „Neuer Song“) haben keinen Schatten mehr.": "Black buttons (e.g. “Update”, “New song”) no longer have a shadow.",
+  "Am PC stehen die Schnellfilter (Gitarre, Ukulele, Capo …) jetzt rechts direkt unter dem Suchfeld.": "On desktop, the quick filters (guitar, ukulele, capo …) now sit on the right, directly below the search field.",
 };
