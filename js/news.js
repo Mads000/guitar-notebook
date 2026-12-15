@@ -6,6 +6,7 @@ import { h, sheet, icon } from './ui.js';
 
 export const NEWS = [
   { v: '1.59', date: tr("Dezember 2026"), title: tr("QR-Sync & Handbuch"), items: [
+    tr("Einheitliche Regel für Knöpfe: Knöpfe mit Text (z. B. „Neuer Song“, „Bearbeiten“, Suche, Auswahlfelder in den Einstellungen) haben Ecken, reine Symbol-Knöpfe und Schalter bleiben rund."),
     tr("Die Knöpfe oben sind wieder rund, passend zur Abschnittsleiste unten. Die Trennlinien in Menüs lassen jetzt links und rechts Platz."),
     tr("Auch die Schildchen unter dem Songtitel (Instrument, Künstler, Capo) passen jetzt mit ihren Ecken zu den Knöpfen."),
     tr("Eigene Knöpfe: Alle Knöpfe haben jetzt die gleichen, leicht abgerundeten Ecken, der Hauptknopf einen kleinen versetzten Schatten. Menüs haben feine Trennlinien, und die Akkorde sind etwas schmaler gesetzt."),

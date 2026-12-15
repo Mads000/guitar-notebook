@@ -1948,6 +1948,11 @@
   /* Kopfleiste bleibt rund (Pillen) – passend zur Abschnittsleiste unten (Wunsch von Mads, 1.59.49) */
   /* Ausnahme: „Bearbeiten“/„Fertig“ als Text-Knopf mit Ecken wie die übrigen Knöpfe (1.59.50) */
   .nav-edit, .nav-done { border-radius: var(--r-ctl) !important; }
+  /* Regel (1.59.51): Text-Knöpfe und Textfelder mit Ecken, reine Symbol-Knöpfe und Schalter bleiben rund */
+  .glass-btn.text, .lib-nav .search, .float-bar .search { border-radius: var(--r-ctl) !important; }
+  .glass-btn.new-song { box-shadow: var(--ctl-stamp) !important; }
+  .seg:not(.view-seg), .look-card .seg { border-radius: var(--r-ctl); }
+  .seg:not(.view-seg) .seg-btn, .seg:not(.view-seg) .sel-indicator, .look-card .seg-btn, .look-card .seg .sel-indicator { border-radius: 9px; }
   /* Chips/Schildchen (Instrument, Künstler, Capo, Filter, „Beispiel“): gleiche Familie, kleinere Ecken */
   --r-chip: 8px;
   .sv-pill, .pill, .pe-quick .pill, .badge { border-radius: var(--r-chip); }
