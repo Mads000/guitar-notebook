@@ -274,7 +274,7 @@
    Die Abschnitte bekommen links die ganze Breite, Griffbilder (und Notizen) stehen rechts in einer Box,
    die so hoch ist wie Kopf und Spalten zusammen und bei vielen Griffen für sich scrollt. */
 @media (min-width: 1100px) and (hover: hover) {
-  :root[data-design="sorell"][data-design] .view.cols-fixed:not(.cols-quer):not(.lyr-side) .song-view:not(.has-lyrics):has(> .sv-top) { display: grid; grid-template-columns: minmax(0, 720px) clamp(236px, 17vw, 272px); justify-content: center; column-gap: 20px; row-gap: 0; align-items: start; }
+  :root[data-design="sorell"][data-design] .view.cols-fixed:not(.cols-quer):not(.lyr-side) .song-view:not(.has-lyrics):has(> .sv-top) { display: grid; grid-template-columns: minmax(0, 1fr) clamp(236px, 17vw, 272px); column-gap: 20px; row-gap: 0; align-items: start; }
   :root[data-design="sorell"][data-design] .view.cols-fixed:not(.cols-quer):not(.lyr-side) .song-view:not(.has-lyrics):has(> .sv-top) > * { grid-column: 1; min-width: 0; }
   :root[data-design="sorell"][data-design] .view.cols-fixed:not(.cols-quer):not(.lyr-side) .song-view:not(.has-lyrics) > .sv-top { grid-column: 2; grid-row: 1 / span 40; align-self: stretch; contain: size; display: flex; flex-direction: column; gap: 12px; margin: 0; overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: thin; }
   :root[data-design="sorell"][data-design] .view.cols-fixed:not(.cols-quer):not(.lyr-side) .song-view:not(.has-lyrics) > .sv-top > * { flex: none; width: auto; max-width: none; margin: 0; }
@@ -286,6 +286,8 @@
   :root[data-design="sorell"][data-design] .view.cols-fixed:not(.cols-quer):not(.lyr-side) .song-view:not(.has-lyrics) > .sv-top .sv-chords { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(var(--rail-w, 999px), 45%), 1fr)); justify-items: center; gap: 8px 6px; padding: 0; max-height: none; overflow: visible; }
   :root[data-design="sorell"][data-design] .view.cols-fixed:not(.cols-quer):not(.lyr-side) .song-view:not(.has-lyrics) > .sv-top .chord-card.mini { width: min(100%, var(--rail-w, calc(56px * var(--cs, 1) * var(--dw, 1)))) !important; max-width: 100%; }
   :root[data-design="sorell"][data-design] .view.cols-fixed:not(.cols-quer):not(.lyr-side) .song-view:not(.has-lyrics) > .sv-top .chord-missing { width: min(100%, var(--rail-w, calc(56px * var(--cs, 1)))) !important; }
+  /* Abschnitte volle Breite, nur der Inhalt (Akkorde, Text) etwas kleiner */
+  :root[data-design="sorell"][data-design] .view.cols-fixed:not(.cols-quer):not(.lyr-side) .song-view:not(.has-lyrics):has(> .sv-top) .sv-sec { zoom: 0.9; }
   /* Eine Spalte Abschnitte darf jetzt die ganze Breite links nutzen */
   :root[data-design="sorell"][data-design] .view.cols-fixed:not(.cols-quer):not(.lyr-side) .song-view:not(.has-lyrics):has(> .sv-top) .sv-secs.cols > .sv-colscroll:only-child { max-width: none; }
 }

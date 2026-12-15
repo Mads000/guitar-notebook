@@ -238,20 +238,22 @@ function fitRail(top) {
   const fit = () => {
     const box = top.querySelector('.sv-chords');
     if (!box || !top.clientHeight) return;
+    if (seen.startsWith(`${top.clientWidth}:${top.clientHeight}:`) && top.scrollHeight <= top.clientHeight + 1) return;
     top.style.removeProperty('--rail-w');
     let w = box.firstElementChild?.offsetWidth || 0;
     while (w > 34 && top.scrollHeight > top.clientHeight + 1) {
       w -= 2;
       top.style.setProperty('--rail-w', `${w}px`);
     }
-    seen = `${top.clientWidth}:${top.clientHeight}`;
+    seen = `${top.clientWidth}:${top.clientHeight}:`;
   };
   if (typeof ResizeObserver === 'function') {
     const ro = new ResizeObserver(() => {
       if (!top.isConnected) { ro.disconnect(); return; }
-      if (`${top.clientWidth}:${top.clientHeight}` !== seen) fit();
+      fit();
     });
     ro.observe(top);
+    requestAnimationFrame(() => { const box = top.querySelector('.sv-chords'); if (box) ro.observe(box); });
   }
 }
 

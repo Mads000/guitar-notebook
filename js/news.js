@@ -6,6 +6,7 @@ import { h, sheet, icon } from './ui.js';
 
 export const NEWS = [
   { v: '1.59', date: tr("Dezember 2026"), title: tr("QR-Sync & Handbuch"), items: [
+    tr("Am PC haben die Abschnitte wieder die volle Breite, nur ihr Inhalt ist etwas kleiner. Der letzte Griff rechts wird nicht mehr abgeschnitten."),
     tr("Am PC wirkt „App-Größe“ (Einstellungen → Darstellung) jetzt wirklich und steht standardmäßig auf 80 %, damit mehr ins Fenster passt."),
     tr("Am PC stehen die Notizen rechts jetzt über den Griffbildern, und die Griffe werden so groß gezeigt, dass alle ohne Scrollen hineinpassen."),
     tr("Am PC: Die Griffbilder rechts stehen immer zu zweit nebeneinander und laufen nicht mehr in die Notizen, auch wenn sie fixiert sind. Die Abschnitte links sind schmaler."),
