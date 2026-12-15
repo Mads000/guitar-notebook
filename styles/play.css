@@ -125,12 +125,12 @@
 .song-view .sv-chords, .sv-chords-wrap:not(.pinned) .sv-chords { -webkit-mask-image: none !important; mask-image: none !important; }
 .sv-chords, .chord-strip { touch-action: pan-x pan-y; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; }
 .sv-chords-wrap:not(.pinned), .chord-strip-wrap { position: relative; }
-.sv-chords-wrap:not(.pinned).more-right::after, .chord-strip-wrap.more-right::after { content: ""; position: absolute; top: 0; bottom: 0; right: 0; width: 28px; border-radius: 0 inherit inherit 0; pointer-events: none; background: linear-gradient(90deg, transparent, var(--surface, var(--paper, #fff))); }
+.sv-chords-wrap:not(.pinned).more-right::after, .chord-strip-wrap.more-right::after { content: ""; position: absolute; top: 0; bottom: 0; right: var(--fade-r, 0px); width: 44px; border-radius: 0 inherit inherit 0; pointer-events: none; background: linear-gradient(90deg, transparent, var(--surface, var(--paper, #fff))); }
 @media (hover: hover) and (pointer: fine) {
   .sv-chords, .chord-strip { cursor: grab; }
   .sv-chords.dragging, .chord-strip.dragging { cursor: grabbing; user-select: none; }
 }
-:root[data-design="sorell"] .sv-chords-wrap:not(.pinned):has(> .sv-pin).more-right::after { right: 38px; border-radius: 0; }
+:root[data-design="sorell"] .sv-chords-wrap:not(.pinned):has(> .sv-pin).more-right::after { border-radius: 0; }
 
 /* Songtext-Spalte: während die Seite hereinfährt unsichtbar, danach weich einblenden (kein Springen) */
 .view.lyr-side .song-view > .sv-lyrics { transition: opacity 0.18s ease; }

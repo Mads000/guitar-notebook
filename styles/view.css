@@ -194,14 +194,14 @@
 /* ---------- Editor & Ansicht als Karten (wie die Startseite) ---------- */
 /* Abschnittsfarben je Typ – bewusst abgeschwächt (halb Farbe, halb Grau der Nebentexte) */
 :root {
-  --k-verse: #2e8b7a; --k-chorus: #c8742a; --k-pre: #b39125; --k-bridge: #7d62c9; --k-intro: #5f7fa6; --k-solo: #c4504c;
+  --k-verse: #2e8b7a; --k-chorus: #c8742a; --k-pre: #c0266d; --k-bridge: #7d62c9; --k-intro: #5f7fa6; --k-solo: #c4504c;
 }
 :root[data-theme="dark"] {
-  --k-verse: #5cc2ad; --k-chorus: #eba15c; --k-pre: #d9bd5a; --k-bridge: #a891ec; --k-intro: #8fb0d8; --k-solo: #ec837d;
+  --k-verse: #5cc2ad; --k-chorus: #eba15c; --k-pre: #f472b6; --k-bridge: #a891ec; --k-intro: #8fb0d8; --k-solo: #ec837d;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --k-verse: #5cc2ad; --k-chorus: #eba15c; --k-pre: #d9bd5a; --k-bridge: #a891ec; --k-intro: #8fb0d8; --k-solo: #ec837d;
+    --k-verse: #5cc2ad; --k-chorus: #eba15c; --k-pre: #f472b6; --k-bridge: #a891ec; --k-intro: #8fb0d8; --k-solo: #ec837d;
   }
 }
 .editor .sec, .song-view .sv-sec { --k: var(--text-2); --sec: var(--k); --sec: color-mix(in srgb, var(--k) 62%, var(--text)); }

@@ -71,14 +71,14 @@ export function openMetronome({ host = document.body, bpm, timeSig } = {}) {
   };
   const setTempo = (v) => { tempo = clampBpm(v); draw(); };
 
-  // Gedrückt halten ändert das Tempo fortlaufend
+  // Gedrückt halten ändert das Tempo fortlaufend. Der Klick beim Loslassen danach zählt nicht noch einmal.
   const stepBtn = (label, aria, d) => {
-    let hold = 0, rep = 0;
+    let hold = 0, rep = 0, held = false;
     const end = () => { clearTimeout(hold); clearInterval(rep); };
     return h('button', {
       class: 'tp-btn', 'aria-label': aria,
-      onClick: () => setTempo(tempo + d),
-      onPointerdown: () => { hold = setTimeout(() => { rep = setInterval(() => setTempo(tempo + d * 2), 90); }, 380); },
+      onClick: (e) => { if (held && e.detail !== 0) { held = false; return; } setTempo(tempo + d); }, // detail 0 = Tastatur
+      onPointerdown: () => { held = false; hold = setTimeout(() => { held = true; rep = setInterval(() => setTempo(tempo + d * 2), 90); }, 380); },
       onPointerup: end, onPointercancel: end, onPointerleave: end,
     }, label);
   };

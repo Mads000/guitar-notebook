@@ -53,7 +53,7 @@
   --sec-verse: #0F766E;  --sec-verse-tint: rgba(15, 118, 110, 0.07);  --sec-verse-ink: #0B5E57;
   --sec-chorus: #B45309; --sec-chorus-tint: rgba(180, 83, 9, 0.07);   --sec-chorus-ink: #8F4207;
   --sec-outro: #5B6478;  --sec-outro-tint: rgba(91, 100, 120, 0.07);  --sec-outro-ink: #474F60;
-  --sec-pre: #A16207;    --sec-pre-tint: rgba(161, 98, 7, 0.07);      --sec-pre-ink: #7F4D05;
+  --sec-pre: #C0266D;    --sec-pre-tint: rgba(192, 38, 109, 0.07);    --sec-pre-ink: #9A1E57;
   --sec-bridge: #6D4FC2; --sec-bridge-tint: rgba(109, 79, 194, 0.07); --sec-bridge-ink: #563C9F;
   --sec-solo: #B83A36;   --sec-solo-tint: rgba(184, 58, 54, 0.07);    --sec-solo-ink: #952C29;
 
@@ -147,7 +147,7 @@
   --sec-verse: #2DD4BF;  --sec-verse-tint: rgba(45, 212, 191, 0.10);  --sec-verse-ink: #2DD4BF;
   --sec-chorus: #F59E0B; --sec-chorus-tint: rgba(245, 158, 11, 0.11); --sec-chorus-ink: #F59E0B;
   --sec-outro: #A5B0C8;  --sec-outro-tint: rgba(165, 176, 200, 0.11); --sec-outro-ink: #A5B0C8;
-  --sec-pre: #E3C04F;    --sec-pre-tint: rgba(227, 192, 79, 0.11);    --sec-pre-ink: #E3C04F;
+  --sec-pre: #F472B6;    --sec-pre-tint: rgba(244, 114, 182, 0.11);   --sec-pre-ink: #F472B6;
   --sec-bridge: #A891EC; --sec-bridge-tint: rgba(168, 145, 236, 0.11); --sec-bridge-ink: #A891EC;
   --sec-solo: #EC837D;   --sec-solo-tint: rgba(236, 131, 125, 0.11);  --sec-solo-ink: #EC837D;
   }
@@ -164,7 +164,7 @@
   --sec-verse: #2DD4BF;  --sec-verse-tint: rgba(45, 212, 191, 0.10);  --sec-verse-ink: #2DD4BF;
   --sec-chorus: #F59E0B; --sec-chorus-tint: rgba(245, 158, 11, 0.11); --sec-chorus-ink: #F59E0B;
   --sec-outro: #A5B0C8;  --sec-outro-tint: rgba(165, 176, 200, 0.11); --sec-outro-ink: #A5B0C8;
-  --sec-pre: #E3C04F;    --sec-pre-tint: rgba(227, 192, 79, 0.11);    --sec-pre-ink: #E3C04F;
+  --sec-pre: #F472B6;    --sec-pre-tint: rgba(244, 114, 182, 0.11);   --sec-pre-ink: #F472B6;
   --sec-bridge: #A891EC; --sec-bridge-tint: rgba(168, 145, 236, 0.11); --sec-bridge-ink: #A891EC;
   --sec-solo: #EC837D;   --sec-solo-tint: rgba(236, 131, 125, 0.11);  --sec-solo-ink: #EC837D;
 }

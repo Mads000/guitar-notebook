@@ -43,7 +43,7 @@ export function buildSamples() {
   const songs = [], tabs = [], grips = [];
 
   const a = newSong('Backseat');
-  Object.assign(a, { artist: 'Boywithuke', capo: 2, sample: true });
+  Object.assign(a, { artist: 'BoyWithUke', capo: 2, sample: true });
   a.sections = [
     section('Verse', [chords([['Am', 'DD D'], ['E7', 'DD D'], ['0', '2 1 Saite offen'], ['F', 'DD D'], ['F', 'DDD'], ['C', 'DDD']])]),
     section('Chorus', [
@@ -63,7 +63,7 @@ export function buildSamples() {
   b.sections = [
     section('Intro', [note('C und Fmaj7 im Wechsel spielen.'), chords(['C', 'Fmaj7'], { repeat: 2 })]),
     section('Verse 1 & 2', [note('C/B ist ein Bassdurchgang von C nach Am (2. Bund A-Saite).'), chords(verse, { repeat: 2 })]),
-    section('Pre-Chorus', [note('Erklärter Akkord vor Am: G-Grip 1 Bund höher geschoben + 3. Saite im 4. Bund.'),
+    section('Pre-Chorus', [note('G#dim vor Am: D- und H-Saite offen, G-Saite im 1. Bund, hohe E-Saite im 4. Bund.'),
       chords(['F', 'Fm', 'C', 'F', 'Fm', 'C', 'F', 'Fm', 'C', 'G', 'G#dim', 'Am', 'G', 'Fmaj7'])]),
     section('Chorus', [note('Akkorde wie in der Strophe.'), chords(verse, { repeat: 2 })]),
     section('Instrumental', [note('Instrumental-Part in der Mitte.'), chords(['F', 'Fm', 'C', 'F', 'Fm', 'C', 'G', 'G#dim', 'Am', 'G', 'Fmaj7'])]),
@@ -75,7 +75,7 @@ export function buildSamples() {
   songs.push(b);
 
   const c = newSong('Heart of Ice', 'ukulele');
-  Object.assign(c, { artist: 'Boywithuke', capo: 1, sample: true });
+  Object.assign(c, { artist: 'BoyWithUke', capo: 1, sample: true });
   c.sections = [
     section('Verse', [chords([['Abm', 'DDX D – Pause'], ['Gb', 'DDX D – Pause'], ['E', 'DDX D – Pause'], ['B', 'DDX D'], ['Eb', 'DDX D']])]),
     section('Chorus', [chords([['E', 'DDX U ×2'], ['B', 'DDX U ×2'], ['Eb', 'DDX U ×2'], ['Abm', 'DDX U'], ['Gb', 'DDX U']])]),

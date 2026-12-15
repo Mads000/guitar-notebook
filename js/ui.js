@@ -914,8 +914,15 @@ try {
 // (für einen weichen Rand per CSS, statt mask-image auf der Leiste – das bremst das Wischen auf dem iPhone aus).
 export function scrollX(el) {
   const edge = () => el.parentElement?.classList.toggle('more-right', el.scrollLeft + el.clientWidth < el.scrollWidth - 2);
+  // Der Verlauf beginnt genau am rechten Rand der Leiste (rechts daneben kann z. B. der Pin-Knopf sitzen).
+  // Nur beim Start und bei Größenänderung messen, nicht beim Wischen.
+  const fadeAt = () => {
+    const p = el.parentElement;
+    if (p) p.style.setProperty('--fade-r', `${Math.max(0, Math.round(p.getBoundingClientRect().right - el.getBoundingClientRect().right))}px`);
+  };
   el.addEventListener('scroll', edge, { passive: true });
-  requestAnimationFrame(edge);
+  requestAnimationFrame(() => { edge(); fadeAt(); });
+  if (typeof ResizeObserver === 'function') new ResizeObserver(() => { edge(); fadeAt(); }).observe(el);
   el.addEventListener('wheel', (e) => {
     if (el.scrollWidth <= el.clientWidth + 1 || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
     const max = el.scrollWidth - el.clientWidth;

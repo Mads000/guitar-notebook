@@ -3,7 +3,7 @@ import { tr } from './i18n.js';
 import * as db from './storage.js';
 import { isSorell, longPress, removeAnimated, slideSel, wideMode, note, sx, scrollX } from './ui.js';
 import { h, fill, icon, sheet, actionSheet, popMenu, haptic, anyOverlayOpen, ask, confirmDialog, alertDialog, toast, autogrow, stepper, formRow, saveIndicator, offerFile, clone, fullDate, segmented, dragSort, toggle, deviceScale, chordLayoutOf } from './ui.js';
-import { SECTION_PRESETS, INSTRUMENTS, TIME_SIGS, newSection, newBlock, newChordItem, cloneBlock, touch, trashWithUndo, metaParts, songChordItems, uid, now, instrumentOf, stringsOf, defaultTuning, onTouch, sectionKind, sectionShort, listVersions, createVersion, versionLabel, versionKey } from './songs.js';
+import { SECTION_PRESETS, INSTRUMENTS, TIME_SIGS, newSection, newBlock, newChordItem, cloneBlock, touch, trashWithUndo, metaParts, songChordItems, uid, now, instrumentOf, stringsOf, defaultTuning, onTouch, sectionKind, sectionShorts, listVersions, createVersion, versionLabel, versionKey } from './songs.js';
 import { openTagEditor } from './tags.js';
 import { progressionView, progressionEditor } from './progression.js';
 import { strumView, openStrumEditor } from './strumming.js';
@@ -172,10 +172,11 @@ export async function showEditor(song, { mount, goHome, setlist = null, sidebar 
     const songBtn = (dir) => { const go = dir < 0 ? setlist.prev : setlist.next; return h('button', { class: 'sj-btn sj-song', 'aria-label': dir < 0 ? tr("Voriger Song") : tr("Nächster Song"), disabled: !go, onClick: () => go() }, icon(dir < 0 ? 'prevSong' : 'nextSong')); };
     if (secs) {
       jumpShown = -1;
+      const shorts = sectionShorts(song.sections.map((sec) => sec.name));
       fill(sjChips,
         setlist && h('span', { class: 'sj-pos', 'aria-label': tr("Song {0} von {1}", setlist.pos + 1, setlist.total) }, `${setlist.pos + 1}/${setlist.total}`),
         song.sections.map((sec, i) => h('button', { class: 'sj-chip', 'data-i': i, 'data-kind': sectionKind(sec.name) || null, 'aria-label': sec.name, onClick: () => { haptic(); jumpTo(i); } },
-          h('span', { class: 'sj-l' }, sec.name), h('span', { class: 'sj-s' }, sectionShort(sec.name, i)))));
+          h('span', { class: 'sj-l' }, sec.name), h('span', { class: 'sj-s' }, shorts[i]))));
     }
     fill(jump,
       setlist && songBtn(-1),

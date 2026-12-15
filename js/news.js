@@ -6,6 +6,7 @@ import { h, sheet, icon } from './ui.js';
 
 export const NEWS = [
   { v: '1.59', date: tr("Dezember 2026"), title: tr("QR-Sync & Handbuch"), items: [
+    tr("Kleinigkeiten beim Spielen: In der Abschnittsleiste haben verschiedene Abschnitte nie mehr dasselbe Kürzel (z. B. „Int“ für Intro und „Ins“ für Instrumental statt zweimal „In“). Pre-Chorus ist jetzt pink und lässt sich so besser vom Chorus unterscheiden. Der weiche Rand an der Griffleiste sitzt genau am Ende, es schaut kein halber Griff mehr heraus. Metronom: Nach dem Gedrückthalten von + oder − kommt beim Loslassen kein zusätzlicher Schritt mehr dazu."),
     tr("Akkorde stehen jetzt standardmäßig untereinander, jeder Akkord auf einer eigenen Zeile mit Platz für Anschlag und Notiz. Wer sie lieber nebeneinander mag, stellt das unter Einstellungen → Darstellung → „Akkorde“ um."),
     tr("Teilen sieht besser aus: Song-Links zeigen in WhatsApp, iMessage & Co. ein Vorschaubild und einen kurzen Satz, was Plekto ist. Wer einen Link öffnet, liest oben kurz, woher die Songs kommen. Im PDF steht unten klein „Erstellt mit Plekto“."),
     tr("Griffe zum Abschnitt: Am Anfang ist nichts mehr ausgegraut. Erst wenn du in einen Abschnitt tippst oder über die Abschnittsleiste hinspringst, werden die Griffe blasser, die dieser Abschnitt nicht braucht."),

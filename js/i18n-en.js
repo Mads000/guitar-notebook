@@ -670,7 +670,7 @@ export default {
   "Ergebnis erscheint hier.": "Result appears here.",
   "Erkannt aus den Akkorden des Songs.": "Recognised from the song's chords.",
   "Erkennung nicht gut? Mit KI ordnen": "Recognition not good? Sort with AI",
-  "Erklärter Akkord vor Am: G-Grip 1 Bund höher geschoben + 3. Saite im 4. Bund.": "Chord explained before Am: G shape moved up 1 fret + 3rd string at the 4th fret.",
+  "G#dim vor Am: D- und H-Saite offen, G-Saite im 1. Bund, hohe E-Saite im 4. Bund.": "G#dim before Am: D and B strings open, G string at the 1st fret, high E string at the 4th fret.",
   "Erscheinungsbild": "Appearance",
   "Ersetzen fehlgeschlagen": "Replacing failed",
   "Erst „Mit KI auswerten“.": "“Analyse with AI” first.",
@@ -1831,4 +1831,5 @@ export default {
   "Erstellt mit Plekto": "Made with Plekto",
   "Teilen sieht besser aus: Song-Links zeigen in WhatsApp, iMessage & Co. ein Vorschaubild und einen kurzen Satz, was Plekto ist. Wer einen Link öffnet, liest oben kurz, woher die Songs kommen. Im PDF steht unten klein „Erstellt mit Plekto“.": "Nicer sharing: song links now show a preview image in WhatsApp, iMessage and others, plus a short line about what Plekto is. Whoever opens a link sees a short note at the top about where the songs come from. PDFs say “Made with Plekto” in small print at the bottom.",
   "Akkorde stehen jetzt standardmäßig untereinander, jeder Akkord auf einer eigenen Zeile mit Platz für Anschlag und Notiz. Wer sie lieber nebeneinander mag, stellt das unter Einstellungen → Darstellung → „Akkorde“ um.": "Chords are now listed one below the other by default, each on its own line with room for strumming and a note. If you prefer them side by side, switch under Settings → Display → “Chords”.",
+  "Kleinigkeiten beim Spielen: In der Abschnittsleiste haben verschiedene Abschnitte nie mehr dasselbe Kürzel (z. B. „Int“ für Intro und „Ins“ für Instrumental statt zweimal „In“). Pre-Chorus ist jetzt pink und lässt sich so besser vom Chorus unterscheiden. Der weiche Rand an der Griffleiste sitzt genau am Ende, es schaut kein halber Griff mehr heraus. Metronom: Nach dem Gedrückthalten von + oder − kommt beim Loslassen kein zusätzlicher Schritt mehr dazu.": "Small things while playing: in the section bar, different sections never share the same abbreviation any more (e.g. “Int” for Intro and “Ins” for Instrumental instead of “In” twice). Pre-Chorus is now pink, so it is easier to tell apart from Chorus. The soft edge of the chord strip sits exactly at the end, no half chord peeks out any more. Metronome: after holding + or −, releasing no longer adds an extra step.",
 };

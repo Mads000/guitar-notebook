@@ -58,13 +58,34 @@ export function sectionKind(name) {
 }
 
 // Kürzel für die Abschnittsleiste: „Strophe 2“ → „St2“, „Chorus x2“ → „Ch“, „Pre-Chorus“ → „PC“, „Teil B“ → „TeB“
-export function sectionShort(name, i = 0) {
+export function sectionShort(name, i = 0, len = 2) {
   const clean = String(name || '').trim().replace(/\s*[x×]\s*\d+$/i, '');
   const m = clean.match(/^(.*\S)\s+(\d+|[A-Z])$/) || clean.match(/^(.*\D)(\d+)$/);
   const words = (m ? m[1] : clean).split(/[\s\-–/]+/).filter(Boolean);
   if (!words.length) return m ? m[2] : String(i + 1);
-  const base = words.length > 1 ? words.slice(0, 3).map((w) => Array.from(w)[0].toUpperCase()).join('') : Array.from(words[0]).slice(0, 2).join('');
+  const base = words.length > 1 ? words.slice(0, 3).map((w) => Array.from(w)[0].toUpperCase()).join('') : Array.from(words[0]).slice(0, len).join('');
   return base.charAt(0).toUpperCase() + base.slice(1) + (m ? m[2] : '');
+}
+
+// Kürzel für alle Abschnitte eines Songs: Verschiedene Namen bekommen nie dasselbe Kürzel
+// („Intro“ und „Instrumental“ → „Int“ und „Ins“). Gleiche Namen (zweimal „Chorus“) behalten dasselbe.
+export function sectionShorts(names) {
+  const key = (n) => String(n || '').trim().replace(/\s*[x×]\s*\d+$/i, '').toLowerCase();
+  const len = names.map(() => 2);
+  const out = names.map((n, i) => sectionShort(n, i));
+  const clashes = () => out.map((s, i) => out.some((t, j) => j !== i && t.toLowerCase() === s.toLowerCase() && key(names[j]) !== key(names[i])));
+  for (let round = 0; round < 6; round++) {
+    let changed = false;
+    clashes().forEach((c, i) => {
+      if (!c) return;
+      const next = sectionShort(names[i], i, len[i] + 1);
+      if (next !== out[i]) { len[i]++; out[i] = next; changed = true; }
+    });
+    if (!changed) break;
+  }
+  // Was sich so nicht trennen lässt (z. B. „Teil A“ und „Teil-A“), bekommt die Nummer dazu
+  const left = clashes();
+  return out.map((s, i) => (left[i] ? s + (i + 1) : s));
 }
 
 export const newSection =(name = tr("Verse")) => ({ id: uid(), name, blocks: [] });
