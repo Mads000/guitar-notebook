@@ -232,6 +232,29 @@ function fitPinned(wrap) {
   return wrap;
 }
 
+// PC-Griffspalte: Griffe so weit verkleinern, dass alle ohne Scrollen hineinpassen (kleinere Griffe → mehr pro Reihe)
+function fitRail(top) {
+  let seen = '';
+  const fit = () => {
+    const box = top.querySelector('.sv-chords');
+    if (!box || !top.clientHeight) return;
+    top.style.removeProperty('--rail-w');
+    let w = box.firstElementChild?.offsetWidth || 0;
+    while (w > 34 && top.scrollHeight > top.clientHeight + 1) {
+      w -= 2;
+      top.style.setProperty('--rail-w', `${w}px`);
+    }
+    seen = `${top.clientWidth}:${top.clientHeight}`;
+  };
+  if (typeof ResizeObserver === 'function') {
+    const ro = new ResizeObserver(() => {
+      if (!top.isConnected) { ro.disconnect(); return; }
+      if (`${top.clientWidth}:${top.clientHeight}` !== seen) fit();
+    });
+    ro.observe(top);
+  }
+}
+
 // scale: gewählte Textgröße (Tabs wachsen mit). onMissing(name): Griff anlegen. notice: Hinweis über dem Song.
 // extra: Zeile unter dem Kopf (Versionen, Schlagworte)
 export function songView(song, tabs, { tapScroll = false, media, pinned = false, onPin, scale = 1, onMissing = null, notice = null, extra = null } = {}) {
@@ -340,6 +363,7 @@ export function songView(song, tabs, { tapScroll = false, media, pinned = false,
   const top = (pinned && !pcSide) || !isSorell() ? [chordBar, notes]
     : (chordBar || notes) && h('div', { class: 'sv-top' }, chordBar,
       notes && h('section', { class: 'sv-notes-card', 'aria-label': tr("Notizen") }, h('div', { class: 'sv-notes-cap' }, tr("Notizen")), notes));
+  if (pcSide && top && chordBar) fitRail(top);
 
   return h('div', { class: 'song-view' + (song.showLyrics ? ' has-lyrics' : ''), onClick: onTap },
     h('header', { class: 'sv-head' },
