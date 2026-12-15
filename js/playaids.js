@@ -189,6 +189,9 @@ export function setupPlayAids({ view, main, nav, jump, isViewing, tapNext, jumpO
       const top = box.getBoundingClientRect().top - view.getBoundingClientRect().top;
       const h = Math.max(140, view.clientHeight - top - bottom);
       view.style.setProperty('--cols-h', `${h}px`);
+      // PC-Griffspalte rechts: genau bis zum Fensterrand, nie darüber hinaus (sonst nicht erreichbar)
+      const rail = main.querySelector('.song-view > .sv-top');
+      if (rail) view.style.setProperty('--rail-h', `${Math.max(140, Math.floor(view.clientHeight - (rail.getBoundingClientRect().top - view.getBoundingClientRect().top) - 12))}px`);
       // Songtext rechts: gleiche Ober- und Unterkante wie die Spalten (einheitlich über der Abschnittsleiste)
       if (main.querySelector('.song-view > .sv-lyrics')) {
         const t = Math.round(box.getBoundingClientRect().top);

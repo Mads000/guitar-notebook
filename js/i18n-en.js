@@ -1842,4 +1842,5 @@ export default {
   "Am PC laufen die Abschnitte bis zum unteren Fensterrand weiter, die Abschnittsleiste schwebt darüber.": "On a computer the sections now run down to the bottom edge of the window, with the section bar floating above them.",
   "Am PC beginnt die Griff-Box auf gleicher Höhe wie Notizen und Abschnitte. Die Notizen gleiten beim Scrollen weich weg, die Abschnitte wachsen fließend mit, und die Abschnittsleiste hat einen deutlicheren Schatten.": "On a computer the chord box now starts level with the notes and sections. The notes slide away smoothly while scrolling, the sections grow along fluidly, and the section bar has a clearer shadow.",
   "Abschnittsnamen, die beim Scrollen oben kleben, bekommen ihren Schatten und die Fortschrittslinie jetzt mit weichem Übergang.": "Section names that stick to the top while scrolling now fade their shadow and progress line in smoothly.",
+  "Am PC reicht die Griff-Box rechts bei jeder App-Größe genau bis zum Fensterrand, alle Griffe bleiben sichtbar.": "On a computer the chord box on the right now ends exactly at the window edge at every app size, so all chords stay visible.",
 };
