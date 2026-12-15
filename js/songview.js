@@ -388,6 +388,6 @@ export function songView(song, tabs, { tapScroll = false, media, pinned = false,
       secBody(paired(sec))))), !!song.showLyrics, { forced: song.cols || 0, hasWide: song.sections.some((x) => isWide(x)) }),
     !song.sections.length && h('p', { class: 'hint' }, sx(tr("Dieser Song hat noch keine Abschnitte. Wechsle zu „Bearbeiten“, um etwas hinzuzufügen."), tr("Noch keine Abschnitte."))),
     // Songtext nur auf Wunsch (Schalter in den Details), immer ganz unten unter allen Abschnitten
-    song.showLyrics && (() => { const p = lyricsPanel(song); if (lyrChords) { chordBar.classList.add('lyr-chords'); p.querySelector('.lyr-cap').append(chordBar); } return p; })(),
+    song.showLyrics && (() => { const p = lyricsPanel(song); if (lyrChords) { chordBar.classList.add('lyr-chords'); const cap = p.querySelector('.lyr-cap'); /* fixiert: im klebenden Kopf; sonst scrollen die Griffe mit weg und der Songtext hat den ganzen Platz */ if (pinned) cap.append(chordBar); else cap.after(chordBar); } return p; })(),
     media);
 }

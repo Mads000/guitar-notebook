@@ -215,6 +215,9 @@ export function setupPlayAids({ view, main, nav, jump, isViewing, tapNext, jumpO
       if (sv?.querySelector(':scope > .sv-notes-top')) {
         const off = col.scrollTop > 40 ? true : col.scrollTop <= 0 ? false : sv.classList.contains('notes-off');
         if (off !== sv.classList.contains('notes-off')) {
+          // Echte Höhe der Notizen, damit Ein- und Ausblenden gleichmäßig laufen (nicht nur am Ende sichtbar)
+          const nt = sv.querySelector(':scope > .sv-notes-top');
+          if (nt) sv.style.setProperty('--notes-h', `${nt.scrollHeight + 24}px`);
           sv.classList.toggle('notes-off', off);
           // Spaltenhöhe läuft mit der Animation der Notizen mit (kein Sprung am Ende)
           const end = performance.now() + 340;
