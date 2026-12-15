@@ -207,7 +207,13 @@ export function setupPlayAids({ view, main, nav, jump, isViewing, tapNext, jumpO
       const sv = main.querySelector('.song-view');
       if (sv?.querySelector(':scope > .sv-notes-top')) {
         const off = col.scrollTop > 40 ? true : col.scrollTop <= 0 ? false : sv.classList.contains('notes-off');
-        if (off !== sv.classList.contains('notes-off')) { sv.classList.toggle('notes-off', off); requestAnimationFrame(layoutCols); }
+        if (off !== sv.classList.contains('notes-off')) {
+          sv.classList.toggle('notes-off', off);
+          // Spaltenhöhe läuft mit der Animation der Notizen mit (kein Sprung am Ende)
+          const end = performance.now() + 340;
+          const step = () => { layoutCols(); if (performance.now() < end) requestAnimationFrame(step); };
+          requestAnimationFrame(step);
+        }
       }
       if (!stuckRaf) stuckRaf = requestAnimationFrame(markStuck);
       view.dispatchEvent(new Event('scroll')); // Abschnittsleiste unten aktualisieren

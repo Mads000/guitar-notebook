@@ -276,7 +276,7 @@
 @media (min-width: 1100px) and (hover: hover) {
   :root[data-design="sorell"][data-design] .view.cols-fixed:not(.cols-quer):not(.lyr-side) .song-view:not(.has-lyrics):has(> .sv-top) { display: grid; grid-template-columns: minmax(0, 1fr) clamp(236px, 17vw, 272px); column-gap: 20px; row-gap: 0; align-items: start; }
   :root[data-design="sorell"][data-design] .view.cols-fixed:not(.cols-quer):not(.lyr-side) .song-view:not(.has-lyrics):has(> .sv-top) > * { grid-column: 1; min-width: 0; }
-  :root[data-design="sorell"][data-design] .view.cols-fixed:not(.cols-quer):not(.lyr-side) .song-view:not(.has-lyrics) > .sv-top { grid-column: 2; grid-row: 1 / span 40; align-self: stretch; contain: size; display: flex; flex-direction: column; gap: 12px; margin: 0; overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: thin; }
+  :root[data-design="sorell"][data-design] .view.cols-fixed:not(.cols-quer):not(.lyr-side) .song-view:not(.has-lyrics) > .sv-top { grid-column: 2; grid-row: 2 / span 40; align-self: stretch; contain: size; display: flex; flex-direction: column; gap: 12px; margin: 0; overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: thin; }
   :root[data-design="sorell"][data-design] .view.cols-fixed:not(.cols-quer):not(.lyr-side) .song-view:not(.has-lyrics) > .sv-top > * { flex: none; width: auto; max-width: none; margin: 0; }
   :root[data-design="sorell"][data-design] .view.cols-fixed:not(.cols-quer):not(.lyr-side) .song-view:not(.has-lyrics) > .sv-top .sv-notes-card { order: -1; overflow-wrap: anywhere; box-sizing: border-box; width: 100%; min-width: 0; }
   :root[data-design="sorell"][data-design] .view.cols-fixed:not(.cols-quer):not(.lyr-side) .song-view:not(.has-lyrics) > .sv-top .sv-notes-card * { min-width: 0; max-width: 100%; }
@@ -286,9 +286,12 @@
   :root[data-design="sorell"][data-design] .view.cols-fixed:not(.cols-quer):not(.lyr-side) .song-view:not(.has-lyrics) > .sv-top .sv-chords { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(var(--rail-w, 999px), 45%), 1fr)); justify-items: center; gap: 8px 6px; padding: 0; max-height: none; overflow: visible; }
   :root[data-design="sorell"][data-design] .view.cols-fixed:not(.cols-quer):not(.lyr-side) .song-view:not(.has-lyrics) > .sv-top .chord-card.mini { width: min(100%, var(--rail-w, calc(56px * var(--cs, 1) * var(--dw, 1)))) !important; max-width: 100%; }
   :root[data-design="sorell"][data-design] .view.cols-fixed:not(.cols-quer):not(.lyr-side) .song-view:not(.has-lyrics) > .sv-top .chord-missing { width: min(100%, var(--rail-w, calc(56px * var(--cs, 1)))) !important; }
-  :root[data-design="sorell"][data-design] .view.cols-fixed:not(.cols-quer):not(.lyr-side) .song-view:not(.has-lyrics) > .sv-notes-top { margin: 0 0 10px; width: auto; max-width: none; padding: 10px 16px; gap: 2px; overflow-wrap: anywhere; }
+  :root[data-design="sorell"][data-design] .view.cols-fixed:not(.cols-quer):not(.lyr-side) .song-view:not(.has-lyrics) > .sv-notes-top { margin: 0 0 10px; width: auto; max-width: none; padding: 10px 16px; gap: 2px; overflow: hidden; overflow-wrap: anywhere; max-height: 400px; transition: max-height .28s cubic-bezier(.2,.7,.2,1), opacity .2s ease, margin .28s cubic-bezier(.2,.7,.2,1), padding .28s cubic-bezier(.2,.7,.2,1), box-shadow .2s ease; }
   :root[data-design="sorell"][data-design] .view.cols-fixed:not(.cols-quer):not(.lyr-side) .song-view:not(.has-lyrics) > .sv-notes-top .sv-notes.clamp { -webkit-line-clamp: 2; }
-  :root[data-design="sorell"][data-design] .view.cols-fixed:not(.cols-quer):not(.lyr-side) .song-view:not(.has-lyrics).notes-off > .sv-notes-top { display: none; }
+  :root[data-design="sorell"][data-design] .view.cols-fixed:not(.cols-quer):not(.lyr-side) .song-view:not(.has-lyrics).notes-off > .sv-notes-top { max-height: 0; opacity: 0; margin-bottom: 0; padding-top: 0; padding-bottom: 0; box-shadow: none; }
+  /* Abschnittsleiste schwebt sichtbar über den Spalten */
+  :root[data-design="sorell"][data-design] .view.cols-fixed:not(.cols-quer) .sec-jump { box-shadow: 0 10px 30px rgba(0,0,0,.16), 0 2px 8px rgba(0,0,0,.08); }
+  @media (prefers-reduced-motion: reduce) { :root[data-design="sorell"][data-design] .view.cols-fixed:not(.cols-quer):not(.lyr-side) .song-view:not(.has-lyrics) > .sv-notes-top { transition: none; } }
   /* Abschnitte volle Breite, nur der Inhalt (Akkorde, Text) etwas kleiner */
   :root[data-design="sorell"][data-design] .view.cols-fixed:not(.cols-quer):not(.lyr-side) .song-view:not(.has-lyrics):has(> .sv-top) .sv-sec { zoom: 0.9; }
   /* Eine Spalte Abschnitte darf jetzt die ganze Breite links nutzen */
