@@ -1849,4 +1849,12 @@ export default {
   "Der Schatten unter „Songtext“ erscheint jetzt zuverlässig, sobald du den Songtext scrollst, und verschwindet ganz oben wieder – genau wie bei den Abschnittsnamen.": "The shadow under “Lyrics” now appears reliably as soon as you scroll the lyrics and disappears again at the very top, just like for section names.",
   "Mit Songtext daneben: Der Kopf „Songtext“ hat immer einen Schatten. Die Griffe darin lassen sich mit der Nadel fixieren, dann bleiben sie oben stehen, ohne Fixieren scrollen sie mit weg und der Songtext hat den ganzen Platz. Die Notizen über den Abschnitten kommen beim Hochscrollen weich zurück.": "With lyrics alongside: the “Lyrics” header always has a shadow. Pin the chord diagrams in it to keep them at the top; unpinned they scroll away and the lyrics get all the room. The notes above the sections now return smoothly when you scroll back up.",
   "Handy quer: Auch mit fixierten Griffen stehen wieder drei Spalten nebeneinander (Griffe links, zwei Spalten Abschnitte).": "Phone landscape: even with pinned chords there are three columns again (chords on the left, two columns of sections).",
+  "Capo {0}": "Capo {0}",
+  "Name dieser Version": "Name of this version",
+  "Zusammenfügen": "Combine",
+  "„{0}“ wird eine Version von „{1}“. In der Liste steht der Song danach nur noch einmal.": "“{0}” becomes a version of “{1}”. The song then appears only once in the list.",
+  "Als Version hinzugefügt": "Added as a version",
+  "Als Version hinzufügen zu …": "Add as a version of …",
+  "Als Version zu … hinzufügen": "Add as a version of …",
+  "Bestehende Songs lassen sich jetzt als Version zusammenfügen: Im Song über „…“ → „Als Version zu … hinzufügen“ den Hauptsong wählen. Danach steht der Song nur noch einmal in der Liste, die Fassungen (z. B. mit Capo) schaltest du oben im Song um.": "Existing songs can now be combined as versions: in the song, choose “…” → “Add as a version of …” and pick the main song. The song then appears only once in the list, and you switch between versions (e.g. with capo) at the top of the song.",
 };

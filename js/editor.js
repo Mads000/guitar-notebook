@@ -3,7 +3,7 @@ import { tr } from './i18n.js';
 import * as db from './storage.js';
 import { isSorell, longPress, removeAnimated, slideSel, wideMode, note, sx, scrollX } from './ui.js';
 import { h, fill, icon, sheet, actionSheet, popMenu, haptic, anyOverlayOpen, ask, confirmDialog, alertDialog, toast, autogrow, stepper, formRow, saveIndicator, offerFile, clone, fullDate, segmented, dragSort, toggle, deviceScale, chordLayoutOf } from './ui.js';
-import { SECTION_PRESETS, INSTRUMENTS, TIME_SIGS, newSection, newBlock, newChordItem, cloneBlock, touch, trashWithUndo, metaParts, songChordItems, uid, now, instrumentOf, stringsOf, defaultTuning, onTouch, sectionKind, sectionShorts, listVersions, createVersion, versionLabel, versionKey } from './songs.js';
+import { SECTION_PRESETS, INSTRUMENTS, TIME_SIGS, newSection, newBlock, newChordItem, cloneBlock, touch, trashWithUndo, metaParts, songChordItems, uid, now, instrumentOf, stringsOf, defaultTuning, onTouch, sectionKind, sectionShorts, listVersions, createVersion, versionLabel, versionKey, groupedSongs } from './songs.js';
 import { openTagEditor } from './tags.js';
 import { progressionView, progressionEditor } from './progression.js';
 import { strumView, openStrumEditor } from './strumming.js';
@@ -552,6 +552,46 @@ export async function showEditor(song, { mount, goHome, setlist = null, sidebar 
     const v = await createVersion(song, name);
     try { sessionStorage.setItem(RESUME_EDIT, v.id); } catch { /* egal */ }
     location.replace('#/song/' + encodeURIComponent(v.id));
+  }
+  // Bestehenden Song (samt seinen Fassungen) als Version an einen anderen Song hängen
+  async function joinAsVersion() {
+    await db.flush();
+    const own = versionKey(song);
+    const norm = (t) => String(t || '').toLowerCase().replace(/[^a-z0-9äöüß]+/g, ' ').trim();
+    const heads = groupedSongs((await db.getAll('songs')).filter((s) => versionKey(s) !== own))
+      .sort((a, b) => (norm(b.title) === norm(song.title)) - (norm(a.title) === norm(song.title)) || a.title.localeCompare(b.title, 'de'));
+    const search = h('input', { class: 'field search-field', type: 'search', placeholder: tr("Suchen"), autocomplete: 'off' });
+    const list = h('ul', { class: 'list' });
+    let ctl;
+    const pick = async (target) => {
+      ctl.close();
+      const name = await ask(tr("Name dieser Version"), { value: song.capo ? tr("Capo {0}", song.capo) : '', placeholder: tr("z. B. Capo 2, vereinfacht, Live"), ok: tr("Zusammenfügen"),
+        message: tr("„{0}“ wird eine Version von „{1}“. In der Liste steht der Song danach nur noch einmal.", song.title, target.title) });
+      if (name == null) return;
+      const key = versionKey(target);
+      for (const v of versions) {
+        const fresh = v.id === song.id ? song : await db.get('songs', v.id);
+        if (!fresh) continue;
+        fresh.versionOf = key;
+        if (fresh.id === song.id) fresh.versionName = name.trim().slice(0, 40) || tr("Version");
+        else if (!fresh.versionName) fresh.versionName = versionLabel(fresh) === tr("Original") ? tr("Version") : versionLabel(fresh);
+        fresh.title = target.title;
+        fresh.artist = target.artist;
+        touch(fresh);
+        await db.put('songs', fresh);
+      }
+      toast(tr("Als Version hinzugefügt"));
+      window.dispatchEvent(new HashChangeEvent('hashchange'));
+    };
+    const draw = () => {
+      const q = search.value.trim().toLowerCase();
+      list.replaceChildren(...heads.filter((s) => !q || `${s.title} ${s.artist || ''}`.toLowerCase().includes(q)).map((s) => h('li', { class: 'row' },
+        h('button', { class: 'row-main', onClick: () => pick(s) },
+          h('div', { class: 'row-text' }, h('div', { class: 'row-title' }, s.title), (s.artist || s.capo) && h('div', { class: 'row-sub' }, [s.artist, s.capo && tr("Capo {0}", s.capo)].filter(Boolean).join(' · ')))))));
+    };
+    search.addEventListener('input', draw);
+    draw();
+    ctl = sheet({ title: tr("Als Version hinzufügen zu …"), body: h('div', null, search, h('div', { style: 'height:10px' }), list), full: true, left: { label: tr("Abbrechen") } });
   }
   async function renameVersion() {
     const name = await ask(tr("Version umbenennen"), { value: versionLabel(song), ok: tr("Sichern") });
@@ -1204,6 +1244,7 @@ export async function showEditor(song, { mount, goHome, setlist = null, sidebar 
         { section: tr("Werkzeuge") },
         theory,
         switchItem(),
+        { label: tr("Als Version zu … hinzufügen"), icon: 'rows', onClick: joinAsVersion },
         { section: ' ' },
         !s && { label: song.favorite ? tr("Aus Favoriten entfernen") : tr("Zu Favoriten"), quick: tr("Favorit"), icon: 'star', onClick: toggleFavorite },
         { label: tr("Teilen …"), quick: tr("Teilen"), icon: 'share', onClick: shareMenu },
@@ -1226,6 +1267,7 @@ export async function showEditor(song, { mount, goHome, setlist = null, sidebar 
       { label: tr("Mit KI überarbeiten …"), icon: 'magic', onClick: async () => { await db.flush(); openAiEdit(song.id, { onDone: () => window.dispatchEvent(new HashChangeEvent('hashchange')) }); } },
       { section: tr("Versionen") },
       { label: tr("Neue Version …"), icon: 'copy', onClick: newVersion },
+      { label: tr("Als Version zu … hinzufügen"), icon: 'rows', onClick: joinAsVersion },
       versions.length > 1 && { label: tr("Version umbenennen („{0}“) …", versionLabel(song)), icon: 'rename', onClick: renameVersion },
       { section: ' ' },
       { label: versions.length > 1 ? tr("Version „{0}“ löschen", versionLabel(song)) : tr("Song löschen"), icon: 'trash', destructive: true, onClick: async () => {
