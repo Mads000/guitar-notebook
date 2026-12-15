@@ -9,3 +9,4 @@ desktop.ini
 
 # Lokale Sicherungen: gehören nicht in die App
 backup/
+node_modules/

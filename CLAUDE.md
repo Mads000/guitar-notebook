@@ -38,6 +38,7 @@ Antworten an den Nutzer auf Deutsch, kurz und direkt. Nutzer: Mads.
 3. Prüfen:
    - `for f in js/*.js; do node --input-type=module --check < $f || echo BAD $f; done`
    - `for t in tests/*.mjs; do node $t || echo FAIL $t; done`
+   - `node ci/check-assets.mjs` (neue Datei → in `ASSETS` von `sw.js`)
    - Sichtprüfung im Browser (lokal `python3 -m http.server 8765`): Handy hochkant 390×844, quer 844×390, PC 1440×900,
      hell **und** dunkel, wenn Layout betroffen ist.
 4. Commit & Push:
@@ -55,3 +56,7 @@ Antworten an den Nutzer auf Deutsch, kurz und direkt. Nutzer: Mads.
 - Wiederholung „×n“ im Abschnittskopf neben dem Strumming, keine Klammern.
 - Songtext nie speichern, immer live von LRCLIB.
 - Keine echten Songtexte in Tests/Screenshots (Platzhalter verwenden).
+
+## Automatische Prüfung (GitHub Actions)
+`.github/workflows/pruefung.yml` läuft bei jedem Push/PR: Syntax, Tests, `ci/check-assets.mjs`, Browser-Ladetest `ci/browser-smoke.cjs`.
+Absichtlich nicht offline gespeicherte Dateien stehen in `AUSNAHMEN` in `ci/check-assets.mjs`.
