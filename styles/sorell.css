@@ -1946,6 +1946,8 @@
   .insp-btn, .tab-info-row .tab-playbtn, .tab-info-row .hint-q, .tab-head-right .hint-q, .tab-head-right .tab-playbtn,
   .tab-undo, .pe-rep .stepper { border-radius: var(--r-ctl); }
   /* Kopfleiste bleibt rund (Pillen) – passend zur Abschnittsleiste unten (Wunsch von Mads, 1.59.49) */
+  /* Ausnahme: „Bearbeiten“/„Fertig“ als Text-Knopf mit Ecken wie die übrigen Knöpfe (1.59.50) */
+  .nav-edit, .nav-done { border-radius: var(--r-ctl) !important; }
   /* Chips/Schildchen (Instrument, Künstler, Capo, Filter, „Beispiel“): gleiche Familie, kleinere Ecken */
   --r-chip: 8px;
   .sv-pill, .pill, .pe-quick .pill, .badge { border-radius: var(--r-chip); }
