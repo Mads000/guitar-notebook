@@ -1935,12 +1935,11 @@
 .link-btn.set-up { text-decoration: none; display: inline-flex; align-items: center; gap: 4px; font-weight: 500; color: var(--text-2); }
 
 /* ---------- Plekto-Bedienelemente (ab 1.59.47, siehe DESIGN.md „Knöpfe“) ----------
-   Ein System für alle Knöpfe: gleiche Ecken (--r-ctl) statt Pillen, Hauptknopf schwarz mit kurzem versetztem Schatten,
+   Ein System für alle Knöpfe: gleiche Ecken (--r-ctl) statt Pillen, Hauptknopf schwarz ohne Schatten,
    Nebenknöpfe grau gefüllt mit feinem Rand. Menüs mit feinen Trennlinien. Größen bleiben unverändert. */
 :root[data-design="sorell"] {
   --r-ctl: 12px;
   --ctl-edge: inset 0 0 0 1px color-mix(in srgb, var(--text) 10%, transparent);
-  --ctl-stamp: 2px 2px 0 0 color-mix(in srgb, var(--accent) 28%, transparent);
   .btn, .btn.small, .sheet-btn.bold, .tab-sheet .sheet-btn.bold, .tab-head-right .sheet-btn.bold,
   .dlg-btn, .dlg-btn + .dlg-btn, .dlg-btns.stacked .dlg-btn + .dlg-btn,
   .insp-btn, .tab-info-row .tab-playbtn, .tab-info-row .hint-q, .tab-head-right .hint-q, .tab-head-right .tab-playbtn,
@@ -1950,14 +1949,14 @@
   .nav-edit, .nav-done { border-radius: var(--r-ctl) !important; }
   /* Regel (1.59.51): Text-Knöpfe und Textfelder mit Ecken, reine Symbol-Knöpfe und Schalter bleiben rund */
   .glass-btn.text, .lib-nav .search, .float-bar .search { border-radius: var(--r-ctl) !important; }
-  .glass-btn.new-song { box-shadow: var(--ctl-stamp) !important; }
   .seg:not(.view-seg), .look-card .seg { border-radius: var(--r-ctl); }
   .seg:not(.view-seg) .seg-btn, .seg:not(.view-seg) .sel-indicator, .look-card .seg-btn, .look-card .seg .sel-indicator { border-radius: 9px; }
   /* Chips/Schildchen (Instrument, Künstler, Capo, Filter, „Beispiel“): gleiche Familie, kleinere Ecken */
   --r-chip: 8px;
   .sv-pill, .pill, .pe-quick .pill, .badge { border-radius: var(--r-chip); }
   .btn { letter-spacing: -0.005em; }
-  .btn.primary, .sheet-btn.bold { box-shadow: var(--ctl-stamp); }
+  /* Schwarze Knöpfe ohne Schatten (Wunsch von Mads, 1.59.52) */
+  .btn.primary, .sheet-btn.bold, .glass-btn.new-song { box-shadow: none !important; }
   .btn:not(.primary):not(.danger) { box-shadow: var(--ctl-edge); }
   /* Trennlinien mit Abstand zum Rand (wie die Zeilen im Abschnitt), nicht durchgezogen */
   .s-menu .as-btn + .as-btn { position: relative; }
