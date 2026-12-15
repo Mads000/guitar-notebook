@@ -193,6 +193,8 @@ async function round({ manual = false } = {}) {
     const localAfter = normalizeExisting(await db.snapshot());
     await db.setSetting('syncDriveBase', cloudBase(localAfter, await db.getAll('tombstones'), r.doc));
     gd.setState({ version: String(info.version), fileId: info.id, lastAt: now(), paused: false, lastSummary: r.summary.text });
+    if (r.plan.items.length) addLog({ at: now(), items: r.plan.items.filter((x) => x.store === 'songs').map((x) => ({ t: r.doc.songs.find((d) => d.id === x.id)?.title || x.title, k: x.kind, n: !!x.isNew })), others: r.plan.items.filter((x) => x.store !== 'songs').length, kept: r.kept });
+    if (info.size) gd.setState({ size: Number(info.size) });
     await dailyBackup(files, text, info);
     if (r.plan.items.some((x) => x.kind === 'pull' || x.kind === 'merge' || x.kind === 'conflict' || x.kind === 'delLocal') && (manual || r.kept)) toast(tr("Cloud: {0}", r.summary.text), 3000);
     setStatus({ state: 'ok', pending: false, error: null });
@@ -274,6 +276,39 @@ async function restoreBackup(f) {
   } catch (e) { alertDialog(tr("Cloud-Backup lässt sich nicht öffnen"), String(e.message || e)); }
 }
 
+// ---------- Verlauf (nur auf diesem Gerät, die letzten 10 Abgleiche mit Änderungen) ----------
+const LOG = 'plekto-cloud-log';
+const readLog = () => { try { return JSON.parse(localStorage.getItem(LOG)) || []; } catch { return []; } };
+function addLog(entry) { try { localStorage.setItem(LOG, JSON.stringify([entry, ...readLog()].slice(0, 10))); } catch { /* voll */ } }
+const KIND = {
+  push: [tr("Hochgeladen"), 'up'], pull: [tr("Heruntergeladen"), 'down'], merge: [tr("Zusammengeführt"), 'sync'],
+  conflict: [tr("Konflikt – neuere Fassung gilt"), 'sync'], delLocal: [tr("Hier gelöscht"), 'trash'], delRemote: [tr("In der Cloud gelöscht"), 'trash'],
+  delLocalConflict: [tr("Behalten, anderswo gelöscht"), 'check'], delRemoteConflict: [tr("Behalten, anderswo gelöscht"), 'check'],
+};
+
+function openDetails(backups) {
+  const s = gd.state();
+  const label = (t) => h('div', { class: 'form-label' }, t);
+  const val = (t) => h('span', { class: 'muted' }, t);
+  const log = readLog();
+  const body = h('div', null,
+    h('div', { class: 'form-group' },
+      formRow(tr("Zuletzt abgeglichen"), val(s.lastAt ? fullDate(s.lastAt) : tr("noch nie")), status.error || null, 'sync'),
+      s.email && formRow(tr("Konto"), val(s.email), null, 'globe'),
+      s.size && formRow(tr("Größe in der Cloud"), val(s.size < 1048576 ? `${Math.max(1, Math.round(s.size / 1024))} KB` : `${(s.size / 1048576).toFixed(1)} MB`), null, 'storage'),
+      formRow(tr("Verschlüsselt"), val(s.key ? tr("Ja, mit Passwort") : tr("Nein")), null, 'key')),
+    label(tr("Letzte Änderungen")),
+    log.length ? log.map((e) => h('div', { class: 'form-group' },
+      formRow(fullDate(e.at), null, null, 'clock'),
+      e.items.map((it) => { const [txt, ic] = KIND[it.k] || [it.k, 'sync']; return formRow(it.t, val(it.n && it.k === 'push' ? tr("Neu hochgeladen") : it.n && it.k === 'pull' ? tr("Neu heruntergeladen") : txt), null, ic); }),
+      e.kept ? formRow(e.kept === 1 ? tr("1 ältere Fassung als Version aufgehoben") : tr("{0} ältere Fassungen als Version aufgehoben", e.kept), null, null, 'copy') : null,
+      e.others ? formRow(tr("Weitere Änderungen (Griffe, Ordner, Setlisten …)"), val(String(e.others)), null, 'folder') : null))
+      : h('div', { class: 'form-group' }, formRow(tr("Noch keine – alles war gleich"), null, null, 'check')),
+    label(tr("Cloud-Backups")),
+    h('div', { class: 'form-group' }, backups?.length ? backups.map((f) => formRow(fullDate(f.modifiedTime), val(f.size ? `${Math.max(1, Math.round(f.size / 1024))} KB` : ''), null, 'doc')) : formRow(tr("Noch keins – entsteht einmal am Tag"), null, null, 'doc')));
+  sheet({ title: tr("Abgleich-Details"), body, full: true, right: { label: tr("Fertig"), bold: true } });
+}
+
 // ---------- Einstellungen-Seite ----------
 // Liefert den Inhalt der Seite „Cloud-Backup“; zeichnet sich bei Änderungen selbst neu.
 export function cloudPage() {
@@ -295,7 +330,9 @@ export function cloudPage() {
     const stateText = s.needsLogin || st === 'login' ? tr("Neu anmelden nötig") : st === 'syncing' ? tr("Gleicht ab …") : st === 'password' ? tr("Passwort nötig") : st === 'error' ? tr("Fehler") : st === 'paused' ? tr("Pausiert") : st === 'offline' ? tr("Offline") : s.lastAt ? relDate(s.lastAt) : tr("Bereit");
     fill(box,
       h('div', { class: 'form-group' },
-        formRow(tr("Zuletzt abgeglichen"), h('span', { class: 'muted' + (cloudWarn() ? ' warn' : '') }, stateText), status.error && st !== 'ok' ? status.error : (s.lastSummary || null), 'sync'),
+        h('button', { class: 'form-row action', onClick: () => openDetails(backups) }, icon('sync', 'row-icon'),
+          h('span', { class: 'lbl' }, tr("Zuletzt abgeglichen"), h('small', null, status.error && st !== 'ok' ? status.error : (s.lastSummary || null))),
+          h('span', { class: 'muted' + (cloudWarn() ? ' warn' : '') }, stateText), icon('chevron', 'small chev')),
         s.email && formRow(tr("Konto"), h('span', { class: 'muted' }, s.email), null, 'globe'),
         (s.needsLogin || st === 'login')
           ? actionRow(tr("Bei Google anmelden"), connect, { iconName: 'sync' })
