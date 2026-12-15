@@ -38,6 +38,10 @@
 :root[data-theme="dark"] .song-view .sv-sec > .sv-sec-name.stuck, :root[data-theme="dark"] .sv-lyrics .lyr-cap.stuck { box-shadow: 0 10px 18px -6px rgba(0, 0, 0, 0.6), 0 1px 0 rgba(255, 255, 255, 0.06) !important; }
 .song-view .sv-sec > .sv-sec-name::after, .sv-lyrics .lyr-cap::after { content: ""; position: absolute; left: 0; bottom: 0; height: 2px; width: calc(var(--sec-prog, 0) * 100%); border-radius: 0 1px 1px 0; background: var(--sec, var(--accent, #111)); box-shadow: 0 1px 3px color-mix(in srgb, var(--sec, #111) 35%, transparent); opacity: 0; transition: opacity 0.2s; pointer-events: none; }
 .song-view .sv-sec > .sv-sec-name.stuck::after, .sv-lyrics .lyr-cap.stuck::after { opacity: 0.55; }
+/* Weiche Übergänge: Schatten blendet ein/aus, Fortschrittslinie gleitet */
+.song-view .sv-sec > .sv-sec-name, .sv-lyrics .lyr-cap { transition: box-shadow 0.28s cubic-bezier(.2,.7,.2,1); }
+.song-view .sv-sec > .sv-sec-name::after, .sv-lyrics .lyr-cap::after { transition: opacity 0.28s ease, width 0.15s linear; }
+@media (prefers-reduced-motion: reduce) { .song-view .sv-sec > .sv-sec-name, .sv-lyrics .lyr-cap, .song-view .sv-sec > .sv-sec-name::after, .sv-lyrics .lyr-cap::after { transition: none; } }
 .no-sec-prog .song-view .sv-sec > .sv-sec-name::after, .no-sec-prog .sv-lyrics .lyr-cap::after { display: none; }
 
 /* ---------- „weiter“ nach dem Blättern per Tippen ---------- */

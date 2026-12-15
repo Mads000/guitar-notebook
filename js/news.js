@@ -6,6 +6,7 @@ import { h, sheet, icon } from './ui.js';
 
 export const NEWS = [
   { v: '1.59', date: tr("Dezember 2026"), title: tr("QR-Sync & Handbuch"), items: [
+    tr("Abschnittsnamen, die beim Scrollen oben kleben, bekommen ihren Schatten und die Fortschrittslinie jetzt mit weichem Übergang."),
     tr("Am PC beginnt die Griff-Box auf gleicher Höhe wie Notizen und Abschnitte. Die Notizen gleiten beim Scrollen weich weg, die Abschnitte wachsen fließend mit, und die Abschnittsleiste hat einen deutlicheren Schatten."),
     tr("Am PC laufen die Abschnitte bis zum unteren Fensterrand weiter, die Abschnittsleiste schwebt darüber."),
     tr("Am PC stehen die Notizen wieder über den Abschnitten und verschwinden, sobald du in den Abschnitten scrollst. So haben die Abschnitte mehr Platz, rechts stehen nur noch die Griffe. Ganz oben erscheinen die Notizen wieder."),
