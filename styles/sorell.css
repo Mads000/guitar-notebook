@@ -1948,6 +1948,9 @@
   .tab-undo, .pe-rep .stepper { border-radius: var(--r-ctl); }
   /* Kopfleiste: viele ältere, sehr genaue Regeln setzen Pillen – hier einmal zentral überschrieben */
   .glass-btn, .nav-pill, .nav-back, .nav-icon, .nav-pill .glass-btn { border-radius: var(--r-ctl) !important; }
+  /* Chips/Schildchen (Instrument, Künstler, Capo, Filter, „Beispiel“): gleiche Familie, kleinere Ecken */
+  --r-chip: 8px;
+  .sv-pill, .pill, .pe-quick .pill, .badge { border-radius: var(--r-chip); }
   .btn { letter-spacing: -0.005em; }
   .btn.primary, .sheet-btn.bold { box-shadow: var(--ctl-stamp); }
   .btn:not(.primary):not(.danger) { box-shadow: var(--ctl-edge); }

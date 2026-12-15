@@ -1958,4 +1958,5 @@ export default {
   "Schrift für Text, Überschriften und Akkorde": "Font for text, headings and chords",
   "Neue Schriften für alles: DM Sans für Texte und IBM Plex Mono für Akkorde und Tabs, passend zu den neuen Überschriften. Die alten Schriften gibt es unter Einstellungen → Darstellung → Schriftart → Klassisch.": "New fonts throughout: DM Sans for text and IBM Plex Mono for chords and tabs, matching the new headings. The previous fonts are available under Settings → Appearance → Font → Classic.",
   "Eigene Knöpfe: Alle Knöpfe haben jetzt die gleichen, leicht abgerundeten Ecken, der Hauptknopf einen kleinen versetzten Schatten. Menüs haben feine Trennlinien, und die Akkorde sind etwas schmaler gesetzt.": "Own buttons: all buttons now share the same slightly rounded corners, and the main button has a small offset shadow. Menus have fine dividers, and chords are set a little narrower.",
+  "Auch die Schildchen unter dem Songtitel (Instrument, Künstler, Capo) passen jetzt mit ihren Ecken zu den Knöpfen.": "The little tags under the song title (instrument, artist, capo) now match the buttons' corners too.",
 };
