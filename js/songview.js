@@ -344,7 +344,7 @@ export function songView(song, tabs, { tapScroll = false, media, pinned = false,
   };
 
   // Am PC ohne Songtext stehen die Griffe rechts als eigene Spalte (styles/play.css) – dort ohne Fixieren-Verkleinerung
-  const pcSide = isSorell() && !song.showLyrics && typeof matchMedia === 'function' && matchMedia('(min-width: 1100px) and (hover: hover)').matches;
+  const pcSide = isSorell() && typeof matchMedia === 'function' && matchMedia('(min-width: 1100px) and (hover: hover)').matches;
   const chordBar = (chords.length > 0 || missing.length > 0) && h('div', { class: 'sv-chords-wrap' + (pinned ? ' pinned' : '') },
     h('div', { class: 'sv-chords-cap s-only', 'aria-hidden': 'true' }, tr("Akkorde")),
     scrollX(h('div', { class: 'sv-chords' }, chords.map(({ it, ch }) => {
