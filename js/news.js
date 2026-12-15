@@ -6,6 +6,7 @@ import { h, sheet, icon } from './ui.js';
 
 export const NEWS = [
   { v: '1.59', date: tr("Dezember 2026"), title: tr("QR-Sync & Handbuch"), items: [
+    tr("Neuer Look: Titel und Überschriften haben eine eigene Schrift, die Symbole sind feiner und runder. Die alte Schrift gibt es unter Einstellungen → Darstellung → Überschriften → Klassisch."),
     tr("Am PC sind die Notizen jetzt die erste Karte in der Abschnitts-Spalte: Sie scrollen ganz natürlich weg und wieder herein, nichts ruckelt mehr. Der Schatten unter klebenden Abschnittsnamen blendet passend zum Scrollen weich ein und vor dem nächsten Abschnitt wieder aus."),
     tr("Cloud-Backup: Tippe auf „Zuletzt abgeglichen“, um zu sehen, welche Songs hoch- oder heruntergeladen wurden, wie groß die Cloud-Daten sind und welche Cloud-Backups bereitliegen."),
     tr("Songtext am PC: Er reicht jetzt genau bis zum Fensterrand, so lässt er sich wieder bis zum Ende scrollen. Die Griffe darin wachsen mit der Breite des Songtexts, auf großen Bildschirmen sind sie größer als auf dem Laptop."),

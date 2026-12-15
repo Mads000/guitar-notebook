@@ -119,7 +119,8 @@ export async function openSettings() {
   // Plekto: Design, Erscheinungsbild und Akzentfarbe stehen gemeinsam in einer Karte
   const lookCard = () => h('div', { class: 'form-group look-card' },
     CLASSIC_IN_APP && formRow(tr("Design"), segmented([{ value: 'sorell', label: tr("Plekto") }, { value: 'classic', label: tr("Klassisch") }], designChoice(), (v) => { applyDesign(v); updateSplit(A.sideSong); }), desk ? tr("Plekto ist schwarz-weiß, Klassisch nutzt Farbakzente.") : null),
-    formRow(tr("Erscheinungsbild"), segmented([{ value: 'system', label: tr("Automatisch") }, { value: 'light', label: tr("Hell") }, { value: 'dark', label: tr("Dunkel") }], A.theme, (v) => { applyTheme(v); db.setSetting('theme', v); })));
+    formRow(tr("Erscheinungsbild"), segmented([{ value: 'system', label: tr("Automatisch") }, { value: 'light', label: tr("Hell") }, { value: 'dark', label: tr("Dunkel") }], A.theme, (v) => { applyTheme(v); db.setSetting('theme', v); })),
+    formRow(tr("Überschriften"), segmented([{ value: 'new', label: tr("Neu") }, { value: 'classic', label: tr("Klassisch") }], document.documentElement.dataset.headfont === 'classic' ? 'classic' : 'new', (v) => { if (v === 'classic') document.documentElement.dataset.headfont = 'classic'; else delete document.documentElement.dataset.headfont; try { if (v === 'classic') localStorage.setItem('gn-headfont', 'classic'); else localStorage.removeItem('gn-headfont'); } catch { /* egal */ } }), desk ? tr("Schrift für Titel und Überschriften") : null));
   // Plekto: Beispiel-Abschnitt im aktuellen Stil. Er folgt Erscheinungsbild, Akzentfarbe und Schriftgröße sofort.
   let prevEl = null;
   const preview = () => (prevEl = h('div', { class: 'song-view set-preview', style: `--ts:${sizes.view}` },
