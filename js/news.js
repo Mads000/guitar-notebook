@@ -6,6 +6,7 @@ import { h, sheet, icon } from './ui.js';
 
 export const NEWS = [
   { v: '1.59', date: tr("Dezember 2026"), title: tr("QR-Sync & Handbuch"), items: [
+    tr("Am PC: Die Griffbilder rechts stehen immer zu zweit nebeneinander und laufen nicht mehr in die Notizen, auch wenn sie fixiert sind. Die Abschnitte links sind schmaler."),
     tr("Am PC stehen die Griffbilder jetzt rechts als eigene Box, die Abschnitte bekommen links die ganze Breite."),
     tr("Akkorde stehen jetzt auch auf Geräten untereinander, auf denen noch die alte Einstellung „Nebeneinander“ gespeichert war (z. B. am PC). Wer lieber nebeneinander mag, stellt es unter Einstellungen → Darstellung → „Akkorde“ wieder um."),
     tr("Kleinigkeiten beim Spielen: In der Abschnittsleiste haben verschiedene Abschnitte nie mehr dasselbe Kürzel (z. B. „Int“ für Intro und „Ins“ für Instrumental statt zweimal „In“). Pre-Chorus ist jetzt pink und lässt sich so besser vom Chorus unterscheiden. Der weiche Rand an der Griffleiste sitzt genau am Ende, es schaut kein halber Griff mehr heraus. Metronom: Nach dem Gedrückthalten von + oder − kommt beim Loslassen kein zusätzlicher Schritt mehr dazu."),

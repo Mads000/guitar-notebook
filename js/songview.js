@@ -318,6 +318,8 @@ export function songView(song, tabs, { tapScroll = false, media, pinned = false,
     return progs.length === 1 && progs[0].repeat > 1 ? progs[0].repeat : 0;
   };
 
+  // Am PC ohne Songtext stehen die Griffe rechts als eigene Spalte (styles/play.css) – dort ohne Fixieren-Verkleinerung
+  const pcSide = isSorell() && !song.showLyrics && typeof matchMedia === 'function' && matchMedia('(min-width: 1100px) and (hover: hover)').matches;
   const chordBar = (chords.length > 0 || missing.length > 0) && h('div', { class: 'sv-chords-wrap' + (pinned ? ' pinned' : '') },
     h('div', { class: 'sv-chords-cap s-only', 'aria-hidden': 'true' }, tr("Akkorde")),
     scrollX(h('div', { class: 'sv-chords' }, chords.map(({ it, ch }) => {
@@ -330,12 +332,11 @@ export function songView(song, tabs, { tapScroll = false, media, pinned = false,
         ? h('button', { class: 'chord-missing', 'aria-label': tr("Griff für {0} fehlt, jetzt anlegen", name), onClick: (e) => { e.stopPropagation(); onMissing(name); } }, h('b', null, name), h('small', null, tr("Griff fehlt")), icon('plus', 'small'))
         : h('div', { class: 'chord-missing', 'aria-label': tr("Für {0} gibt es keinen Griff", name) }, h('b', null, name), h('small', null, tr("kein Griff"))))))),
     onPin && h('button', { class: 'sv-pin' + (pinned ? ' on' : ''), 'aria-pressed': String(pinned), 'aria-label': pinned ? tr("Akkordleiste lösen") : tr("Akkordleiste beim Scrollen fixieren"), onClick: onPin }, icon('pin', 'small')));
-  if (chordBar && pinned) fitPinned(chordBar);
+  if (chordBar && pinned && !pcSide) fitPinned(chordBar);
   const notes = song.notes?.trim() && notesEl(song.notes.trim());
   // Plekto: Griffe und Notizen stehen als zwei Karten nebeneinander (am Handy untereinander).
   // Fixierte Griffe bleiben außerhalb, sonst könnten sie nicht oben haften.
   // Am PC ohne Songtext stehen die Griffe rechts als eigene Spalte (styles/play.css), dort auch fixiert in der Hülle
-  const pcSide = isSorell() && !song.showLyrics && typeof matchMedia === 'function' && matchMedia('(min-width: 1100px) and (hover: hover)').matches;
   const top = (pinned && !pcSide) || !isSorell() ? [chordBar, notes]
     : (chordBar || notes) && h('div', { class: 'sv-top' }, chordBar,
       notes && h('section', { class: 'sv-notes-card', 'aria-label': tr("Notizen") }, h('div', { class: 'sv-notes-cap' }, tr("Notizen")), notes));
