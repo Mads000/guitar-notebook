@@ -277,7 +277,7 @@ function putSong(side, song, tabs, folderName) {
   side.del.push(['tombstones', song.id], ['trash', song.id]);
 }
 
-function copyOf(song, tabs, suffix) {
+export function copyOf(song, tabs, suffix) {
   const id = rid();
   const remap = new Map();
   const nt = tabs.map((t) => { const n = { ...t, id: rid(), songId: id }; remap.set(t.id, n.id); return n; });

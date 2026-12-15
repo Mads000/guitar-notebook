@@ -49,6 +49,14 @@ export function openDB() {
 
 // Führt eine Transaktion aus. iOS trennt die DB-Verbindung gelegentlich nach längerem Hintergrund –
 // dann wird einmal neu verbunden.
+// Meldet geänderte Songdaten (z. B. für das Cloud-Backup). Einstellungen, Sicherungen und Medien zählen nicht.
+const changeFns = new Set();
+export const onDataChange = (fn) => { changeFns.add(fn); return () => changeFns.delete(fn); };
+function dataChanged(stores) {
+  if (!changeFns.size || ![].concat(stores).some((s) => DATA_STORES.includes(s) || s === 'tombstones')) return;
+  for (const fn of changeFns) { try { fn(); } catch { /* ignorieren */ } }
+}
+
 async function run(stores, mode, fn, retry = true) {
   try {
     const db = await openDB();
@@ -57,7 +65,7 @@ async function run(stores, mode, fn, retry = true) {
       let result;
       const r = fn(t);
       if (r && typeof r === 'object' && 'onsuccess' in r) r.onsuccess = () => { result = r.result; };
-      t.oncomplete = () => resolve(result);
+      t.oncomplete = () => { resolve(result); if (mode === 'readwrite') dataChanged(stores); };
       t.onerror = () => reject(t.error);
       t.onabort = () => reject(t.error || new Error(tr("Speichervorgang abgebrochen")));
     });

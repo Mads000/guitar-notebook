@@ -546,7 +546,7 @@ export function dialog(opts) {
   const { title, message, input, extra, buttons, stacked = false } = opts;
   return new Promise((resolve) => {
     const field = input ? h('input', {
-      class: 'dlg-input', type: 'text', value: input.value || '', placeholder: input.placeholder || '',
+      class: 'dlg-input', type: input.type || 'text', value: input.value || '', placeholder: input.placeholder || '',
       autocapitalize: input.autocapitalize || 'sentences', autocomplete: 'off', enterkeyhint: 'done',
     }) : null;
     const wrap = h('div', { class: 'dlg-wrap', style: `z-index:${(zTop += 3)}` });
@@ -569,9 +569,9 @@ export function dialog(opts) {
   });
 }
 
-export function ask(title, { value = '', placeholder = '', ok = 'OK', message, autocapitalize, extra, inputLabel, extraLabel } = {}) {
+export function ask(title, { value = '', placeholder = '', ok = 'OK', message, autocapitalize, type, extra, inputLabel, extraLabel } = {}) {
   return dialog({
-    title, message, input: { value, placeholder, autocapitalize }, extra, inputLabel, extraLabel,
+    title, message, input: { value, placeholder, autocapitalize, type }, extra, inputLabel, extraLabel,
     buttons: [{ label: tr("Abbrechen"), value: null }, { label: ok, value: '$input', style: 'bold' }],
   }).then((v) => (v == null ? null : v.trim()));
 }
