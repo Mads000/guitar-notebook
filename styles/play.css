@@ -286,6 +286,9 @@
   :root[data-design="sorell"][data-design] .view.cols-fixed:not(.cols-quer):not(.lyr-side) .song-view:not(.has-lyrics) > .sv-top .sv-chords { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(var(--rail-w, 999px), 45%), 1fr)); justify-items: center; gap: 8px 6px; padding: 0; max-height: none; overflow: visible; }
   :root[data-design="sorell"][data-design] .view.cols-fixed:not(.cols-quer):not(.lyr-side) .song-view:not(.has-lyrics) > .sv-top .chord-card.mini { width: min(100%, var(--rail-w, calc(56px * var(--cs, 1) * var(--dw, 1)))) !important; max-width: 100%; }
   :root[data-design="sorell"][data-design] .view.cols-fixed:not(.cols-quer):not(.lyr-side) .song-view:not(.has-lyrics) > .sv-top .chord-missing { width: min(100%, var(--rail-w, calc(56px * var(--cs, 1)))) !important; }
+  :root[data-design="sorell"][data-design] .view.cols-fixed:not(.cols-quer):not(.lyr-side) .song-view:not(.has-lyrics) > .sv-notes-top { margin: 0 0 10px; width: auto; max-width: none; padding: 10px 16px; gap: 2px; overflow-wrap: anywhere; }
+  :root[data-design="sorell"][data-design] .view.cols-fixed:not(.cols-quer):not(.lyr-side) .song-view:not(.has-lyrics) > .sv-notes-top .sv-notes.clamp { -webkit-line-clamp: 2; }
+  :root[data-design="sorell"][data-design] .view.cols-fixed:not(.cols-quer):not(.lyr-side) .song-view:not(.has-lyrics).notes-off > .sv-notes-top { display: none; }
   /* Abschnitte volle Breite, nur der Inhalt (Akkorde, Text) etwas kleiner */
   :root[data-design="sorell"][data-design] .view.cols-fixed:not(.cols-quer):not(.lyr-side) .song-view:not(.has-lyrics):has(> .sv-top) .sv-sec { zoom: 0.9; }
   /* Eine Spalte Abschnitte darf jetzt die ganze Breite links nutzen */

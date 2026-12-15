@@ -200,6 +200,12 @@ export function setupPlayAids({ view, main, nav, jump, isViewing, tapNext, jumpO
       if (!col.classList?.contains('sv-colscroll')) return;
       box.dataset.lastCol = String([...box.children].indexOf(col));
       if (col.scrollTop > 0) snapCols();
+      // PC: Notizen über den Abschnitten beim Scrollen ausblenden, oben wieder einblenden – Spalten wachsen mit
+      const sv = main.querySelector('.song-view');
+      if (sv?.querySelector(':scope > .sv-notes-top')) {
+        const off = col.scrollTop > 40 ? true : col.scrollTop <= 0 ? false : sv.classList.contains('notes-off');
+        if (off !== sv.classList.contains('notes-off')) { sv.classList.toggle('notes-off', off); requestAnimationFrame(layoutCols); }
+      }
       if (!stuckRaf) stuckRaf = requestAnimationFrame(markStuck);
       view.dispatchEvent(new Event('scroll')); // Abschnittsleiste unten aktualisieren
     }, { capture: true, passive: true });

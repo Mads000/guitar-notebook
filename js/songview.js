@@ -362,10 +362,12 @@ export function songView(song, tabs, { tapScroll = false, media, pinned = false,
   // Plekto: Griffe und Notizen stehen als zwei Karten nebeneinander (am Handy untereinander).
   // Fixierte Griffe bleiben außerhalb, sonst könnten sie nicht oben haften.
   // Am PC ohne Songtext stehen die Griffe rechts als eigene Spalte (styles/play.css), dort auch fixiert in der Hülle
-  const top = (pinned && !pcSide) || !isSorell() ? [chordBar, notes]
-    : (chordBar || notes) && h('div', { class: 'sv-top' }, chordBar,
-      notes && h('section', { class: 'sv-notes-card', 'aria-label': tr("Notizen") }, h('div', { class: 'sv-notes-cap' }, tr("Notizen")), notes));
-  if (pcSide && top && chordBar) fitRail(top);
+  const notesCard = notes && h('section', { class: 'sv-notes-card', 'aria-label': tr("Notizen") }, h('div', { class: 'sv-notes-cap' }, tr("Notizen")), notes);
+  // PC-Griffspalte: Notizen stehen links über den Abschnitten (beim Scrollen ausgeblendet, playaids.js), rechts nur die Griffe
+  const top = pcSide && chordBar ? [notesCard && (notesCard.classList.add('sv-notes-top'), notesCard), h('div', { class: 'sv-top' }, chordBar)]
+    : (pinned && !pcSide) || !isSorell() ? [chordBar, notes]
+    : (chordBar || notes) && h('div', { class: 'sv-top' }, chordBar, notesCard);
+  if (pcSide && chordBar) fitRail(top[1]);
 
   return h('div', { class: 'song-view' + (song.showLyrics ? ' has-lyrics' : ''), onClick: onTap },
     h('header', { class: 'sv-head' },
