@@ -4,7 +4,7 @@
 // eigenen versteckten Ordner, nie auf andere Dateien. Der Zugangsschlüssel gilt eine Stunde und liegt nur auf diesem Gerät.
 
 // Client-ID aus der Google Cloud Console (OAuth-Client „Webanwendung“). Leer = Cloud-Backup nicht eingerichtet.
-export const CLIENT_ID = '';
+export const CLIENT_ID = '290389641603-6dp3erl3da7648mdcd2q7rv9dhu4djs3.apps.googleusercontent.com';
 
 const SCOPE = 'https://www.googleapis.com/auth/drive.appdata';
 const API = 'https://www.googleapis.com/drive/v3';

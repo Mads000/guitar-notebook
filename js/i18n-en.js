@@ -1933,4 +1933,5 @@ export default {
   "google drive cloud online automatisch abgleichen geräte passwort": "google drive cloud online automatic sync devices password",
   "Gut zu wissen": "Good to know",
   "Wird geladen …": "Loading …",
+  "Neu: Cloud-Backup mit Google Drive. Unter Einstellungen → Cloud-Backup verbinden, dann sichert Plekto jede Änderung automatisch und gleicht deine Songs zwischen deinen Geräten ab. Plekto sieht dabei nur einen eigenen, versteckten Ordner.": "New: cloud backup with Google Drive. Connect under Settings → Cloud backup, and Plekto saves every change automatically and syncs your songs between your devices. Plekto only sees its own hidden folder.",
 };

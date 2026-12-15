@@ -6,6 +6,7 @@ import { h, sheet, icon } from './ui.js';
 
 export const NEWS = [
   { v: '1.59', date: tr("Dezember 2026"), title: tr("QR-Sync & Handbuch"), items: [
+    tr("Neu: Cloud-Backup mit Google Drive. Unter Einstellungen → Cloud-Backup verbinden, dann sichert Plekto jede Änderung automatisch und gleicht deine Songs zwischen deinen Geräten ab. Plekto sieht dabei nur einen eigenen, versteckten Ordner."),
     tr("Einstellungen aufgeräumt wie beim iPhone: weniger Text, Seltenes (Backup-Ordner, Sicherungen, Speicher, PC-Spalten, App-Größe) liegt eine Ebene tiefer. Einführung und Anleitung stehen unter „Hilfe & Extras“. Deine Einstellungen bleiben, wie sie sind."),
     tr("Bestehende Songs lassen sich jetzt als Version zusammenfügen: Im Song über „…“ → „Als Version zu … hinzufügen“ den Hauptsong wählen. Danach steht der Song nur noch einmal in der Liste, die Fassungen (z. B. mit Capo) schaltest du oben im Song um."),
     tr("Handy quer: Auch mit fixierten Griffen stehen wieder drei Spalten nebeneinander (Griffe links, zwei Spalten Abschnitte)."),
