@@ -9,6 +9,7 @@ import { strumView } from './strumming.js';
 import { tabView, isEmptyTab } from './tabs.js';
 import { openPlayer } from './tabplayer.js';
 import { lyricsPanel } from './lyrics.js';
+import { pmProgression, pmGripsButton, pmGripsOpen } from './playmode.js';
 
 // In der Ansicht stehen die Akkorde oben, darunter Anschlag und Tabs, zuletzt Notizen und Liedtext
 const ORDER = { chords: 0, strum: 1, tab: 2, notes: 3 }; // strum nur noch in alten, nicht umgewandelten Daten
@@ -260,7 +261,7 @@ function fitRail(top) {
 
 // scale: gewählte Textgröße (Tabs wachsen mit). onMissing(name): Griff anlegen. notice: Hinweis über dem Song.
 // extra: Zeile unter dem Kopf (Versionen, Schlagworte)
-export function songView(song, tabs, { tapScroll = false, media, pinned = false, onPin, scale = 1, onMissing = null, notice = null, extra = null } = {}) {
+export function songView(song, tabs, { tapScroll = false, media, pinned = false, onPin, scale = 1, onMissing = null, notice = null, extra = null, playMode = false, onGrips = null } = {}) {
   const meta = [song.artist, ...metaParts(song)].filter(Boolean);
   const inst = instrumentOf(song);
   const used = songChordList(song, inst, { unused: false });
@@ -276,6 +277,8 @@ export function songView(song, tabs, { tapScroll = false, media, pinned = false,
   const songPlay = String(song.play || '').trim();
   const withPlay = (b) => (songPlay && !String(b.play || '').trim() ? { ...b, play: songPlay } : b);
   const block = (b, sec) => {
+    // Spielmodus (Test): Raster statt Liste (js/playmode.js)
+    if (b.type === 'chords' && playMode) return b.items.length && !chordsShownInText(sec) ? h('div', { class: 'sv-block' }, pmProgression(withPlay(b), inst, labels, { repInHead: !!headRep(sec) })) : null;
     if (b.type === 'chords') return b.items.length && !chordsShownInText(sec) ? h('div', { class: 'sv-block' }, progressionView(withPlay(b), inst, labels, layout, { viewing: true, repInHead: !!headRep(sec) })) : null;
     if (b.type === 'strum') return b.strokes.length ? h('div', { class: 'sv-block' }, strumView(b)) : null;
     if (b.type === 'tab') {
@@ -333,6 +336,7 @@ export function songView(song, tabs, { tapScroll = false, media, pinned = false,
   // Plekto: rechts im Kopfband steht das Schlagmuster, wenn der Abschnitt genau eine Akkordfolge hat.
   // Es steht dann nicht noch einmal in der Folge (CSS: .play-in-head).
   const headPlay = (sec) => {
+    if (playMode) return ''; // Spielmodus: Anschlag steht groß im Abschnitt
     const progs = sec.blocks.filter((b) => b.type === 'chords' && b.items.length);
     return progs.length === 1 ? String(withPlay(progs[0]).play || '').trim() : '';
   };
@@ -358,7 +362,12 @@ export function songView(song, tabs, { tapScroll = false, media, pinned = false,
         ? h('button', { class: 'chord-missing', 'aria-label': tr("Griff für {0} fehlt, jetzt anlegen", name), onClick: (e) => { e.stopPropagation(); onMissing(name); } }, h('b', null, name), h('small', null, tr("Griff fehlt")), icon('plus', 'small'))
         : h('div', { class: 'chord-missing', 'aria-label': tr("Für {0} gibt es keinen Griff", name) }, h('b', null, name), h('small', null, tr("kein Griff"))))))),
     onPin && h('button', { class: 'sv-pin' + (pinned ? ' on' : ''), 'aria-pressed': String(pinned), 'aria-label': pinned ? tr("Akkordleiste lösen") : tr("Akkordleiste beim Scrollen fixieren"), onClick: onPin }, icon('pin', 'small')));
-  if (chordBar && pinned && !pcSide) fitPinned(chordBar);
+  // Spielmodus: Griffe zu Beginn eingeklappt (quer blendet der Knopf oben sie ohnehin ein und aus)
+  const pmQuer = typeof matchMedia === 'function' && matchMedia('(orientation: landscape) and (max-height: 560px)').matches;
+  const pmHide = playMode && !!chordBar && !pmQuer && !pmGripsOpen();
+  const pmBtn = playMode && !!chordBar && !pmQuer && onGrips && pmGripsButton([...chords.map((x) => x.it.name), ...missing], onGrips);
+  const bar = pmHide ? null : chordBar;
+  if (bar && pinned && !pcSide) fitPinned(bar);
   const notes = song.notes?.trim() && notesEl(song.notes.trim());
   // Plekto: Griffe und Notizen stehen als zwei Karten nebeneinander (am Handy untereinander).
   // Fixierte Griffe bleiben außerhalb, sonst könnten sie nicht oben haften.
@@ -366,25 +375,26 @@ export function songView(song, tabs, { tapScroll = false, media, pinned = false,
   const notesCard = notes && h('section', { class: 'sv-notes-card', 'aria-label': tr("Notizen") }, h('div', { class: 'sv-notes-cap' }, tr("Notizen")), notes);
   // PC-Griffspalte: Notizen stehen links über den Abschnitten (beim Scrollen ausgeblendet, playaids.js), rechts nur die Griffe
   // Mit Songtext daneben: Griffe klein oben im Songtext-Kopf (bleibt stehen), Abschnitte links behalten die ganze Breite
-  const lyrChords = pcSide && chordBar && song.showLyrics;
+  const lyrChords = pcSide && bar && song.showLyrics;
   // PC: Notizen stehen als erste Karte in der Abschnitts-Spalte und scrollen mit ihr weg und wieder herein – ganz ohne Ruckeln
-  const notesInCol = (lyrChords || (pcSide && chordBar)) && notesCard ? (notesCard.classList.add('sv-notes-top'), notesCard) : null;
-  const top = lyrChords ? null
-    : pcSide && chordBar ? [h('div', { class: 'sv-top' }, chordBar)]
-    : !isSorell() ? [chordBar, notes]
+  const notesInCol = (lyrChords || (pcSide && (bar || pmHide))) && notesCard ? (notesCard.classList.add('sv-notes-top'), notesCard) : null;
+  const top = lyrChords || (pcSide && pmHide) ? null
+    : pcSide && bar ? [h('div', { class: 'sv-top' }, bar)]
+    : !isSorell() ? [bar, notes]
     // Fixiert: Hülle ohne eigene Box (display: contents) – Handy quer macht daraus wie sonst die Griffspalte links
-    : pinned && !pcSide ? [chordBar && h('div', { class: 'sv-pin-box' }, chordBar), notes]
-    : (chordBar || notes) && h('div', { class: 'sv-top' }, chordBar, notesCard);
-  if (pcSide && chordBar && !lyrChords) fitRail(top[0]);
+    : pinned && !pcSide ? [bar && h('div', { class: 'sv-pin-box' }, bar), notes]
+    : (bar || notes) && h('div', { class: 'sv-top' }, bar, notesCard);
+  if (pcSide && bar && !lyrChords) fitRail(top[0]);
 
-  return h('div', { class: 'song-view' + (song.showLyrics ? ' has-lyrics' : ''), onClick: onTap },
+  return h('div', { class: 'song-view' + (song.showLyrics ? ' has-lyrics' : '') + (playMode ? ' pm' : ''), onClick: onTap },
     h('header', { class: 'sv-head' },
       h('h1', { class: 'sv-title' }, song.title, song.favorite && h('span', { class: 'sv-fav c-only', 'aria-label': tr("Favorit") }, '★')),
       meta.length > 0 && h('div', { class: 'sv-meta c-only' }, meta.join('  ·  ')),
       h('div', { class: 'sv-pills s-only' }, [INSTRUMENTS[inst].label, song.artist, ...metaParts(song).filter((p) => p !== INSTRUMENTS[inst].label)].filter(Boolean).map((p) => h('span', { class: 'sv-pill' }, p))),
       // Strumming für den ganzen Song (song.play); Abschnitte mit eigenem Anschlag zeigen weiter ihren
       song.play && h('div', { class: 'sv-songplay' }, h('span', { class: 'sv-songplay-cap' }, tr("Strumming")), h('span', { class: 'sv-songplay-val' }, song.play)),
-      extra),
+      extra,
+      pmBtn),
     notice,
     top,
     // Auf dem iPad (quer) und am PC stehen die Abschnitte in zwei Spalten nebeneinander

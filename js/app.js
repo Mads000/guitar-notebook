@@ -18,6 +18,7 @@ import { startTour } from './tour.js';
 import { showTheory, detectKey, keyShort } from './theory.js';
 import { haptic, hapticsEnabled, setHaptics, wideMode, setWideMode, wideQuer, setWideQuer, chordLayoutPref, setChordLayoutPref, deviceScale as deviceScaleOf } from './ui.js';
 import { openNews, showNewsOnce, NEWS } from './news.js';
+import { pmAskIfDue } from './playmode.js';
 import { openTuner } from './tuner.js';
 import { seedSamples, removeSamples } from './samples.js';
 import { exportSongsPDF } from './pdf.js';
@@ -398,6 +399,7 @@ const PERIODS = { all: { label: tr("Alle"), days: 0 }, 7: { label: tr("7 Tage"),
 const saveFilter = () => db.setSetting('libFilter', filter);
 
 async function showLibrary(dir = null) {
+  setTimeout(pmAskIfDue, 1500); // Spielmodus (Test): nach 7 Tagen einmal fragen, nur hier in der Songliste
   // Versionen eines Songs erscheinen als ein Eintrag
   const songs = groupedSongs(await db.getAll('songs'));
   let folders = await listFolders();

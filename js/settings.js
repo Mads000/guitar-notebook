@@ -19,6 +19,7 @@ import { openSetlists, addToSetlist, setlistSongs, newSetlist } from './setlists
 import { startTour } from './tour.js';
 import { showTheory, detectKey, keyShort } from './theory.js';
 import { haptic, hapticsEnabled, setHaptics, wideMode, setWideMode, wideQuer, setWideQuer, chordLayoutPref, setChordLayoutPref, deviceScale as deviceScaleOf } from './ui.js';
+import { pmOn, setPmOn, pmLabel, pmSub } from './playmode.js';
 import { openNews, showNewsOnce, NEWS } from './news.js';
 import { openTuner } from './tuner.js';
 import { seedSamples, removeSamples } from './samples.js';
@@ -164,6 +165,11 @@ export async function openSettings() {
     label(tr("App-Größe")),
     h('div', { class: 'seg-block' }, segmented(ZOOMS.map((z) => ({ value: z, label: `${Math.round(z * 100)} %` })), zoomLevel(), (v) => applyZoom(v))),
     note(tr("Verkleinert oder vergrößert die ganze App, wie Zoomen im Browser. Falls sich nichts ändert: App einmal neu starten."), tr("Zoomt die ganze App."), { tag: 'p', cls: 'form-foot' })];
+  // Spielmodus (Test): zweite Spielansicht, nur auf diesem Gerät (js/playmode.js)
+  const pmRow = () => {
+    const row = formRow(pmLabel(), toggle(pmOn(), (v) => { setPmOn(v); row.querySelector('.lbl').firstChild.textContent = pmLabel(); row.querySelector('.lbl small').textContent = pmSub(); }), pmSub(), 'grid');
+    return row;
+  };
   const songPart = () => [
     label(tr("Songs")),
     h('div', { class: 'form-group' },
@@ -174,7 +180,8 @@ export async function openSettings() {
       formRow(tr("Griffe fixieren"), toggle(play.chordPin, (v) => { play.chordPin = v; db.setSetting('chordPin', v); }), tr("bleiben beim Scrollen oben"), 'pin'),
       formRow(tr("Abschnitte unten"), toggle(play.jumpBar, (v) => { play.jumpBar = v; db.setSetting('jumpBar', v); }), tr("zum Springen beim Spielen"), 'list'),
       formRow(tr("Antippen blättert weiter"), toggle(play.tapNext, (v) => { play.tapNext = v; db.setSetting('tapNext', v); }), tr("auch auf Tabs und Akkorden"), 'down'),
-      formRow(tr("Fortschrittsbalken"), toggle(play.secProgress, (v) => { play.secProgress = v; db.setSetting('secProgress', v); }), tr("zeigt, wie weit du im Abschnitt bist"), 'bars')),
+      formRow(tr("Fortschrittsbalken"), toggle(play.secProgress, (v) => { play.secProgress = v; db.setSetting('secProgress', v); }), tr("zeigt, wie weit du im Abschnitt bist"), 'bars'),
+      pmRow()),
     note(tr("Auch im Song unter ••• → Darstellung & Tonart."), tr("Auch im Song unter •••."), { tag: 'p', cls: 'form-foot' }),
     label(tr("PC und Querformat")),
     h('div', { class: 'form-group' },
@@ -211,7 +218,8 @@ export async function openSettings() {
         formRow(tr("Griffe fixieren"), toggle(play.chordPin, (v) => { play.chordPin = v; db.setSetting('chordPin', v); }), tr("bleiben beim Scrollen oben"), 'pin'),
         formRow(tr("Abschnitte unten"), toggle(play.jumpBar, (v) => { play.jumpBar = v; db.setSetting('jumpBar', v); }), tr("zum Springen beim Spielen"), 'list'),
         formRow(tr("Antippen blättert weiter"), toggle(play.tapNext, (v) => { play.tapNext = v; db.setSetting('tapNext', v); }), tr("mit „weiter“-Linie"), 'down'),
-        formRow(tr("Fortschrittsbalken"), toggle(play.secProgress, (v) => { play.secProgress = v; db.setSetting('secProgress', v); }), tr("wie weit du im Abschnitt bist"), 'bars')),
+        formRow(tr("Fortschrittsbalken"), toggle(play.secProgress, (v) => { play.secProgress = v; db.setSetting('secProgress', v); }), tr("wie weit du im Abschnitt bist"), 'bars'),
+        pmRow()),
       h('div', { class: 'form-group' }, subRow(tr("Bildschirm & App"), 'app', '', PAGES.look, () => [
         label(tr("PC und Querformat")),
       h('div', { class: 'form-group' },

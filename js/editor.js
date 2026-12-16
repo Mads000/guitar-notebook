@@ -12,6 +12,7 @@ import { openTabEditor } from './tabeditor.js';
 import { findChord, diagramSVG, openDiagramEditor, songChordList, chordLabels, linkChord, sameGrip, saveUserChord, isChordName } from './chords.js';
 import { exportSongsPDF } from './pdf.js';
 import { songView, byKind, wantsBeside, autoBeside } from './songview.js';
+import { pmOn, pmActive, setPmOld, pmNavAutoHide } from './playmode.js';
 import { mediaSection, addPhotoMenu, openRecorder } from './media.js';
 import { openImporter, compressChords } from './importer.js';
 import { setupPlayAids } from './playaids.js';
@@ -138,6 +139,7 @@ export async function showEditor(song, { mount, goHome, setlist = null, sidebar 
   wideEdit.addEventListener?.('change', onWideEdit);
   view.append(nav, main, jump, inspector);
   view.addEventListener('scroll', () => nav.classList.toggle('scrolled', view.scrollTop > 10), { passive: true });
+  pmNavAutoHide(view); // Spielmodus (Test): Kopfleiste beim Runterscrollen aus
   // Nach Song-Reihenfolge (in zwei Spalten weicht die Reihenfolge im Dokument davon ab)
   const secEls = () => [...main.querySelectorAll('.sv-sec')].sort((a, b) => a.dataset.idx - b.dataset.idx);
   // Hilfen beim Spielen (Blättern per Tippen, „weiter“-Linie, klebende Abschnittsnamen, Songtext daneben): js/playaids.js
@@ -336,10 +338,13 @@ export async function showEditor(song, { mount, goHome, setlist = null, sidebar 
     main.style.setProperty('--cs', cscale * deviceScale());
     // Plekto rechnet den Gerätezoom wieder heraus und vergrößert nur die Griffbilder gezielt (styles/sorell.css)
     main.style.setProperty('--ds', deviceScale());
+    const pm = mode === 'view' && pmActive();
+    view.classList.toggle('pm-on', pm);
+    if (!pm) view.classList.remove('pm-nav-hidden');
     if (mode === 'view') {
       const shown = shownSong();
       const changed = shown.song !== song;
-      fill(main, songView(shown.song, shown.tabs, { tapScroll: tapNext, media, pinned, onPin: () => setPinned(!pinned), scale, onMissing: changed ? null : addMissingGrip, notice: changed ? shownNotice(shown.song) : null, extra: extras() }));
+      fill(main, songView(shown.song, shown.tabs, { tapScroll: tapNext, media, pinned, onPin: () => setPinned(!pinned), scale, onMissing: changed ? null : addMissingGrip, notice: changed ? shownNotice(shown.song) : null, extra: extras(), playMode: pm, onGrips: render }));
     } else if (useInspector()) {
       // Der große Titel steht auch hier oben im Inhalt, an derselben Stelle wie in der Ansicht
       fill(main, h('div', { class: 'insp-head' }, head()), extras(), chordStrip(), editSections(), song.sections.length ? addSectionEl() : quickStart());
@@ -1239,6 +1244,8 @@ export async function showEditor(song, { mount, goHome, setlist = null, sidebar 
         s ? { ...transpose, quick: tr("Transpo\u00adnieren") } : transpose, // weiches Trennzeichen: bricht in der Kachel sauber um
         { section: tr("Anzeige") },
         { label: tr("Darstellung & Tonart …"), icon: 'text', onClick: displaySheet },
+        // Spielmodus (Test) eingeschaltet: schnell zwischen alter und neuer Ansicht wechseln (nur dieses Gerät)
+        pmOn() && { label: pmActive() ? tr("Alte Ansicht zeigen") : tr("Spielmodus zeigen"), icon: pmActive() ? 'rows' : 'grid', onClick: () => { setPmOld(pmActive()); render(); } },
         { label: song.showLyrics ? tr("Songtext ausblenden") : tr("Songtext einblenden"), icon: 'doc', onClick: () => setLyrics(!song.showLyrics) },
         { label: wantWake ? tr("Display darf ausgehen") : tr("Display anlassen"), icon: 'sun', onClick: async () => { await setWake(!wantWake); if (wantWake) toast(sx(tr("Das Display bleibt an, solange der Song geöffnet ist."), tr("Display bleibt an"))); } },
         { section: tr("Werkzeuge") },
