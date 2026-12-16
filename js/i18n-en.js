@@ -1987,4 +1987,5 @@ export default {
   "Fixierte Griffe am Handy sind jetzt genauso klein wie nicht fixiert: eine Reihe, seitlich wischbar. So bleibt mehr Platz für den Song.": "Pinned chord diagrams on the phone are now as small as unpinned ones: one row you can swipe sideways, leaving more room for the song.",
   "Die Griffreihe oben lässt sich am Handy auch ohne Fixieren sofort seitlich wischen.": "The chord row at the top can now be swiped sideways right away on the phone, even when not pinned.",
   "Griffe am Handy: Alle Griffbilder des Songs sind auf einen Blick zu sehen, klein und in Reihen, fixiert und nicht fixiert. Kein seitliches Wischen mehr nötig.": "Chord diagrams on the phone: all of the song's diagrams are visible at a glance, small and in rows, pinned or not. No more sideways swiping.",
+  "Spielmodus (Test): Die Griffe stehen wieder direkt da wie in der normalen Ansicht, der Knopf zum Ein- und Ausblenden ist weg.": "Play mode (test): chord diagrams are shown directly again, as in the normal view; the show/hide button is gone.",
 };

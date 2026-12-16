@@ -343,7 +343,7 @@ export async function showEditor(song, { mount, goHome, setlist = null, sidebar 
     if (mode === 'view') {
       const shown = shownSong();
       const changed = shown.song !== song;
-      fill(main, songView(shown.song, shown.tabs, { tapScroll: tapNext, media, pinned, onPin: () => setPinned(!pinned), scale, onMissing: changed ? null : addMissingGrip, notice: changed ? shownNotice(shown.song) : null, extra: extras(), playMode: pm, onGrips: render }));
+      fill(main, songView(shown.song, shown.tabs, { tapScroll: tapNext, media, pinned, onPin: () => setPinned(!pinned), scale, onMissing: changed ? null : addMissingGrip, notice: changed ? shownNotice(shown.song) : null, extra: extras(), playMode: pm }));
     } else if (useInspector()) {
       // Der große Titel steht auch hier oben im Inhalt, an derselben Stelle wie in der Ansicht
       fill(main, h('div', { class: 'insp-head' }, head()), extras(), chordStrip(), editSections(), song.sections.length ? addSectionEl() : quickStart());

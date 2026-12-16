@@ -10,7 +10,7 @@ import { strumView } from './strumming.js';
 import { tabView, isEmptyTab } from './tabs.js';
 import { openPlayer } from './tabplayer.js';
 import { lyricsPanel } from './lyrics.js';
-import { pmProgression, pmGripsButton, pmGripsOpen, pmFit } from './playmode.js';
+import { pmProgression, pmFit } from './playmode.js';
 
 // In der Ansicht stehen die Akkorde oben, darunter Anschlag und Tabs, zuletzt Notizen und Liedtext
 const ORDER = { chords: 0, strum: 1, tab: 2, notes: 3 }; // strum nur noch in alten, nicht umgewandelten Daten
@@ -262,7 +262,7 @@ function fitRail(top) {
 
 // scale: gewählte Textgröße (Tabs wachsen mit). onMissing(name): Griff anlegen. notice: Hinweis über dem Song.
 // extra: Zeile unter dem Kopf (Versionen, Schlagworte)
-export function songView(song, tabs, { tapScroll = false, media, pinned = false, onPin, scale = 1, onMissing = null, notice = null, extra = null, playMode = false, onGrips = null } = {}) {
+export function songView(song, tabs, { tapScroll = false, media, pinned = false, onPin, scale = 1, onMissing = null, notice = null, extra = null, playMode = false } = {}) {
   const meta = [song.artist, ...metaParts(song)].filter(Boolean);
   const inst = instrumentOf(song);
   const used = songChordList(song, inst, { unused: false });
@@ -363,11 +363,9 @@ export function songView(song, tabs, { tapScroll = false, media, pinned = false,
         ? h('button', { class: 'chord-missing', 'aria-label': tr("Griff für {0} fehlt, jetzt anlegen", name), onClick: (e) => { e.stopPropagation(); onMissing(name); } }, h('b', null, name), h('small', null, tr("Griff fehlt")), icon('plus', 'small'))
         : h('div', { class: 'chord-missing', 'aria-label': tr("Für {0} gibt es keinen Griff", name) }, h('b', null, name), h('small', null, tr("kein Griff"))))))),
     onPin && h('button', { class: 'sv-pin' + (pinned ? ' on' : ''), 'aria-pressed': String(pinned), 'aria-label': pinned ? tr("Akkordleiste lösen") : tr("Akkordleiste beim Scrollen fixieren"), onClick: onPin }, icon('pin', 'small')));
-  // Spielmodus: Griffe zu Beginn eingeklappt (quer blendet der Knopf oben sie ohnehin ein und aus)
-  const pmQuer = typeof matchMedia === 'function' && matchMedia('(orientation: landscape) and (max-height: 560px)').matches;
-  const pmHide = playMode && !!chordBar && !pmQuer && !pmGripsOpen();
-  const pmBtn = playMode && !!chordBar && !pmQuer && onGrips && pmGripsButton([...chords.map((x) => x.it.name), ...missing], onGrips);
-  const bar = pmHide ? null : chordBar;
+  // Spielmodus: Griffe wie in der normalen Ansicht (Ein-/Ausblenden-Knopf auf Wunsch entfernt, 1.59.61)
+  const pmHide = false;
+  const bar = chordBar;
   if (bar && pinned && !pcSide) fitPinned(bar);
   const notes = song.notes?.trim() && notesEl(song.notes.trim());
   // Plekto: Griffe und Notizen stehen als zwei Karten nebeneinander (am Handy untereinander).
@@ -394,8 +392,7 @@ export function songView(song, tabs, { tapScroll = false, media, pinned = false,
       h('div', { class: 'sv-pills s-only' }, [INSTRUMENTS[inst].label, song.artist, ...metaParts(song).filter((p) => p !== INSTRUMENTS[inst].label)].filter(Boolean).map((p) => h('span', { class: 'sv-pill' }, p))),
       // Strumming für den ganzen Song (song.play); Abschnitte mit eigenem Anschlag zeigen weiter ihren
       song.play && h('div', { class: 'sv-songplay' }, h('span', { class: 'sv-songplay-cap' }, tr("Strumming")), h('span', { class: 'sv-songplay-val' }, song.play)),
-      extra,
-      pmBtn),
+      extra),
     notice,
     top,
     // Auf dem iPad (quer) und am PC stehen die Abschnitte in zwei Spalten nebeneinander

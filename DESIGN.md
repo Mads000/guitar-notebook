@@ -37,7 +37,7 @@ Abschnitte auf großen Bildschirmen, App-Größe und Vibration.
 - **„×n“ immer im gleichen Kästchen** (Rahmen, kein Füllen):
   - einzelner Akkord: direkt dahinter,
   - ganze Folge: **„×n“ im Abschnittskopf** rechts neben dem Strumming, ohne Strumming an dessen Stelle. Keine Klammern. Hat ein Abschnitt mehrere Akkordfolgen, steht „×n“ oben neben dem Strumming der jeweiligen Folge (ohne Strumming an dessen Stelle).
-- **Test-Ausnahme „Spielmodus (Test)“** (ab 1.59.55, Einstellungen → Darstellung → Beim Spielen, nur dieses Gerät): Akkorde als Raster mit gleich breiten Feldern und feinen Linien (hochkant bis 4, quer/PC bis 8 pro Reihe, lange Namen → weniger Felder), große Schrift, Anschlag groß in voller Textfarbe, Griffe eingeklappt. Code: `js/playmode.js`, `styles/playmode.css` (nur unter `.pm`/`.pm-on`). Die Ansicht „untereinander“ bleibt Standard.
+- **Test-Ausnahme „Spielmodus (Test)“** (ab 1.59.55, Einstellungen → Darstellung → Beim Spielen, nur dieses Gerät): Akkorde als Raster mit gleich breiten Feldern und feinen Linien (hochkant bis 4, quer/PC bis 8 pro Reihe, lange Namen → weniger Felder), große Schrift, Anschlag groß in voller Textfarbe. Code: `js/playmode.js`, `styles/playmode.css` (nur unter `.pm`/`.pm-on`). Die Ansicht „untereinander“ bleibt Standard.
 - Im Querformat bleiben Akkorde untereinander wie hochkant. Mehr Platz nutzt die Einstellung „Abschnitte nebeneinander“ (nur ohne Songtext): zwei Spalten.
 
 ## 5. Lesen beim Spielen

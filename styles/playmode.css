@@ -39,10 +39,5 @@
   :root .song-view.pm .pm-strum { font-size: calc(20px * var(--ts, 1)); }
 }
 
-/* ---------- Griffe eingeklappt ---------- */
-:root .song-view.pm .pm-grips-btn { display: flex; align-items: center; gap: 10px; max-width: 100%; min-height: 36px; margin: 10px 0 0; padding: 0 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface, transparent); color: var(--text); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
-:root .song-view.pm .pm-grips-cap { flex: none; }
-:root .song-view.pm .pm-grips-names { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--mono); font-weight: 500; color: var(--muted, var(--text-2)); }
-
 /* PC ohne Griffspalte: Abschnitte nutzen die ganze Breite (sonst bleibt rechts ein großer leerer Rand) */
 :root[data-design="sorell"][data-design] .view.pm-on .song-view.pm .sv-secs.cols > .sv-colscroll:only-child { max-width: none; }

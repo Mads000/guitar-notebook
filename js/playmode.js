@@ -1,11 +1,11 @@
 // Plekto © 2026 Mads (github.com/Mads000). Alle Rechte vorbehalten, siehe LICENSE.
 // Spielmodus (Test): zweite Song-Ansicht für Abstand (Handy ca. 1 m entfernt).
-// Akkorde als Raster mit gleich breiten Feldern und großer Schrift, Anschlag groß, Griffe eingeklappt.
+// Akkorde als Raster mit gleich breiten Feldern und großer Schrift, Anschlag groß.
 // Die bisherige Ansicht bleibt Standard.
 // Zustand nur auf diesem Gerät (localStorage „gn-playmode“), nicht in Backup, Sync oder Cloud.
 // { on, start (ms), kept, old (im Song kurz zur alten Ansicht gewechselt) }
 import { tr } from './i18n.js';
-import { h, dialog, anyOverlayOpen, isSorell } from './ui.js';
+import { h, dialog, anyOverlayOpen } from './ui.js';
 import { findChord } from './chords.js';
 import { durLabel } from './progression.js';
 
@@ -56,15 +56,6 @@ export async function pmAskIfDue() {
   if (v === 'keep') { const s = load(); s.kept = true; delete s.start; delete s.old; save(s); }
   else if (v === 'week') { const s = load(); s.start = Date.now(); save(s); }
   else if (v === 'back') setPmOn(false);
-}
-
-// Griffbilder: zu Beginn eingeklappt, gilt bis die App geschlossen wird
-let gripsOpen = false;
-export const pmGripsOpen = () => gripsOpen;
-export function pmGripsButton(names, onToggle) {
-  return h('button', { class: 'pm-grips-btn' + (gripsOpen ? ' open' : ''), 'aria-expanded': String(gripsOpen), onClick: (e) => { e.stopPropagation(); gripsOpen = !gripsOpen; onToggle(); } },
-    h('span', { class: 'pm-grips-cap' }, gripsOpen ? tr("Griffe ausblenden") : tr("Griffe")),
-    !gripsOpen && h('span', { class: 'pm-grips-names' }, names.join('  ')));
 }
 
 // Ein Hinweis ist ein Anschlagmuster, wenn er nur aus Schlagzeichen besteht (D, U, X, H, M, Pfeile, Pausen, Akzente)
