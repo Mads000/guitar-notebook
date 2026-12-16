@@ -327,14 +327,7 @@
 :root[data-design="sorell"][data-design] .sv-secs .sv-notes-top { margin: 0 0 10px; width: auto; max-width: none; padding: 10px 16px; gap: 2px; overflow-wrap: anywhere; }
 :root[data-design="sorell"][data-design] .sv-secs .sv-notes-top .sv-notes.clamp { -webkit-line-clamp: 2; }
 
-/* Fixierte Griffe am Handy: genauso klein wie nicht fixiert – eine Reihe, seitlich wischbar, gleiche Abstände (ab 1.59.58) */
+/* Griffe am Handy (fixiert und nicht fixiert): alle sichtbar, klein, in Reihen umbrochen – kein seitliches Wischen (ab 1.59.60) */
 @media (max-width: 999.98px) {
-  :root[data-design="sorell"] .view:not(.cols-quer) .song-view .sv-chords-wrap.pinned .sv-chords { flex: 1 1 0; min-width: 0; flex-wrap: nowrap; gap: 2px; padding: 6px 8px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none;
-    -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 18px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 18px), transparent); }
-  :root[data-design="sorell"] .view:not(.cols-quer) .song-view .sv-chords-wrap.pinned .sv-chords::-webkit-scrollbar { display: none; }
-  :root[data-design="sorell"] .view:not(.cols-quer) .song-view .sv-chords-wrap.pinned .sv-chords > * { flex: none; }
-}
-/* Nicht fixierte Griffreihe am Handy: eigene Ebene wie die fixierte (sticky), damit iOS das seitliche Wischen sofort übernimmt (ab 1.59.59) */
-@media (max-width: 999.98px) {
-  :root[data-design="sorell"] .view:not(.cols-quer) .song-view .sv-chords-wrap:not(.pinned) .sv-chords { transform: translateZ(0); will-change: scroll-position; touch-action: pan-x pan-y; }
+  :root[data-design="sorell"] .view:not(.cols-quer) .song-view .sv-chords-wrap .sv-chords { flex: 1 1 0; min-width: 0; flex-wrap: wrap; gap: 2px; padding: 6px 8px; overflow: visible; -webkit-mask-image: none; mask-image: none; }
 }

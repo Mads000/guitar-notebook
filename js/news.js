@@ -7,8 +7,7 @@ import { h, sheet, icon } from './ui.js';
 
 export const NEWS = [
   { v: '1.59', date: tr("Dezember 2026"), title: tr("QR-Sync & Handbuch"), items: [
-    tr("Die Griffreihe oben lässt sich am Handy auch ohne Fixieren sofort seitlich wischen."),
-    tr("Fixierte Griffe am Handy sind jetzt genauso klein wie nicht fixiert: eine Reihe, seitlich wischbar. So bleibt mehr Platz für den Song."),
+    tr("Griffe am Handy: Alle Griffbilder des Songs sind auf einen Blick zu sehen, klein und in Reihen, fixiert und nicht fixiert. Kein seitliches Wischen mehr nötig."),
     tr("Spielmodus (Test): Die Kopfleiste bleibt beim Scrollen stehen. Die Akkordfelder sind jetzt im ganzen Song gleich breit, mit gleich vielen Feldern pro Reihe, statt in jedem Abschnitt anders umzubrechen."),
     tr("Plekto zeigt jetzt, von wem es ist: unter Einstellungen → Über Plekto steht „Entwickelt von Mads“. Der Code trägt überall einen Urheber-Hinweis und eine Lizenz (alle Rechte vorbehalten)."),
     tr("Neu zum Ausprobieren: „Spielmodus (Test)“ unter Einstellungen → Darstellung → Beim Spielen. Akkorde stehen groß als Raster nebeneinander, der Anschlag groß darüber, die Griffe sind eingeklappt – gut lesbar, wenn das Handy beim Spielen etwas weiter weg liegt. Die bisherige Ansicht bleibt Standard, im Song wechselst du über ··· schnell hin und her."),
