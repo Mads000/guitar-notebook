@@ -10,7 +10,7 @@ import { strumView } from './strumming.js';
 import { tabView, isEmptyTab } from './tabs.js';
 import { openPlayer } from './tabplayer.js';
 import { lyricsPanel } from './lyrics.js';
-import { pmProgression, pmGripsButton, pmGripsOpen } from './playmode.js';
+import { pmProgression, pmGripsButton, pmGripsOpen, pmFit } from './playmode.js';
 
 // In der Ansicht stehen die Akkorde oben, darunter Anschlag und Tabs, zuletzt Notizen und Liedtext
 const ORDER = { chords: 0, strum: 1, tab: 2, notes: 3 }; // strum nur noch in alten, nicht umgewandelten Daten
@@ -387,7 +387,7 @@ export function songView(song, tabs, { tapScroll = false, media, pinned = false,
     : (bar || notes) && h('div', { class: 'sv-top' }, bar, notesCard);
   if (pcSide && bar && !lyrChords) fitRail(top[0]);
 
-  return h('div', { class: 'song-view' + (song.showLyrics ? ' has-lyrics' : '') + (playMode ? ' pm' : ''), onClick: onTap },
+  const root = h('div', { class: 'song-view' + (song.showLyrics ? ' has-lyrics' : '') + (playMode ? ' pm' : ''), onClick: onTap },
     h('header', { class: 'sv-head' },
       h('h1', { class: 'sv-title' }, song.title, song.favorite && h('span', { class: 'sv-fav c-only', 'aria-label': tr("Favorit") }, '★')),
       meta.length > 0 && h('div', { class: 'sv-meta c-only' }, meta.join('  ·  ')),
@@ -406,4 +406,5 @@ export function songView(song, tabs, { tapScroll = false, media, pinned = false,
     // Songtext nur auf Wunsch (Schalter in den Details), immer ganz unten unter allen Abschnitten
     song.showLyrics && (() => { const p = lyricsPanel(song); if (lyrChords) { chordBar.classList.add('lyr-chords'); const cap = p.querySelector('.lyr-cap'); /* fixiert: im klebenden Kopf; sonst scrollen die Griffe mit weg und der Songtext hat den ganzen Platz */ if (pinned) cap.append(chordBar); else cap.after(chordBar); } return p; })(),
     media);
+  return playMode ? pmFit(root) : root;
 }

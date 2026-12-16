@@ -13,7 +13,7 @@ import { openTabEditor } from './tabeditor.js';
 import { findChord, diagramSVG, openDiagramEditor, songChordList, chordLabels, linkChord, sameGrip, saveUserChord, isChordName } from './chords.js';
 import { exportSongsPDF } from './pdf.js';
 import { songView, byKind, wantsBeside, autoBeside } from './songview.js';
-import { pmOn, pmActive, setPmOld, pmNavAutoHide } from './playmode.js';
+import { pmOn, pmActive, setPmOld } from './playmode.js';
 import { mediaSection, addPhotoMenu, openRecorder } from './media.js';
 import { openImporter, compressChords } from './importer.js';
 import { setupPlayAids } from './playaids.js';
@@ -140,7 +140,6 @@ export async function showEditor(song, { mount, goHome, setlist = null, sidebar 
   wideEdit.addEventListener?.('change', onWideEdit);
   view.append(nav, main, jump, inspector);
   view.addEventListener('scroll', () => nav.classList.toggle('scrolled', view.scrollTop > 10), { passive: true });
-  pmNavAutoHide(view); // Spielmodus (Test): Kopfleiste beim Runterscrollen aus
   // Nach Song-Reihenfolge (in zwei Spalten weicht die Reihenfolge im Dokument davon ab)
   const secEls = () => [...main.querySelectorAll('.sv-sec')].sort((a, b) => a.dataset.idx - b.dataset.idx);
   // Hilfen beim Spielen (Blättern per Tippen, „weiter“-Linie, klebende Abschnittsnamen, Songtext daneben): js/playaids.js
@@ -341,7 +340,6 @@ export async function showEditor(song, { mount, goHome, setlist = null, sidebar 
     main.style.setProperty('--ds', deviceScale());
     const pm = mode === 'view' && pmActive();
     view.classList.toggle('pm-on', pm);
-    if (!pm) view.classList.remove('pm-nav-hidden');
     if (mode === 'view') {
       const shown = shownSong();
       const changed = shown.song !== song;

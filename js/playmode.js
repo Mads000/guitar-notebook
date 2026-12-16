@@ -1,7 +1,7 @@
 // Plekto © 2026 Mads (github.com/Mads000). Alle Rechte vorbehalten, siehe LICENSE.
 // Spielmodus (Test): zweite Song-Ansicht für Abstand (Handy ca. 1 m entfernt).
-// Akkorde als Raster mit gleich breiten Feldern und großer Schrift, Anschlag groß, Griffe eingeklappt,
-// Kopfleiste blendet beim Runterscrollen aus. Die bisherige Ansicht bleibt Standard.
+// Akkorde als Raster mit gleich breiten Feldern und großer Schrift, Anschlag groß, Griffe eingeklappt.
+// Die bisherige Ansicht bleibt Standard.
 // Zustand nur auf diesem Gerät (localStorage „gn-playmode“), nicht in Backup, Sync oder Cloud.
 // { on, start (ms), kept, old (im Song kurz zur alten Ansicht gewechselt) }
 import { tr } from './i18n.js';
@@ -100,18 +100,35 @@ export function pmProgression(block, inst = 'guitar', labels = null, { repInHead
   return h('div', { class: 'pm-prog' },
     block.name && h('div', { class: 'prog-name' }, block.name),
     (common || rep) && h('div', { class: 'pm-head' }, common && h('span', { class: 'pm-play' }, common), rep && h('span', { class: 'repeat-badge' }, '×' + block.repeat)),
-    h('div', { class: 'pm-grid', style: `--pm-n:${longest}` }, cells));
+    h('div', { class: 'pm-grid', 'data-n': longest }, cells));
 }
 
-// Kopfleiste beim Runterscrollen ausblenden, beim Hochscrollen zurück (nur wenn die Seite selbst scrollt)
-export function pmNavAutoHide(view) {
-  let last = view.scrollTop;
-  view.addEventListener('scroll', () => {
-    const y = view.scrollTop;
-    const on = view.classList.contains('pm-on') && isSorell();
-    if (!on || y < 60) view.classList.remove('pm-nav-hidden');
-    else if (y > last + 6) view.classList.add('pm-nav-hidden');
-    else if (y < last - 6) view.classList.remove('pm-nav-hidden');
-    if (Math.abs(y - last) > 6 || y < 60) last = y;
-  }, { passive: true });
+// Raster gleichmäßig: im ganzen Song gleich viele Felder pro Reihe. Maßgeblich ist der längste Akkordname des Songs.
+// Erst wird die Schrift verkleinert (bis 80 %), reicht das nicht, gibt es eine Spalte weniger. Höchstens 4 (schmal) bzw. 8.
+export function pmFit(root) {
+  const fit = () => {
+    const grids = [...root.querySelectorAll('.pm-grid')];
+    if (!grids.length) return;
+    const n = Math.max(1, ...grids.map((g) => Number(g.dataset.n) || 1));
+    for (const g of grids) {
+      const w = g.clientWidth;
+      if (!w) continue;
+      const base = parseFloat(getComputedStyle(g).fontSize) || 32;
+      const max = w >= 560 ? 8 : 4;
+      let cols = 1, fs = Math.min(base, (w - 22) / (n * 0.6));
+      for (let c = max; c >= 1; c--) {
+        const f = (w / c - 22) / (n * 0.6);
+        if (f >= base * 0.8 || c === 1) { cols = c; fs = Math.min(base, f); break; }
+      }
+      g.style.setProperty('--pm-cols', cols);
+      g.style.setProperty('--pm-fit', `${Math.floor(fs)}px`);
+      g.classList.toggle('pm-one', cols < 2);
+    }
+  };
+  if (typeof ResizeObserver === 'function') {
+    const ro = new ResizeObserver(() => { if (!root.isConnected) { ro.disconnect(); return; } fit(); });
+    ro.observe(root);
+  }
+  requestAnimationFrame(fit);
+  return root;
 }

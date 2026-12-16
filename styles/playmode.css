@@ -12,18 +12,18 @@
 
 /* Gleich breite Felder: so viele pro Reihe, wie der längste Name zulässt, höchstens 4 (hochkant) bzw. 8 */
 :root .song-view.pm .pm-grid {
-  --pm-max: 4;
-  --pm-fs: calc(32px * var(--ts, 1));
+  font-size: calc(32px * var(--ts, 1)); /* Grundgröße; js/playmode.js (pmFit) setzt Spalten und passende Größe */
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(max(calc(var(--pm-n, 2) * 0.6 * var(--pm-fs) + 22px), calc(100% / var(--pm-max) - 0.5px)), 1fr));
+  grid-template-columns: repeat(var(--pm-cols, 4), minmax(0, 1fr));
   overflow: hidden; /* schneidet nur die äußeren Linien ab, damit feine Linien nur zwischen den Feldern stehen */
 }
 /* Feine Linien links und oben an jedem Feld; am Rand verschwinden sie durch overflow: hidden */
 :root .song-view.pm .pm-cell { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 10px 10px 12px; box-shadow: -1px 0 0 var(--line), 0 -1px 0 var(--line); }
 :root .song-view.pm .pm-cell.pm-span2 { grid-column: span 2; }
+:root .song-view.pm .pm-one .pm-cell.pm-span2 { grid-column: auto; }
 :root .song-view.pm .pm-cell.pm-full { grid-column: 1 / -1; }
 :root .song-view.pm .pm-grid .pm-chord { display: block; padding: 0; border: 0; }
-:root .song-view.pm .pm-grid .pm-chord b { display: block; font-family: var(--mono); font-size: var(--pm-fs); font-weight: 600; line-height: 1.1; letter-spacing: -0.02em; white-space: nowrap; color: var(--text); }
+:root .song-view.pm .pm-grid .pm-chord b { display: block; font-family: var(--mono); font-size: var(--pm-fit, 1em); font-weight: 600; line-height: 1.1; letter-spacing: -0.02em; white-space: nowrap; color: var(--text); }
 :root .song-view.pm .pm-grid .pm-chord sup { font-size: 0.45em; }
 :root .song-view.pm .pm-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; font-family: var(--font-ui, inherit); font-size: calc(13px * var(--ts, 1)); color: var(--muted, var(--text-2)); }
 :root .song-view.pm .pm-meta .repeat-badge { height: 22px; min-height: 22px; font-size: 13px; padding: 0 6px; }
@@ -32,12 +32,9 @@
 /* Spielhinweise (kein Anschlag): vollständig, umbrechend */
 :root .song-view.pm .pm-hint { font-family: var(--font-ui, inherit); font-size: calc(16px * var(--ts, 1)); line-height: 1.3; color: var(--text); overflow-wrap: break-word; }
 
-@media (min-width: 600px) {
-  :root .song-view.pm .pm-grid { --pm-max: 8; }
-}
 /* PC: größer, damit es auf Abstand lesbar bleibt */
 @media (min-width: 900px) and (hover: hover) {
-  :root .song-view.pm .pm-grid { --pm-fs: calc(40px * var(--ts, 1)); }
+  :root .song-view.pm .pm-grid { font-size: calc(40px * var(--ts, 1)); }
   :root .song-view.pm .pm-play { font-size: calc(30px * var(--ts, 1)); }
   :root .song-view.pm .pm-strum { font-size: calc(20px * var(--ts, 1)); }
 }
@@ -46,14 +43,6 @@
 :root .song-view.pm .pm-grips-btn { display: flex; align-items: center; gap: 10px; max-width: 100%; min-height: 36px; margin: 10px 0 0; padding: 0 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface, transparent); color: var(--text); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
 :root .song-view.pm .pm-grips-cap { flex: none; }
 :root .song-view.pm .pm-grips-names { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--mono); font-weight: 500; color: var(--muted, var(--text-2)); }
-
-/* ---------- Kopfleiste blendet beim Runterscrollen aus ---------- */
-.view.pm-on .song-nav { transition: transform 0.25s cubic-bezier(.2,.7,.2,1), border-color 0.2s; }
-.view.pm-on .song-nav .nav-row { transition: opacity 0.2s ease; }
-.view.pm-on.pm-nav-hidden .song-nav { transform: translateY(calc(-100% + var(--sat, 0px))); pointer-events: none; }
-.view.pm-on.pm-nav-hidden .song-nav .nav-row { opacity: 0; }
-.view.pm-on.pm-nav-hidden { --sec-sticky: var(--sat, 0px) !important; }
-@media (prefers-reduced-motion: reduce) { .view.pm-on .song-nav, .view.pm-on .song-nav .nav-row { transition: none; } }
 
 /* PC ohne Griffspalte: Abschnitte nutzen die ganze Breite (sonst bleibt rechts ein großer leerer Rand) */
 :root[data-design="sorell"][data-design] .view.pm-on .song-view.pm .sv-secs.cols > .sv-colscroll:only-child { max-width: none; }
