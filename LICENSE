@@ -1,0 +1,24 @@
+Plekto – Gitarren- und Ukulele-Notizbuch
+Copyright © 2026 Mads (GitHub: Mads000, https://github.com/Mads000). Alle Rechte vorbehalten.
+
+Plekto (Code, Gestaltung, Texte, Name, Logo und Icons) ist das Werk von Mads.
+Der Quellcode ist öffentlich einsehbar, damit die App über GitHub Pages laufen kann.
+Das ist KEINE Open-Source-Lizenz.
+
+Erlaubt:
+- Plekto unter https://mads000.github.io/guitar-notebook/ benutzen.
+
+Nicht erlaubt ohne schriftliche Zustimmung von Mads:
+- den Code oder Teile davon kopieren, verändern, weitergeben oder selbst veröffentlichen,
+- Plekto oder eine abgewandelte Fassung als eigene App ausgeben, anbieten oder verkaufen.
+
+Ausgenommen sind Bibliotheken und Schriften Dritter (Ordner vendor/ und assets/fonts/).
+Für sie gelten ihre eigenen Lizenzen, die dort beiliegen.
+
+---
+
+English: Copyright © 2026 Mads (GitHub: Mads000). All rights reserved.
+The source code is publicly visible only so the app can run on GitHub Pages. This is not an open-source licence.
+You may use the app at https://mads000.github.io/guitar-notebook/. Copying, modifying, redistributing or publishing
+the code or any part of it, or presenting Plekto or a derivative as your own, requires written permission from Mads.
+Third-party libraries and fonts (vendor/, assets/fonts/) are covered by their own licences.

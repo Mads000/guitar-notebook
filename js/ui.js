@@ -1,3 +1,4 @@
+// Plekto © 2026 Mads (github.com/Mads000). Alle Rechte vorbehalten, siehe LICENSE.
 // UI-Helfer: DOM-Erzeugung, Icons, Sheets, Dialoge, Toasts und kleine Steuerelemente.
 import { tr, LOCALE } from './i18n.js';
 import { onSaveStatus, lastError } from './storage.js';

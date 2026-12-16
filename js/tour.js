@@ -1,3 +1,4 @@
+// Plekto © 2026 Mads (github.com/Mads000). Alle Rechte vorbehalten, siehe LICENSE.
 // Interaktive Einführung: legt einen Übungssong an und führt Schritt für Schritt durch die wichtigsten
 // Handgriffe. Jeder Schritt hebt ein echtes Bedienelement hervor und geht weiter, sobald man es benutzt.
 import { tr } from './i18n.js';

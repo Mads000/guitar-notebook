@@ -1,3 +1,4 @@
+// Plekto © 2026 Mads (github.com/Mads000). Alle Rechte vorbehalten, siehe LICENSE.
 // Import: Text, Tabs und KI-Antworten erkennen und in Abschnitte umbauen (ohne Oberfläche).
 // Die Oberfläche (Neuer Song) steht in importer.js, das diese Funktionen auch weitergibt.
 import { tr, lang } from './i18n.js';

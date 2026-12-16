@@ -1,3 +1,4 @@
+// Plekto © 2026 Mads (github.com/Mads000). Alle Rechte vorbehalten, siehe LICENSE.
 // Tabulaturen: Datenmodell und SVG-Darstellung.
 // Tab: { id, songId, name, measures: [{ id, cols, notes: [Saiten][cols] (Note | null), pm: [cols] (Palm Mute) }] }
 // Saitenzahl = Länge von notes: 6 (Gitarre) oder 4 (Ukulele).

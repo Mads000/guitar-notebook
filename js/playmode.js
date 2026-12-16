@@ -1,3 +1,4 @@
+// Plekto © 2026 Mads (github.com/Mads000). Alle Rechte vorbehalten, siehe LICENSE.
 // Spielmodus (Test): zweite Song-Ansicht für Abstand (Handy ca. 1 m entfernt).
 // Akkorde als Raster mit gleich breiten Feldern und großer Schrift, Anschlag groß, Griffe eingeklappt,
 // Kopfleiste blendet beim Runterscrollen aus. Die bisherige Ansicht bleibt Standard.

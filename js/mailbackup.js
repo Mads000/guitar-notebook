@@ -1,3 +1,4 @@
+// Plekto © 2026 Mads (github.com/Mads000). Alle Rechte vorbehalten, siehe LICENSE.
 // Backup per Mail – zusätzlich zum Backup als Datei. Plekto hat keinen Server und kann keine Mail selbst verschicken:
 // Es erstellt das Backup und öffnet das Teilen-Menü mit der Datei, Betreff und Text (dort „Mail“ wählen).
 // Die hinterlegte Adresse wird dabei in die Zwischenablage kopiert; iOS lässt den Empfänger nicht vorausfüllen.

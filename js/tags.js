@@ -1,3 +1,4 @@
+// Plekto © 2026 Mads (github.com/Mads000). Alle Rechte vorbehalten, siehe LICENSE.
 // Schlagworte bearbeiten: für einen Song oder mehrere ausgewählte. Jede Änderung wird sofort gespeichert.
 import { tr } from './i18n.js';
 import * as db from './storage.js';

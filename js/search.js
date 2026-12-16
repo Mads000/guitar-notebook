@@ -1,3 +1,4 @@
+// Plekto © 2026 Mads (github.com/Mads000). Alle Rechte vorbehalten, siehe LICENSE.
 // Songsuche: Stichwörter filtern (Gitarre, Ukulele, Capo, Favoriten, Tabs, Songtext, Schlagworte, Ordner),
 // der Rest wird als Text gesucht und nach Treffergüte sortiert.
 // Ein einzelner Buchstabe findet nur Titel und Künstler, die damit anfangen – nicht mehr jeden Song,

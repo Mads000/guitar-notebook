@@ -1,3 +1,4 @@
+/* Plekto © 2026 Mads (github.com/Mads000). Alle Rechte vorbehalten, siehe LICENSE. */
 /* Plekto beim Spielen: alles, was die Song-Ansicht beim Spielen lesbarer macht.
    Gesammelt aus den Versionen 1.48–1.57. Lädt nach sorell.css; doppelte Attribut-Selektoren
    (:root[data-design="sorell"][data-design]) gewinnen gezielt gegen verschachtelte Plekto-Regeln. Gestaltungsregeln: DESIGN.md */

@@ -1,3 +1,4 @@
+// Plekto © 2026 Mads (github.com/Mads000). Alle Rechte vorbehalten, siehe LICENSE.
 // Fotos und Audioaufnahmen je Song – lokal in IndexedDB (Store „media“), getrennt vom App-Code.
 // Datensatz: { id, songId, kind: 'image' | 'audio', type, name, data: ArrayBuffer, thumb?: ArrayBuffer,
 //              width?, height?, duration?, createdAt }

@@ -1,3 +1,4 @@
+// Plekto © 2026 Mads (github.com/Mads000). Alle Rechte vorbehalten, siehe LICENSE.
 // Neuigkeiten: was sich in den letzten Versionen geändert hat. Neueste zuerst.
 // Nach einem Update erscheint der neue Eintrag einmal von selbst; danach unter Einstellungen → Über Plekto.
 import { tr, lang } from './i18n.js';
@@ -6,6 +7,7 @@ import { h, sheet, icon } from './ui.js';
 
 export const NEWS = [
   { v: '1.59', date: tr("Dezember 2026"), title: tr("QR-Sync & Handbuch"), items: [
+    tr("Plekto zeigt jetzt, von wem es ist: unter Einstellungen → Über Plekto steht „Entwickelt von Mads“. Der Code trägt überall einen Urheber-Hinweis und eine Lizenz (alle Rechte vorbehalten)."),
     tr("Neu zum Ausprobieren: „Spielmodus (Test)“ unter Einstellungen → Darstellung → Beim Spielen. Akkorde stehen groß als Raster nebeneinander, der Anschlag groß darüber, die Griffe sind eingeklappt – gut lesbar, wenn das Handy beim Spielen etwas weiter weg liegt. Die bisherige Ansicht bleibt Standard, im Song wechselst du über ··· schnell hin und her."),
     tr("Die Einstellungen passen jetzt zum restlichen Design: Gruppen mit feinem Rand und kleineren Ecken, Überschriften in der Akkord-Schrift und Trennlinien mit Abstand zum Rand."),
     tr("Am PC stehen die Schnellfilter (Gitarre, Ukulele, Capo …) jetzt rechts direkt unter dem Suchfeld."),

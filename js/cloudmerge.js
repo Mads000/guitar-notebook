@@ -1,3 +1,4 @@
+// Plekto © 2026 Mads (github.com/Mads000). Alle Rechte vorbehalten, siehe LICENSE.
 // Cloud-Sync ohne Browser-Abhängigkeiten: gleicht dieses Gerät mit dem Stand in der Cloud ab.
 // Die Cloud ist dabei einfach „das andere Gerät“ – es gelten dieselben Regeln wie beim Sync (syncmerge.js).
 // Zusätzlich: Haben beide Seiten denselben Teil eines Songs geändert, gewinnt die neuere Fassung,

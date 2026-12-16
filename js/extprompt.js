@@ -1,3 +1,4 @@
+// Plekto © 2026 Mads (github.com/Mads000). Alle Rechte vorbehalten, siehe LICENSE.
 // Prompt für eine andere KI (ChatGPT, Gemini, Claude …) ohne eigenen Schlüssel: Foto dort hochladen, diesen Prompt
 // dazu, die Antwort unter „Text & Datei“ einfügen. Je ein Prompt für Gitarre und für Ukulele, damit die KI nur
 // Griffe, Tabs und Saiten des gewählten Instruments schreibt.

@@ -352,3 +352,7 @@ Die Oberfläche ist auf Deutsch geschrieben; jeder Text steht im Code als `tr('�
 - **Speicher:** Wird die App vom Home-Bildschirm gelöscht, löscht iOS auch ihre Daten. Deshalb regelmäßig Backups exportieren.
 - **Updates** funktionieren nur über dieselbe Adresse (Origin), unter der die App installiert wurde. Bei einer neuen Adresse entsteht eine neue, leere App; die Daten überträgst du dann per JSON-Backup.
 - Wenn die App gleichzeitig in mehreren Browserfenstern geöffnet ist (nur am PC möglich), gewinnt die zuletzt gespeicherte Änderung.
+
+## Urheberrecht
+
+© 2026 Mads ([Mads000](https://github.com/Mads000)). Alle Rechte vorbehalten. Der Code ist nur öffentlich, damit die App über GitHub Pages läuft; er ist keine Open-Source-Software. Details: [LICENSE](LICENSE).

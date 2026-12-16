@@ -1,3 +1,4 @@
+// Plekto © 2026 Mads (github.com/Mads000). Alle Rechte vorbehalten, siehe LICENSE.
 // Einstellungen (alle Seiten) – aus app.js ausgelagert. App-eigene Funktionen und Zustand kommen über initSettings().
 import { tr, lang, langChosen, setLang, switchLang } from './i18n.js';
 import * as db from './storage.js';
@@ -307,6 +308,7 @@ export async function openSettings() {
       h('div', { class: 'form-group' },
         actionRow(tr("QR-Code zur Website"), () => openQr(tr("Plekto-Website"), SITE_URL, sx(tr("Mit der Kamera scannen, um die Plekto-Website zu öffnen."), tr("Scannen, die Website öffnet sich."))), { iconName: 'globe' })),
       h('div', { class: 'form-group' },
+        formRow(tr("Entwickelt von"), h('span', { class: 'muted' }, 'Mads · © 2026'), null, 'info'),
         formRow(tr("App-Version"), h('span', { class: 'muted' }, version), null, 'tag'),
         formRow(tr("Datenformat"), h('span', { class: 'muted' }, 'v' + db.DATA_VERSION), null, 'doc'),
         formRow(tr("Offline verfügbar"), h('span', { class: 'muted' }, offlineReady ? tr("Ja") : tr("Noch nicht")), null, 'check'),

@@ -1,3 +1,4 @@
+// Plekto © 2026 Mads (github.com/Mads000). Alle Rechte vorbehalten, siehe LICENSE.
 // Englische Texte der Oberfläche: deutscher Quelltext → Englisch. Erzeugt aus den Texten im Code (tr('…')).
 // Fehlt ein Eintrag, erscheint der deutsche Text. Platzhalter {0}, {1} … müssen in beiden Sprachen vorkommen.
 export default {
@@ -1980,4 +1981,6 @@ export default {
   "Alte Ansicht zeigen": "Show old view",
   "Spielmodus zeigen": "Show play mode",
   "Neu zum Ausprobieren: „Spielmodus (Test)“ unter Einstellungen → Darstellung → Beim Spielen. Akkorde stehen groß als Raster nebeneinander, der Anschlag groß darüber, die Griffe sind eingeklappt – gut lesbar, wenn das Handy beim Spielen etwas weiter weg liegt. Die bisherige Ansicht bleibt Standard, im Song wechselst du über ··· schnell hin und her.": "New to try: “Play mode (test)” under Settings → Appearance → While playing. Chords are shown large in a grid side by side, the strumming large above them, chord diagrams folded away – easy to read when your phone is a bit further away. The current view stays the default; in a song, switch back and forth via ···.",
+  "Entwickelt von": "Made by",
+  "Plekto zeigt jetzt, von wem es ist: unter Einstellungen → Über Plekto steht „Entwickelt von Mads“. Der Code trägt überall einen Urheber-Hinweis und eine Lizenz (alle Rechte vorbehalten).": "Plekto now shows who made it: Settings → About Plekto says “Made by Mads”. The code carries a copyright notice and a licence (all rights reserved) throughout.",
 };

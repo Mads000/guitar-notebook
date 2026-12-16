@@ -1,3 +1,4 @@
+// Plekto © 2026 Mads (github.com/Mads000). Alle Rechte vorbehalten, siehe LICENSE.
 // Tabs abspielen: gezupfte Saiten (Karplus-Strong) über Web Audio, Tempo aus dem Song, Cursor läuft mit.
 // Zeit: ein Takt = 4 Schläge (4/4), jede Position eines Takts gleich lang – wie beim automatischen Rhythmus.
 // Techniken: Hammer-on/Pull-off leiser angeschlagen, Slides gleiten zur nächsten Note, Bend und Vibrato über

@@ -1,3 +1,4 @@
+// Plekto © 2026 Mads (github.com/Mads000). Alle Rechte vorbehalten, siehe LICENSE.
 // Songs per Link teilen: Der Song (mit Tabs und eigenen Griffen) steckt komprimiert im Link hinter dem #.
 // Was hinter dem # steht, schickt der Browser nie an einen Server – der Link ist eine Kopie zum Mitnehmen, kein Upload.
 // Wer den Link öffnet, sieht die übliche Import-Vorschau (keine Duplikate, nichts wird überschrieben).

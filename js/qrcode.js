@@ -1,3 +1,4 @@
+// Plekto © 2026 Mads (github.com/Mads000). Alle Rechte vorbehalten, siehe LICENSE.
 // QR-Codes ohne Internet erzeugen (Byte-Modus, Fehlerkorrektur M, Version 1–10 – reicht für Links bis ~210 Zeichen).
 // Ablauf nach ISO/IEC 18004, angelehnt an den QR-Generator von Project Nayuki (MIT).
 

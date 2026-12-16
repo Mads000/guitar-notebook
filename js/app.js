@@ -1,3 +1,4 @@
+// Plekto © 2026 Mads (github.com/Mads000). Alle Rechte vorbehalten, siehe LICENSE.
 // App-Start, Navigation, Startseite „Meine Songs“, Einstellungen und Service-Worker-Updates.
 import { tr, lang, langChosen, setLang, switchLang } from './i18n.js';
 import * as db from './storage.js';
@@ -1018,6 +1019,8 @@ initSettings({
 });
 
 async function init() {
+  // Urheber-Hinweis in der Browser-Konsole
+  try { console.info('%cPlekto%c © 2026 Mads (github.com/Mads000). Alle Rechte vorbehalten.', 'font-weight:700', ''); } catch { /* egal */ }
   let info;
   try {
     info = await db.initStorage();

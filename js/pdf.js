@@ -1,3 +1,4 @@
+// Plekto © 2026 Mads (github.com/Mads000). Alle Rechte vorbehalten, siehe LICENSE.
 // PDF-Export (A4) mit der lokal eingebundenen Bibliothek vendor/jspdf.umd.min.js.
 // Einzelner Song oder mehrere Songs als Songbook mit Inhaltsverzeichnis.
 import { tr, LOCALE } from './i18n.js';

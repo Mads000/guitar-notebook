@@ -1,3 +1,4 @@
+// Plekto © 2026 Mads (github.com/Mads000). Alle Rechte vorbehalten, siehe LICENSE.
 // JSON-Backup: Export, Import mit Validierung, interne Sicherungen.
 import { tr, LOCALE } from './i18n.js';
 import * as db from './storage.js';

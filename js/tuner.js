@@ -1,3 +1,4 @@
+// Plekto © 2026 Mads (github.com/Mads000). Alle Rechte vorbehalten, siehe LICENSE.
 // Stimmgerät über das Mikrofon. Erkennt die Tonhöhe lokal (keine Daten verlassen das Gerät)
 // und vergleicht mit den Saiten der gewählten Stimmung (Gitarre oder Ukulele).
 import { tr } from './i18n.js';

@@ -1,3 +1,4 @@
+// Plekto © 2026 Mads (github.com/Mads000). Alle Rechte vorbehalten, siehe LICENSE.
 // Sprache der Oberfläche: Deutsch (Quelltexte im Code) oder Englisch (Wörterbuch i18n-en.js).
 // Gewählt beim ersten Start oder in den Einstellungen; ein Wechsel lädt die App neu, damit alle Texte passen.
 // tr('Text mit {0}', wert): übersetzt den deutschen Text und setzt die Werte ein.

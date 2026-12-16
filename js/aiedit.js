@@ -1,3 +1,4 @@
+// Plekto © 2026 Mads (github.com/Mads000). Alle Rechte vorbehalten, siehe LICENSE.
 // KI-Bearbeitung vorhandener Songs: Ziel wählen → Vorschlag → Vorher/Nachher-Vergleich → gezielt übernehmen.
 // Die KI überschreibt nie still: Übernommen wird nur, was der Nutzer auswählt, und vorher entsteht eine interne Sicherung.
 import { tr } from './i18n.js';

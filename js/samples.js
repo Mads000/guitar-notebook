@@ -1,3 +1,4 @@
+// Plekto © 2026 Mads (github.com/Mads000). Alle Rechte vorbehalten, siehe LICENSE.
 // Beispieldaten für den ersten Start. Alle Einträge sind mit sample: true markiert und lassen sich
 // in den Einstellungen mit einem Tipp entfernen. Enthalten sind nur Akkordfolgen, Spielweisen und Tabs, keine Liedtexte.
 import * as db from './storage.js';

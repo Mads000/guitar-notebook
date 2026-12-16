@@ -1,3 +1,4 @@
+// Plekto © 2026 Mads (github.com/Mads000). Alle Rechte vorbehalten, siehe LICENSE.
 // Tonnamen richtig schreiben und Tabs transponieren – ohne Oberfläche, damit es sich auch ohne Browser testen lässt.
 // Jede Stufe einer Tonleiter bekommt ihren eigenen Buchstaben: C-Moll hat E♭ (nicht D♯), F♯-Dur hat E♯ (nicht F).
 

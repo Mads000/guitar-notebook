@@ -1,3 +1,4 @@
+// Plekto © 2026 Mads (github.com/Mads000). Alle Rechte vorbehalten, siehe LICENSE.
 // Akkorde: eingebaute Bibliothek, eigene Akkorde, SVG-Diagramme, Diagramm-Editor und Akkordauswahl.
 // Ein Akkord ist reine Daten: frets[n] (von der linken Saite im Diagramm aus; -1 = gedämpft, 0 = leer),
 // fingers[n] (0 = keine Angabe, 1–4, 5 = Daumen) und base (erster angezeigter Bund).

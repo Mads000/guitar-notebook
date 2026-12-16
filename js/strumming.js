@@ -1,3 +1,4 @@
+// Plekto © 2026 Mads (github.com/Mads000). Alle Rechte vorbehalten, siehe LICENSE.
 // Anschlagmuster: Symbole, Darstellung, Editor und Musterbibliothek.
 // Block: { type: 'strum', name, grid: 8 | 16, strokes: [{ k: 'D' | 'U' | 'R' | 'X' | 'H', a?: true }], repeat }
 // D = Abschlag, U = Aufschlag, R = Pause, X = Mute (gedämpfter Schlag, im Notizbuch „M“), H = Hit; a = Akzent.

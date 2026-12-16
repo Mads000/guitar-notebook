@@ -1,3 +1,4 @@
+// Plekto © 2026 Mads (github.com/Mads000). Alle Rechte vorbehalten, siehe LICENSE.
 // Neuer Song / In Song einfügen – Oberfläche. Die Erkennung steht in importparse.js.
 import { tr, lang } from './i18n.js';
 import * as db from './storage.js';

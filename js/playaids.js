@@ -1,3 +1,4 @@
+// Plekto © 2026 Mads (github.com/Mads000). Alle Rechte vorbehalten, siehe LICENSE.
 // Hilfen beim Spielen in der Song-Ansicht:
 // - Antippen blättert weiter (eine Seite bzw. bis zum nächsten Abschnitt), mit kurzer „weiter“-Linie
 // - Abschnittsname klebt oben, mit Schatten und Fortschrittsbalken, solange man mitten im Abschnitt ist

@@ -1,3 +1,4 @@
+// Plekto © 2026 Mads (github.com/Mads000). Alle Rechte vorbehalten, siehe LICENSE.
 // Optionaler KI-Assistent über die Google-Gemini-API (Free Tier).
 // Die Anfrage geht direkt vom Gerät an Google – ohne eigenen Server, ohne Zwischenspeicher.
 // Gesendet wird nur, was der Nutzer ausdrücklich abschickt (Beschreibung, eingefügter Text oder Akkordliste).

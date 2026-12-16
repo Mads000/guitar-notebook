@@ -1,3 +1,4 @@
+/* Plekto © 2026 Mads (github.com/Mads000). Alle Rechte vorbehalten, siehe LICENSE. */
 /* Spielmodus (Test): zweite Song-Ansicht für Abstand. Logik in js/playmode.js.
    Alle Regeln gelten nur unter .song-view.pm (Ansicht) bzw. .view.pm-on (Seite) – die alte Ansicht bleibt unberührt.
    Ausnahme von DESIGN.md „Akkorde untereinander“: hier Raster mit gleich breiten Feldern. */

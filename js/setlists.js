@@ -1,3 +1,4 @@
+// Plekto © 2026 Mads (github.com/Mads000). Alle Rechte vorbehalten, siehe LICENSE.
 // Setlisten: Songs für einen Auftritt in eine Reihenfolge bringen und nacheinander öffnen.
 // Eine Setlist speichert nur Verweise (songIds) – Löschen einer Setlist löscht nie einen Song.
 import { tr } from './i18n.js';

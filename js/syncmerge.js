@@ -1,3 +1,4 @@
+// Plekto © 2026 Mads (github.com/Mads000). Alle Rechte vorbehalten, siehe LICENSE.
 // Sync-Logik ohne Browser-Abhängigkeiten: vergleicht zwei Geräte mit ihrem gemeinsamen letzten Stand (Basis).
 //
 // Regeln je Datensatz:

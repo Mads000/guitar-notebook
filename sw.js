@@ -1,8 +1,9 @@
+// Plekto © 2026 Mads (github.com/Mads000). Alle Rechte vorbehalten, siehe LICENSE.
 // Service Worker: speichert ausschließlich den App-Code für den Offline-Betrieb.
 // Songdaten liegen in IndexedDB und werden hier NIE gelesen, verändert oder gelöscht.
 //
 // Bei jedem Update der App VERSION erhöhen – nur dann erkennt das iPhone die neue Version.
-const VERSION = '1.59.55';
+const VERSION = '1.59.56';
 const CACHE = 'gn-app-' + VERSION;
 
 const ASSETS = [

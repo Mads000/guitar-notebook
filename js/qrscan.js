@@ -1,3 +1,4 @@
+// Plekto © 2026 Mads (github.com/Mads000). Alle Rechte vorbehalten, siehe LICENSE.
 // QR-Code mit der Kamera lesen (z. B. Sync-Code vom anderen Gerät).
 // Die Kamera läuft nur, solange das Fenster offen ist; Bilder verlassen das Gerät nicht.
 // Erkennung: jsQR (vendor/jsQR.js, Apache-2.0), weil Safari auf dem iPhone keinen eingebauten QR-Leser (BarcodeDetector) hat.

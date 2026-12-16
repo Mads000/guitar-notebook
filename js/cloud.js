@@ -1,3 +1,4 @@
+// Plekto © 2026 Mads (github.com/Mads000). Alle Rechte vorbehalten, siehe LICENSE.
 // Cloud-Backup mit Google Drive: hält die Songs dieses Geräts automatisch mit einer Datei im versteckten
 // App-Ordner von Google Drive abgleich. Jedes verbundene Gerät führt seine Änderungen mit diesem Stand zusammen
 // (Regeln wie beim Sync, siehe cloudmerge.js). Dazu bis zu drei tägliche Cloud-Backups zum Wiederherstellen.

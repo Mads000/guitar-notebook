@@ -1,3 +1,4 @@
+// Plekto © 2026 Mads (github.com/Mads000). Alle Rechte vorbehalten, siehe LICENSE.
 // Metronom als schwebende Leiste beim Spielen: Start/Stopp, Tempo, Tempo antippen. Die Klicks plant Web Audio im Voraus,
 // damit sie auch dann gleichmäßig bleiben, wenn die Seite gerade beschäftigt ist.
 import { tr } from './i18n.js';

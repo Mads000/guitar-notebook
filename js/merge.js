@@ -1,3 +1,4 @@
+// Plekto © 2026 Mads (github.com/Mads000). Alle Rechte vorbehalten, siehe LICENSE.
 import { tr } from './i18n.js';
 // Sicherer Merge-Import: vergleicht bereinigte Importdaten mit dem lokalen Bestand und plant Änderungen.
 // Grundregeln: Fehlende Datensätze im Import bedeuten NIE „löschen“. Gleiche ID + anderer Inhalt = Konflikt,

@@ -1,3 +1,4 @@
+// Plekto © 2026 Mads (github.com/Mads000). Alle Rechte vorbehalten, siehe LICENSE.
 import { tr } from './i18n.js';
 // Lokale Datenspeicherung.
 // App-Code liegt ausschließlich im Service-Worker-Cache, alle Nutzerdaten ausschließlich hier in IndexedDB.

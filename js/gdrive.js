@@ -1,3 +1,4 @@
+// Plekto © 2026 Mads (github.com/Mads000). Alle Rechte vorbehalten, siehe LICENSE.
 // Google Drive: Anmeldung und Dateien im versteckten App-Ordner („appDataFolder“).
 // Kein eigener Server: Die Anmeldung läuft als Weiterleitung zu Google und zurück (funktioniert auch als
 // Home-Bildschirm-App auf dem iPhone, wo Popups unzuverlässig sind). Plekto bekommt nur Zugriff auf seinen

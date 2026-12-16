@@ -1,3 +1,4 @@
+// Plekto © 2026 Mads (github.com/Mads000). Alle Rechte vorbehalten, siehe LICENSE.
 // Gerät-zu-Gerät-Sync per WebRTC (PeerJS). Die Songs gehen verschlüsselt direkt von Gerät zu Gerät; der öffentliche
 // PeerJS-Dienst vermittelt nur den Verbindungsaufbau und sieht keine Songs.
 //

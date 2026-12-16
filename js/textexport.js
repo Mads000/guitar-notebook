@@ -1,3 +1,4 @@
+// Plekto © 2026 Mads (github.com/Mads000). Alle Rechte vorbehalten, siehe LICENSE.
 // Songs als normalen Text oder ChordPro teilen – zum Beispiel per Nachricht an die Band.
 // Der ChordPro-Text lässt sich in Plekto und anderen Song-Apps wieder importieren.
 import { tr } from './i18n.js';

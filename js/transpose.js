@@ -1,3 +1,4 @@
+// Plekto © 2026 Mads (github.com/Mads000). Alle Rechte vorbehalten, siehe LICENSE.
 // Transponieren und Vereinfachen von Akkorden – vollständig lokal.
 // Optional schlägt der KI-Assistent zusätzlich Akkord-Varianten (Reharmonisierung) vor.
 import { tr } from './i18n.js';

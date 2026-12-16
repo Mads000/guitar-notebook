@@ -1,3 +1,4 @@
+// Plekto © 2026 Mads (github.com/Mads000). Alle Rechte vorbehalten, siehe LICENSE.
 // App-Paket: eine ZIP mit dem kompletten App-Code plus einem aktuellen Daten-Backup – für den Notfall,
 // falls die Website einmal nicht erreichbar ist. Am PC entpacken und „Plekto starten.bat“ doppelklicken.
 // Wird nur auf Knopfdruck und nur online gebaut. Diese Datei steht absichtlich nicht in der ASSETS-Liste des

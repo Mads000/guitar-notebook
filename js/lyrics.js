@@ -1,3 +1,4 @@
+// Plekto © 2026 Mads (github.com/Mads000). Alle Rechte vorbehalten, siehe LICENSE.
 // Songtext auf Wunsch: Pro Song lässt sich „Songtext anzeigen“ einschalten (song.showLyrics).
 // Der Text kommt dann ohne KI aus der freien Datenbank LRCLIB (lrclib.net, kein Schlüssel nötig)
 // und steht schlicht unter den Abschnitten. Er wird nie im Song, im Backup oder im Offline-Speicher abgelegt,
