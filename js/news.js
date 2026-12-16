@@ -7,6 +7,7 @@ import { h, sheet, icon } from './ui.js';
 
 export const NEWS = [
   { v: '1.59', date: tr("Dezember 2026"), title: tr("QR-Sync & Handbuch"), items: [
+    tr("Das Strumming neben dem Abschnittsnamen ist etwas größer und in voller Textfarbe, damit es beim Spielen besser ins Auge fällt."),
     tr("Spielmodus (Test): Die Griffe stehen wieder direkt da wie in der normalen Ansicht, der Knopf zum Ein- und Ausblenden ist weg."),
     tr("Griffe am Handy: Alle Griffbilder des Songs sind auf einen Blick zu sehen, klein und in Reihen, fixiert und nicht fixiert. Kein seitliches Wischen mehr nötig."),
     tr("Spielmodus (Test): Die Kopfleiste bleibt beim Scrollen stehen. Die Akkordfelder sind jetzt im ganzen Song gleich breit, mit gleich vielen Feldern pro Reihe, statt in jedem Abschnitt anders umzubrechen."),

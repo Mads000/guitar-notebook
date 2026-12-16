@@ -1988,4 +1988,5 @@ export default {
   "Die Griffreihe oben lässt sich am Handy auch ohne Fixieren sofort seitlich wischen.": "The chord row at the top can now be swiped sideways right away on the phone, even when not pinned.",
   "Griffe am Handy: Alle Griffbilder des Songs sind auf einen Blick zu sehen, klein und in Reihen, fixiert und nicht fixiert. Kein seitliches Wischen mehr nötig.": "Chord diagrams on the phone: all of the song's diagrams are visible at a glance, small and in rows, pinned or not. No more sideways swiping.",
   "Spielmodus (Test): Die Griffe stehen wieder direkt da wie in der normalen Ansicht, der Knopf zum Ein- und Ausblenden ist weg.": "Play mode (test): chord diagrams are shown directly again, as in the normal view; the show/hide button is gone.",
+  "Das Strumming neben dem Abschnittsnamen ist etwas größer und in voller Textfarbe, damit es beim Spielen besser ins Auge fällt.": "The strumming next to the section name is a little larger and in full text colour, so it stands out better while playing.",
 };
