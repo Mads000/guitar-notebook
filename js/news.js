@@ -7,6 +7,7 @@ import { h, sheet, icon } from './ui.js';
 
 export const NEWS = [
   { v: '1.59', date: tr("Dezember 2026"), title: tr("QR-Sync & Handbuch"), items: [
+    tr("Die Griffreihe oben lässt sich am Handy auch ohne Fixieren sofort seitlich wischen."),
     tr("Fixierte Griffe am Handy sind jetzt genauso klein wie nicht fixiert: eine Reihe, seitlich wischbar. So bleibt mehr Platz für den Song."),
     tr("Spielmodus (Test): Die Kopfleiste bleibt beim Scrollen stehen. Die Akkordfelder sind jetzt im ganzen Song gleich breit, mit gleich vielen Feldern pro Reihe, statt in jedem Abschnitt anders umzubrechen."),
     tr("Plekto zeigt jetzt, von wem es ist: unter Einstellungen → Über Plekto steht „Entwickelt von Mads“. Der Code trägt überall einen Urheber-Hinweis und eine Lizenz (alle Rechte vorbehalten)."),

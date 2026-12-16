@@ -334,3 +334,7 @@
   :root[data-design="sorell"] .view:not(.cols-quer) .song-view .sv-chords-wrap.pinned .sv-chords::-webkit-scrollbar { display: none; }
   :root[data-design="sorell"] .view:not(.cols-quer) .song-view .sv-chords-wrap.pinned .sv-chords > * { flex: none; }
 }
+/* Nicht fixierte Griffreihe am Handy: eigene Ebene wie die fixierte (sticky), damit iOS das seitliche Wischen sofort übernimmt (ab 1.59.59) */
+@media (max-width: 999.98px) {
+  :root[data-design="sorell"] .view:not(.cols-quer) .song-view .sv-chords-wrap:not(.pinned) .sv-chords { transform: translateZ(0); will-change: scroll-position; touch-action: pan-x pan-y; }
+}
