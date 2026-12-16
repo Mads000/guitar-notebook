@@ -1984,4 +1984,5 @@ export default {
   "Entwickelt von": "Made by",
   "Plekto zeigt jetzt, von wem es ist: unter Einstellungen → Über Plekto steht „Entwickelt von Mads“. Der Code trägt überall einen Urheber-Hinweis und eine Lizenz (alle Rechte vorbehalten).": "Plekto now shows who made it: Settings → About Plekto says “Made by Mads”. The code carries a copyright notice and a licence (all rights reserved) throughout.",
   "Spielmodus (Test): Die Kopfleiste bleibt beim Scrollen stehen. Die Akkordfelder sind jetzt im ganzen Song gleich breit, mit gleich vielen Feldern pro Reihe, statt in jedem Abschnitt anders umzubrechen.": "Play mode (test): the top bar stays put while scrolling. Chord boxes are now the same width throughout the song, with the same number per row, instead of wrapping differently in each section.",
+  "Fixierte Griffe am Handy sind jetzt genauso klein wie nicht fixiert: eine Reihe, seitlich wischbar. So bleibt mehr Platz für den Song.": "Pinned chord diagrams on the phone are now as small as unpinned ones: one row you can swipe sideways, leaving more room for the song.",
 };
