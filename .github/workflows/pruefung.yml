@@ -1,0 +1,48 @@
+# Automatische Prüfung bei jedem Push und Pull Request:
+# Syntax aller JS-Dateien, Tests, ASSETS-Liste im Service Worker, Browser-Ladetest.
+name: Prüfung
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  pruefen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Syntax
+        run: |
+          bad=0
+          for f in js/*.js sw.js ci/*.mjs ci/*.cjs; do node --check "$f" 2>/dev/null || node --input-type=module --check < "$f" || { echo "::error file=$f::Syntaxfehler"; bad=1; }; done
+          exit $bad
+
+      - name: Tests
+        run: |
+          bad=0
+          for t in tests/*.mjs; do node "$t" > /tmp/out.txt 2>&1 || { cat /tmp/out.txt; echo "::error file=$t::Test fehlgeschlagen"; bad=1; }; done
+          exit $bad
+
+      - name: ASSETS-Liste (sw.js)
+        run: node ci/check-assets.mjs
+
+      - name: Chromium installieren
+        run: |
+          npm install --no-save --no-package-lock playwright@1.63.0
+          npx playwright install --with-deps chromium
+
+      - name: Browser-Ladetest
+        run: SCREENSHOTS=/tmp/shots node ci/browser-smoke.cjs
+
+      - name: Screenshots aufheben
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: /tmp/shots
+          if-no-files-found: ignore
