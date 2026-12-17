@@ -7,6 +7,7 @@ import { h, sheet, icon } from './ui.js';
 
 export const NEWS = [
   { v: '1.59', date: tr("Dezember 2026"), title: tr("QR-Sync & Handbuch"), items: [
+    tr("Am PC sind die Notizen in den Abschnitten jetzt größer, dunkler und mit einer feinen Linie links abgesetzt, damit sie gut lesbar sind."),
     tr("Das Strumming neben dem Abschnittsnamen ist etwas größer und in voller Textfarbe, damit es beim Spielen besser ins Auge fällt."),
     tr("Spielmodus (Test): Die Griffe stehen wieder direkt da wie in der normalen Ansicht, der Knopf zum Ein- und Ausblenden ist weg."),
     tr("Griffe am Handy: Alle Griffbilder des Songs sind auf einen Blick zu sehen, klein und in Reihen, fixiert und nicht fixiert. Kein seitliches Wischen mehr nötig."),

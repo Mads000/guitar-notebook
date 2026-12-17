@@ -1989,4 +1989,5 @@ export default {
   "Griffe am Handy: Alle Griffbilder des Songs sind auf einen Blick zu sehen, klein und in Reihen, fixiert und nicht fixiert. Kein seitliches Wischen mehr nötig.": "Chord diagrams on the phone: all of the song's diagrams are visible at a glance, small and in rows, pinned or not. No more sideways swiping.",
   "Spielmodus (Test): Die Griffe stehen wieder direkt da wie in der normalen Ansicht, der Knopf zum Ein- und Ausblenden ist weg.": "Play mode (test): chord diagrams are shown directly again, as in the normal view; the show/hide button is gone.",
   "Das Strumming neben dem Abschnittsnamen ist etwas größer und in voller Textfarbe, damit es beim Spielen besser ins Auge fällt.": "The strumming next to the section name is a little larger and in full text colour, so it stands out better while playing.",
+  "Am PC sind die Notizen in den Abschnitten jetzt größer, dunkler und mit einer feinen Linie links abgesetzt, damit sie gut lesbar sind.": "On the PC, notes inside sections are now larger, darker and set off by a thin line on the left, so they are easy to read.",
 };
