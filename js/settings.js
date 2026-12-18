@@ -367,6 +367,8 @@ export async function openSettings() {
     }), navRow(PAGES.look), navRow(PAGES.inst)]],
     // Platz für „Cloud-Backup“: eine Seite PAGES.cloud erscheint automatisch direkt nach Sync
     [tr("Daten"), [syncRow, ...(PAGES.cloud ? [navRow(PAGES.cloud)] : []),
+      // Controller-Design (Test): die Fernbedienung wohnt hier statt im Menü der Startseite
+      ...(padOn() ? [linkRow(tr("Handy als Fernbedienung"), 'sync', '', () => import('./remote.js').then((r) => r.openRemoteHost()))] : []),
       navRow(PAGES.backup),
       navRow(PAGES.io),
       trashRow]],

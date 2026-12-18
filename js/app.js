@@ -505,10 +505,14 @@ async function showLibrary(dir = null) {
       { label: tr("Sortieren & Filtern …"), quick: tr("Sortieren"), icon: 'sort', onClick: () => sortMenu() },
       { label: tr("Setlisten"), quick: tr("Setlisten"), icon: 'list', onClick: () => openSetlists() },
       { label: tr("Musiktheorie"), quick: tr("Theorie"), icon: 'key', onClick: () => openTheoryPage() },
-      { label: tr("Handy als Fernbedienung"), icon: 'sync', onClick: () => import('./remote.js').then((r) => r.openRemoteHost()) },
+      // Controller-Design (Test): Fernbedienung steht in den Einstellungen, Backup ist ein Punkt
+      !padActive() && { label: tr("Handy als Fernbedienung"), icon: 'sync', onClick: () => import('./remote.js').then((r) => r.openRemoteHost()) },
       { section: tr("Sicherung") },
-      { label: tr("Backup sichern"), icon: 'download', onClick: backupNow },
-      { label: tr("Backup per Mail"), icon: 'mail', onClick: mailBackup },
+      ...(padActive() ? [{ label: tr("Backup …"), icon: 'download', onClick: () => actionSheet(tr("Backup"), [
+        { label: tr("Backup sichern"), icon: 'download', onClick: backupNow },
+        { label: tr("Backup per Mail"), icon: 'mail', onClick: mailBackup }]) }] : [
+        { label: tr("Backup sichern"), icon: 'download', onClick: backupNow },
+        { label: tr("Backup per Mail"), icon: 'mail', onClick: mailBackup }]),
       { label: tr("Zuletzt gelöscht"), icon: 'trash', onClick: () => openTrash(() => showLibrary()) },
       { section: ' ' },
       { label: tr("Einstellungen"), icon: 'settings', onClick: openSettings },

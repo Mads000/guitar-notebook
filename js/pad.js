@@ -231,7 +231,12 @@ export function padPeek({ view, nav, isViewing, get }) {
     const { info = [], tags = [] } = get() || {};
     if (!info.length && !tags.length) return;
     peek.replaceChildren(...info.map((t) => h('span', { class: 'pad-pill' }, t)), ...tags.map((t) => h('span', { class: 'pad-pill tag' }, icon('tag', 'small'), t)));
+    // Links unter dem Titel, wie der Titel selbst linksbündig
+    const tr0 = (nav.querySelector('.nav-title') || nav).getBoundingClientRect();
     peek.style.top = Math.round(nav.getBoundingClientRect().bottom + 6) + 'px';
+    const left = Math.round(Math.max(8, tr0.left - 8));
+    peek.style.left = left + 'px';
+    peek.style.maxWidth = Math.min(640, window.innerWidth - left - 12) + 'px';
     peek.classList.add('show');
   };
   const hide = () => peek.classList.remove('show');

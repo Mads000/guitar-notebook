@@ -153,7 +153,7 @@
 :root[data-pad][data-design] .sheet .form-label { font-family: var(--font-head); font-size: 15px; font-weight: 700; letter-spacing: 0; text-transform: none; color: var(--text); }
 /* Song: keine Leiste unten, Abschnitte und Griffe als Kacheln */
 :root[data-pad] .pad-song.viewing .sec-jump { display: none; }
-:root[data-pad][data-design] .pad-song.viewing .song-view .sv-sec, :root[data-pad][data-design] .pad-song.viewing .sv-chords-wrap { border: 1px solid var(--card-line); border-radius: var(--pad-r); box-shadow: none; }
+:root[data-pad][data-design] .pad-song.viewing .song-view .sv-sec { border: 1px solid var(--card-line); border-radius: var(--pad-r); box-shadow: none; }
 :root[data-pad][data-design] .pad-song.viewing .song-view .sv-sec { margin-bottom: 10px; }
 :root[data-pad][data-design] .pad-song .meta-chip, :root[data-pad][data-design] .pad-song .pill { border: 1px solid var(--card-line); background: var(--surface); border-radius: 8px; }
 /* Bearbeiten: „+ Abschnitt“ und Foto/Mikro als Kacheln */
@@ -215,7 +215,13 @@
 .pad-back { align-self: flex-start; display: inline-flex; align-items: center; gap: 4px; height: 32px; padding: 0 10px 0 6px; border: 0; border-radius: var(--pad-r-s);
   background: none; color: var(--text); font-family: var(--font-head); font-size: 15px; font-weight: 700; }
 /* Angaben und Schlagworte beim Herunterziehen oben im Song */
-.pad-peek { position: fixed; left: 50%; z-index: 40; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; width: max-content; max-width: min(92vw, 640px);
+.pad-peek { position: fixed; z-index: 40; display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 6px; width: max-content; max-width: min(calc(100vw - 24px), 640px);
   padding: 8px; border-radius: var(--pad-r); background: var(--bg); border: 1px solid var(--card-line); box-shadow: 0 8px 24px rgba(0,0,0,.12);
-  opacity: 0; transform: translate(-50%, -8px) scale(.98); pointer-events: none; transition: opacity .18s ease, transform .22s cubic-bezier(.2,.8,.2,1); }
-.pad-peek.show { opacity: 1; transform: translate(-50%, 0); }
+  opacity: 0; transform: translateY(-8px) scale(.98); transform-origin: top left; pointer-events: none; transition: opacity .18s ease, transform .22s cubic-bezier(.2,.8,.2,1); }
+.pad-peek.show { opacity: 1; transform: none; }
+/* Songtitel oben immer linksbündig (auch im schmalen Fenster); am PC zeigt Maus über dem Titel die Angaben */
+:root[data-pad][data-design] .pad-song .song-nav .nav-title { text-align: left; justify-content: flex-start; padding-left: 4px; pointer-events: auto; cursor: default; }
+/* Griffe ohne Kasten: frei auf der Seite (angeheftet nur mit Hintergrund, ohne Rand und Schatten) */
+:root[data-pad][data-design] .pad-song.viewing .song-view .sv-chords-wrap { border: 0 !important; box-shadow: none !important; border-radius: 0; padding-left: 0; padding-right: 0; }
+:root[data-pad][data-design] .pad-song.viewing .song-view .sv-chords-wrap:not(.pinned) { background: transparent !important; }
+:root[data-pad][data-design] .pad-song.viewing .song-view .sv-chords-wrap::after { display: none; }
