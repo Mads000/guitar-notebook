@@ -141,7 +141,7 @@ export async function showEditor(song, { mount, goHome, setlist = null, sidebar 
   wideEdit.addEventListener?.('change', onWideEdit);
   view.append(nav, main, jump, inspector);
   view.addEventListener('scroll', () => nav.classList.toggle('scrolled', view.scrollTop > 10), { passive: true });
-  // Controller-Design (Test): Angaben und Schlagworte beim Herunterziehen oben (js/pad.js)
+  // Controller-Design: Angaben und Schlagworte beim Herunterziehen oben (js/pad.js)
   if (padActive()) padPeek({ view, nav, isViewing: () => mode === 'view',
     get: () => ({ info: [INSTRUMENTS[inst()].label, song.artist, ...metaParts(song).filter((p) => p !== INSTRUMENTS[inst()].label)].filter(Boolean), tags: song.tags || [] }) });
   // Nach Song-Reihenfolge (in zwei Spalten weicht die Reihenfolge im Dokument davon ab)
@@ -176,7 +176,7 @@ export async function showEditor(song, { mount, goHome, setlist = null, sidebar 
     },
   };
   setRemoteTarget(ctl);
-  // Controller-Design (Test): große Steuerleiste unten (js/pad.js); der Editor zeichnet dann padSections (in render)
+  // Controller-Design: große Steuerleiste unten (js/pad.js); der Editor zeichnet dann padSections (in render)
   if (padActive()) view.classList.add('pad-song');
   const jumpOffset = () => {
     const pin = main.querySelector('.sv-chords-wrap.pinned');
@@ -390,7 +390,7 @@ export async function showEditor(song, { mount, goHome, setlist = null, sidebar 
     layoutLyrics();
   }
 
-  // Controller-Design (Test): einfache Abschnitte (js/pad.js)
+  // Controller-Design: einfache Abschnitte (js/pad.js)
   function padSectionsEl() {
     return padSections({ song, save, render, collapsed: (sec) => collapsed.has(sec.id), rename: renameSection, sectionMenu, blockEl, blockMenu, editBlock, addBlock,
       editingId: () => editing?.id, paste: blockClip ? pasteBlock : null });
@@ -1274,7 +1274,7 @@ export async function showEditor(song, { mount, goHome, setlist = null, sidebar 
     if (mode === 'view') {
       // Plekto: Bearbeiten und Favorit stehen schon oben in der Leiste, die Kacheln zeigen andere Aktionen
       const s = isSorell();
-      // Controller-Design (Test): ein einziges „Mehr“ unten, alles als Kacheln (js/pad.js)
+      // Controller-Design: ein einziges „Mehr“ unten, alles als Kacheln (js/pad.js)
       (padActive() ? (t, items) => padMore({ ctl, title: t, items }) : actionSheet)(song.title, [
         !s && { label: tr("Bearbeiten"), quick: tr("Bearbeiten"), icon: 'pencil', onClick: () => setMode('edit') },
         // Kacheln: Metronom, Stimmgerät, Transponieren, Teilen – darunter Anzeige und Theorie

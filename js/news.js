@@ -7,6 +7,7 @@ import { h, sheet, icon } from './ui.js';
 
 export const NEWS = [
   { v: '1.59', date: tr("Dezember 2026"), title: tr("QR-Sync & Handbuch"), items: [
+    tr("Das Controller-Design ist jetzt das feste Design: Kacheln, kompaktes „Mehr“ und der einfache Editor sind Standard, ohne Testzeit. Das bisherige Design kannst du weiter wählen: Einstellungen → Darstellung → Beim Spielen → Controller-Design ausschalten."),
     tr("Controller-Design (Test): Die Griffe stehen nur ohne Kasten, wenn der Songtext an ist. Ohne Songtext haben sie wieder ihren Kasten."),
     tr("Controller-Design (Test): „Handy als Fernbedienung“ steht jetzt in den Einstellungen unter Daten (bei Sync). Im ···-Menü der Startseite sind die beiden Backup-Punkte zu einem „Backup …“ zusammengefasst. Der Songtitel steht oben immer linksbündig, am PC zeigt die Maus über dem Titel Angaben und Schlagworte. Die Griffe stehen ohne Kasten frei auf der Seite."),
     tr("Controller-Design (Test): Der zuletzt geöffnete Song ist auf der Startseite nicht mehr markiert, die Trennlinie im ···-Menü ist wieder dünn. Die Einstellungen passen ohne Scrollen auf eine Seite, der Plus-Knopf ist weicher. Im Song erscheinen Angaben und Schlagworte, solange man oben nach unten zieht und hält. Das „Mehr“ zeigt vorne nur das Wichtigste, der Rest liegt unter „Werkzeuge“. Antippen blättert jetzt auch im Abschnittskopf und zwischen den Abschnitten, und die Griffe werden nicht mehr blass."),

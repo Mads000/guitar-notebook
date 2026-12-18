@@ -19,7 +19,7 @@ import { startTour } from './tour.js';
 import { showTheory, detectKey, keyShort } from './theory.js';
 import { haptic, hapticsEnabled, setHaptics, wideMode, setWideMode, wideQuer, setWideQuer, chordLayoutPref, setChordLayoutPref, deviceScale as deviceScaleOf } from './ui.js';
 import { openNews, showNewsOnce, NEWS } from './news.js';
-import { padAskIfDue, initPad, padActive } from './pad.js';
+import { initPad, padActive } from './pad.js';
 import { openTuner } from './tuner.js';
 import { seedSamples, removeSamples } from './samples.js';
 import { exportSongsPDF } from './pdf.js';
@@ -406,7 +406,6 @@ const PERIODS = { all: { label: tr("Alle"), days: 0 }, 7: { label: tr("7 Tage"),
 const saveFilter = () => db.setSetting('libFilter', filter);
 
 async function showLibrary(dir = null) {
-  setTimeout(padAskIfDue, 1500); // Controller-Design (Test): nach 7 Tagen einmal fragen, nur hier in der Songliste
   // Versionen eines Songs erscheinen als ein Eintrag
   const songs = groupedSongs(await db.getAll('songs'));
   let folders = await listFolders();
@@ -505,7 +504,7 @@ async function showLibrary(dir = null) {
       { label: tr("Sortieren & Filtern …"), quick: tr("Sortieren"), icon: 'sort', onClick: () => sortMenu() },
       { label: tr("Setlisten"), quick: tr("Setlisten"), icon: 'list', onClick: () => openSetlists() },
       { label: tr("Musiktheorie"), quick: tr("Theorie"), icon: 'key', onClick: () => openTheoryPage() },
-      // Controller-Design (Test): Fernbedienung steht in den Einstellungen, Backup ist ein Punkt
+      // Controller-Design: Fernbedienung steht in den Einstellungen, Backup ist ein Punkt
       !padActive() && { label: tr("Handy als Fernbedienung"), icon: 'sync', onClick: () => import('./remote.js').then((r) => r.openRemoteHost()) },
       { section: tr("Sicherung") },
       ...(padActive() ? [{ label: tr("Backup …"), icon: 'download', onClick: () => actionSheet(tr("Backup"), [
@@ -1020,7 +1019,7 @@ function pickLanguage() {
   });
 }
 
-// Controller-Design (Test): dieselben App-Funktionen für die eigene Startseite und die einfachen Einstellungen
+// Controller-Design: dieselben App-Funktionen für die eigene Startseite und die einfachen Einstellungen
 initPad({ showLibrary });
 
 // Einstellungen bekommen die App-Funktionen und den Zustand, den sie lesen oder setzen

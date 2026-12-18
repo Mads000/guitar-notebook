@@ -1,60 +1,28 @@
 // Plekto © 2026 Mads (github.com/Mads000). Alle Rechte vorbehalten, siehe LICENSE.
-// Controller-Design (Test): Die Handy-App im Stil der Fernbedienung (js/remote.js). Alle Seiten und Funktionen
+// Controller-Design (Standard ab 1.59.83, abschaltbar): Die Handy-App im Stil der Fernbedienung (js/remote.js). Alle Seiten und Funktionen
 // bleiben, sie bekommen nur durchgehend den Kachel-Look (styles/pad.css). Dazu im Song eine Steuerleiste unten
-// und ein einfacher Editor mit Akkord-Tastatur. Nur am Handy/Tablet (unter 1000 px), das normale Design bleibt Standard.
+// und ein einfacher Editor mit Akkord-Tastatur. Abschalten: Einstellungen → Darstellung → Controller-Design.
 // Zustand nur auf diesem Gerät (localStorage „gn-pad“), nicht in Backup, Sync oder Cloud.
 import { tr } from './i18n.js';
-import { h, icon, sheet, dialog, actionSheet, haptic, anyOverlayOpen } from './ui.js';
+import { h, icon, sheet, actionSheet, haptic } from './ui.js';
 import { newBlock, newChordItem, sectionKind, instrumentOf, metaParts } from './songs.js';
 import { findChord, diagramSVG } from './chords.js';
 
 const KEY = 'gn-pad';
-const DAY = 864e5;
-const TEST_DAYS = 7;
 try { localStorage.removeItem('gn-playmode'); } catch { /* alter Test (Spielmodus) ist vorbei */ }
 
-function load() { try { return JSON.parse(localStorage.getItem(KEY) || 'null') || { on: false }; } catch { return { on: false }; } }
-function save(s) { try { if (s.on) localStorage.setItem(KEY, JSON.stringify(s)); else localStorage.removeItem(KEY); } catch { /* egal */ } }
+// Ab 1.59.83 ist das Controller-Design Standard. Wer es ausschaltet, bekommt das bisherige Design ({ on: false }).
+function load() { try { return JSON.parse(localStorage.getItem(KEY) || 'null') || { on: true }; } catch { return { on: true }; } }
+function save(s) { try { localStorage.setItem(KEY, JSON.stringify({ on: !!s.on })); } catch { /* egal */ } }
 
 export const padOn = () => !!load().on;
 export const padActive = () => padOn();
 export function applyPadAttr() { document.documentElement.toggleAttribute('data-pad', padActive()); }
-export function setPadOn(on) { save(on ? { on: true, start: Date.now(), kept: false } : { on: false }); applyPadAttr(); }
+export function setPadOn(on) { save({ on }); applyPadAttr(); }
 applyPadAttr();
 
-function daysLeft(now = Date.now()) {
-  const s = load();
-  if (!s.on || s.kept) return null;
-  return Math.max(0, TEST_DAYS - Math.floor((now - (s.start || now)) / DAY));
-}
-export const padLabel = () => (load().kept ? tr("Controller-Design") : tr("Controller-Design (Test)"));
-export function padSub() {
-  const left = daysLeft();
-  if (!padOn() || left == null) return tr("Kachel-Look der Fernbedienung");
-  if (left <= 0) return tr("Testzeit vorbei");
-  return left === 1 ? tr("Test läuft, noch 1 Tag") : tr("Test läuft, noch {0} Tage", left);
-}
-
-// Nach 7 Tagen einmal fragen, nur auf der Startseite
-let asked = false;
-export async function padAskIfDue() {
-  if (asked || !padActive() || load().kept || daysLeft() > 0) return;
-  if (/^#\/(song|set)\//.test(location.hash) || !document.querySelector('.library-view') || anyOverlayOpen()) return;
-  asked = true;
-  const v = await dialog({
-    title: tr("Controller-Design behalten?"),
-    message: tr("Du testest das Controller-Design seit 7 Tagen. Wie soll es weitergehen?"),
-    stacked: true,
-    buttons: [
-      { label: tr("Behalten"), value: 'keep', style: 'bold' },
-      { label: tr("Noch eine Woche"), value: 'week' },
-      { label: tr("Zurück zum normalen Design"), value: 'back' },
-    ],
-  });
-  if (v === 'keep') { const s = load(); s.kept = true; delete s.start; save(s); }
-  else if (v === 'week') { const s = load(); s.start = Date.now(); save(s); }
-  else if (v === 'back') { setPadOn(false); H.showLibrary(); }
-}
+export const padLabel = () => tr("Controller-Design");
+export const padSub = () => (padOn() ? tr("Kachel-Look, aus = bisheriges Design") : tr("Aus: bisheriges Design"));
 
 // App-Funktionen aus app.js (mount, openSong, Import, Einstellungen …)
 let H = null;

@@ -2144,4 +2144,7 @@ export default {
   "Backup …": "Backup …",
   "Backup": "Backup",
   "Controller-Design (Test): Die Griffe stehen nur ohne Kasten, wenn der Songtext an ist. Ohne Songtext haben sie wieder ihren Kasten.": "Controller design (test): chord grips lose their box only while lyrics are shown. Without lyrics the box is back.",
+  "Das Controller-Design ist jetzt das feste Design: Kacheln, kompaktes „Mehr“ und der einfache Editor sind Standard, ohne Testzeit. Das bisherige Design kannst du weiter wählen: Einstellungen → Darstellung → Beim Spielen → Controller-Design ausschalten.": "The controller design is now the standard design: tiles, the compact “More” and the simple editor are the default, with no test period. You can still choose the previous design: Settings → Appearance → While playing → turn off Controller design.",
+  "Kachel-Look, aus = bisheriges Design": "Tile look, off = previous design",
+  "Aus: bisheriges Design": "Off: previous design",
 };

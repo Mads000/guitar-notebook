@@ -166,7 +166,7 @@ export async function openSettings() {
     label(tr("App-Größe")),
     h('div', { class: 'seg-block' }, segmented(ZOOMS.map((z) => ({ value: z, label: `${Math.round(z * 100)} %` })), zoomLevel(), (v) => applyZoom(v))),
     note(tr("Verkleinert oder vergrößert die ganze App, wie Zoomen im Browser. Falls sich nichts ändert: App einmal neu starten."), tr("Zoomt die ganze App."), { tag: 'p', cls: 'form-foot' })];
-  // Controller-Design (Test): große Knöpfe wie die Fernbedienung, nur auf diesem Gerät (js/pad.js)
+  // Controller-Design (Standard, abschaltbar): Kachel-Look wie die Fernbedienung, nur auf diesem Gerät (js/pad.js)
   const pmRow = () => {
     const row = formRow(padLabel(), toggle(padOn(), (v) => { setPadOn(v); row.querySelector('.lbl').firstChild.textContent = padLabel(); row.querySelector('.lbl small').textContent = padSub(); showLibrary(); }), padSub(), 'grid');
     return row;
@@ -367,7 +367,7 @@ export async function openSettings() {
     }), navRow(PAGES.look), navRow(PAGES.inst)]],
     // Platz für „Cloud-Backup“: eine Seite PAGES.cloud erscheint automatisch direkt nach Sync
     [tr("Daten"), [syncRow, ...(PAGES.cloud ? [navRow(PAGES.cloud)] : []),
-      // Controller-Design (Test): die Fernbedienung wohnt hier statt im Menü der Startseite
+      // Controller-Design: die Fernbedienung wohnt hier statt im Menü der Startseite
       ...(padOn() ? [linkRow(tr("Handy als Fernbedienung"), 'sync', '', () => import('./remote.js').then((r) => r.openRemoteHost()))] : []),
       navRow(PAGES.backup),
       navRow(PAGES.io),
