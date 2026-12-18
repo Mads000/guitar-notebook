@@ -505,6 +505,7 @@ async function showLibrary(dir = null) {
       { label: tr("Sortieren & Filtern …"), quick: tr("Sortieren"), icon: 'sort', onClick: () => sortMenu() },
       { label: tr("Setlisten"), quick: tr("Setlisten"), icon: 'list', onClick: () => openSetlists() },
       { label: tr("Musiktheorie"), quick: tr("Theorie"), icon: 'key', onClick: () => openTheoryPage() },
+      { label: tr("Handy als Fernbedienung"), icon: 'sync', onClick: () => import('./remote.js').then((r) => r.openRemoteHost()) },
       { section: tr("Sicherung") },
       { label: tr("Backup sichern"), icon: 'download', onClick: backupNow },
       { label: tr("Backup per Mail"), icon: 'mail', onClick: mailBackup },

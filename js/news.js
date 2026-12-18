@@ -7,6 +7,7 @@ import { h, sheet, icon } from './ui.js';
 
 export const NEWS = [
   { v: '1.59', date: tr("Dezember 2026"), title: tr("QR-Sync & Handbuch"), items: [
+    tr("Fernbedienung mit mehr Möglichkeiten: Unter „Mehr“ startest du vom Handy aus das Metronom am PC, tippst das Tempo, startest und sicherst eine Aufnahme am PC (z. B. mit USB-Interface), transponierst halbtonweise und blendest den Songtext ein. Unter „Songs“ suchst du am Handy einen Song und er öffnet sich am PC. Die Fernbedienung gibt es jetzt auch auf der Startseite unter ···."),
     tr("Fernbedienung quer: Drehst du das Handy, füllen die zwei Knöpfe je eine Bildschirmhälfte. Bei „Griffe“ stehen die Griffe links und die Knöpfe rechts."),
     tr("Fernbedienung: Oben auf dem Handy wechselst du auf „Griffe“. Dann zeigt das Handy groß die Griffbilder des Abschnitts, der am PC gerade oben steht, mit Name und Strumming. Blätterst du am PC weiter, wechseln die Griffe mit."),
     tr("Neu: Handy als Fernbedienung. Am PC im Song über ··· → „Handy als Fernbedienung“ erscheint ein QR-Code. Mit der Handy-Kamera scannen, dann hast du dort zwei große Knöpfe: links blättern die Akkorde weiter, rechts der Songtext. Darunter „Akkorde zurück“ und „Nach oben“."),

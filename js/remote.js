@@ -5,6 +5,8 @@
 import { tr } from './i18n.js';
 import { h, sheet, toast, haptic } from './ui.js';
 import { qrSvg } from './qrcode.js';
+import * as db from './storage.js';
+import { groupedSongs } from './songs.js';
 
 const PREFIX = 'guitar-notebook-rc-';
 export const remoteLink = (code) => location.origin + location.pathname + '#/remote/' + code;
@@ -29,33 +31,57 @@ export const remoteActive = () => !!host;
 // Der offene Song meldet sich an (und beim Verlassen mit null ab)
 export function setRemoteTarget(t) { target = t; sendState(); }
 
-let lastGrips = '';
+let lastGrips = '', lastInfo = '';
+const sendAll = (msg) => { for (const c of host?.conns || []) { try { if (c.open) c.send(msg); } catch { /* egal */ } } };
 function sendState() {
   if (!host) return;
   lastGrips = '';
   const ok = target && target.alive();
-  const msg = { type: 'state', title: ok ? target.title() : '', lyrics: ok ? target.hasLyrics() : false };
-  for (const c of host.conns) { try { if (c.open) c.send(msg); } catch { /* egal */ } }
+  let info = {};
+  try { info = ok ? target.info() : {}; } catch { /* Song baut sich gerade auf */ }
+  lastInfo = JSON.stringify(info);
+  sendAll({ type: 'state', title: ok ? target.title() : '', lyrics: ok ? target.hasLyrics() : false, ...info });
 }
 
-// Griffe des Abschnitts, der am PC gerade oben steht: nur senden, wenn sich etwas ändert
-function sendGrips() {
+// Alle 700 ms: Griffe des Abschnitts oben am PC und Metronom/Aufnahme/Tonart – nur senden, wenn sich etwas ändert
+function poll() {
   if (!host || ![...host.conns].some((c) => c.open)) return;
-  const g = target?.alive() ? target.grips() : null;
+  const ok = target?.alive();
+  let info = {};
+  try { info = ok ? target.info() : {}; } catch { /* egal */ }
+  if (JSON.stringify(info) !== lastInfo) sendState();
+  let g = null;
+  try { g = ok ? target.grips() : null; } catch { /* egal */ }
   const key = g ? g.idx + '|' + g.name + '|' + g.grips.length : '';
   if (key === lastGrips) return;
   lastGrips = key;
-  const msg = { type: 'grips', name: g?.name || '', play: g?.play || '', grips: g?.grips || [] };
-  for (const c of host.conns) { try { if (c.open) c.send(msg); } catch { /* egal */ } }
+  sendAll({ type: 'grips', name: g?.name || '', play: g?.play || '', grips: g?.grips || [] });
 }
 
-function onCommand(msg) {
+// Songliste fürs Handy: auch außerhalb eines Songs, das Handy öffnet damit einen Song am PC
+async function sendSongs(c) {
+  const list = groupedSongs(await db.getAll('songs'))
+    .sort((a, b) => String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')))
+    .map((s) => ({ id: s.id, t: s.title || tr("Ohne Titel"), a: s.artist || '' }));
+  try { if (c.open) c.send({ type: 'songs', list }); } catch { /* egal */ }
+}
+
+function onCommand(msg, c) {
+  if (msg.type === 'songs') { sendSongs(c); return; }
+  if (msg.type === 'open') { if (msg.id) location.hash = '#/song/' + encodeURIComponent(msg.id); return; }
   if (!target || !target.alive()) { toast(tr("Fernbedienung: Bitte einen Song öffnen.")); return; }
-  if (msg.type === 'chords') target.chords(1);
-  else if (msg.type === 'back') target.chords(-1);
-  else if (msg.type === 'lyrics') target.lyrics();
-  else if (msg.type === 'top') target.top();
-  setTimeout(sendState, 600);
+  const t = msg.type;
+  if (t === 'chords') target.chords(1);
+  else if (t === 'back') target.chords(-1);
+  else if (t === 'lyrics') target.lyrics();
+  else if (t === 'top') target.top();
+  else if (t === 'metro') target.metro();
+  else if (t === 'tempo') target.tempo(msg.d || 1);
+  else if (t === 'tap') target.tap();
+  else if (t === 'rec') target.rec();
+  else if (t === 'semis') target.semis(msg.d || 0);
+  else if (t === 'lyricsToggle') target.lyricsToggle();
+  setTimeout(sendState, 400);
 }
 
 function stopHost() {
@@ -86,12 +112,12 @@ export async function openRemoteHost() {
     const Peer = await loadPeer();
     const code = String(100000 + (crypto.getRandomValues(new Uint32Array(1))[0] % 900000));
     const peer = new Peer(PREFIX + code, { debug: 0 });
-    host = { peer, code, conns: new Set(), timer: setInterval(sendGrips, 700) };
+    host = { peer, code, conns: new Set(), timer: setInterval(poll, 700) };
     peer.on('open', () => { showCode(code); showStatus(); });
     peer.on('connection', (c) => {
       host?.conns.add(c);
-      c.on('open', () => { showStatus(); sendState(); sendGrips(); toast(tr("Fernbedienung verbunden")); });
-      c.on('data', (m) => { if (m?.type) onCommand(m); });
+      c.on('open', () => { showStatus(); sendState(); poll(); toast(tr("Fernbedienung verbunden")); });
+      c.on('data', (m) => { if (m?.type) onCommand(m, c); });
       c.on('close', () => { host?.conns.delete(c); showStatus(); });
       c.on('error', () => { host?.conns.delete(c); showStatus(); });
     });
@@ -116,15 +142,55 @@ export async function openRemoteControl(code) {
   const gripPlay = h('div', { class: 'rc-grip-play' });
   const gripBox = h('div', { class: 'rc-grips' });
   const gripPanel = h('div', { class: 'rc-grip-panel' }, h('div', { class: 'rc-grip-top' }, gripName, gripPlay), gripBox);
+  // Ansicht „Mehr“: Metronom, Tempo antippen, Aufnahme am PC, Tonart, Songtext
+  const tile = (label, sub, onClick, cls = '') => {
+    const subEl = h('span', { class: 'rc-tile-sub' }, sub);
+    const b = h('button', { class: 'rc-tile ' + cls, onClick }, h('span', { class: 'rc-tile-label' }, label), subEl);
+    b.sub = subEl;
+    return b;
+  };
+  const metroT = tile(tr("Metronom"), tr("Start"), () => send('metro'));
+  const tapT = tile(tr("Tap"), tr("Tempo antippen"), () => send('tap'), 'rc-tap');
+  const recT = tile(tr("Aufnahme"), tr("am PC starten"), () => send('rec'), 'rc-rec');
+  const keyT = tile(tr("Tonart"), tr("Original"), () => send('semis', { d: 0 }));
+  const lyrT = tile(tr("Songtext"), tr("einblenden"), () => send('lyricsToggle'));
+  const morePanel = h('div', { class: 'rc-more' },
+    metroT, tapT,
+    tile('−', tr("langsamer"), () => send('tempo', { d: -1 }), 'rc-mini'), tile('+', tr("schneller"), () => send('tempo', { d: 1 }), 'rc-mini'),
+    recT, lyrT,
+    tile('♭', tr("Halbton tiefer"), () => send('semis', { d: -1 }), 'rc-mini'), tile('♯', tr("Halbton höher"), () => send('semis', { d: 1 }), 'rc-mini'),
+    keyT);
+  function showInfo(m) {
+    metroT.classList.toggle('on', !!m.metro);
+    metroT.sub.textContent = (m.metro ? tr("Stopp") : tr("Start")) + (m.bpm ? ` · ${m.bpm} BPM` : '');
+    recT.classList.toggle('on', !!m.rec);
+    recT.sub.textContent = m.rec ? tr("läuft – tippen zum Sichern") : tr("am PC starten");
+    keyT.sub.textContent = m.semis ? `${m.semis > 0 ? '+' : ''}${m.semis} · ${tr("zurück auf Original")}` : tr("Original");
+    lyrT.sub.textContent = m.lyrics ? tr("ausblenden") : tr("einblenden");
+  }
+  // Ansicht „Songs“: am Handy suchen, am PC öffnen (auch vom Sofa aus, ohne Spielen)
+  const search = h('input', { class: 'rc-search', type: 'search', placeholder: tr("Song suchen"), onInput: () => drawSongs() });
+  const songBox = h('div', { class: 'rc-songs' }, h('p', { class: 'rc-hint' }, tr("Songs werden geladen …")));
+  const songsPanel = h('div', { class: 'rc-songs-panel' }, search, songBox);
+  let songs = null;
+  function drawSongs() {
+    if (!songs) return;
+    const q = search.value.trim().toLowerCase();
+    const hit = songs.filter((x) => !q || (x.t + ' ' + x.a).toLowerCase().includes(q)).slice(0, 200);
+    songBox.replaceChildren(...hit.map((x) => h('button', { class: 'rc-song', onClick: () => { send('open', { id: x.id }); setView('pads'); } },
+      h('span', { class: 'rc-song-t' }, x.t), x.a && h('span', { class: 'rc-song-a' }, x.a))));
+    if (!hit.length) songBox.append(h('p', { class: 'rc-hint' }, tr("Nichts gefunden.")));
+  }
   let view = 'pads';
+  const VIEWS = ['pads', 'grips', 'more', 'songs'];
   const seg = (v, label) => h('button', { class: 'rc-seg-btn', 'aria-pressed': String(view === v), onClick: () => setView(v) }, label);
-  const segs = h('div', { class: 'rc-seg' }, seg('pads', tr("Knöpfe")), seg('grips', tr("Griffe")));
+  const segs = h('div', { class: 'rc-seg' }, seg('pads', tr("Knöpfe")), seg('grips', tr("Griffe")), seg('more', tr("Mehr")), seg('songs', tr("Songs")));
   const page = h('div', { class: 'rc-page' },
     h('div', { class: 'rc-head' },
       h('button', { class: 'btn', onClick: () => close() }, tr("Beenden")),
       title),
     segs,
-    gripPanel,
+    gripPanel, morePanel, songsPanel,
     h('div', { class: 'rc-pads' }, big('chords', tr("Akkorde"), tr("weiter blättern"), 'rc-chords'), lyrBtn),
     h('div', { class: 'rc-small' },
       h('button', { class: 'btn', onClick: () => send('back') }, tr("Akkorde zurück")),
@@ -132,7 +198,10 @@ export async function openRemoteControl(code) {
   function setView(v) {
     view = v;
     page.classList.toggle('rc-show-grips', v === 'grips');
-    for (const b of segs.children) b.setAttribute('aria-pressed', String(b === segs.children[v === 'pads' ? 0 : 1]));
+    page.classList.toggle('rc-show-more', v === 'more');
+    page.classList.toggle('rc-show-songs', v === 'songs');
+    for (const b of segs.children) b.setAttribute('aria-pressed', String(b === segs.children[VIEWS.indexOf(v)]));
+    if (v === 'songs') send('songs', {}, true);
   }
   function showGrips(m) {
     gripName.textContent = m.name || '';
@@ -145,10 +214,10 @@ export async function openRemoteControl(code) {
   document.body.append(page);
   try { wake = await navigator.wakeLock?.request('screen'); } catch { /* ohne Wachhalten */ }
 
-  function send(type) {
-    if (!conn?.open) { toast(tr("Nicht verbunden – verbinde neu …")); connect(); return; }
-    haptic();
-    conn.send({ type });
+  function send(type, extra = {}, quiet = false) {
+    if (!conn?.open) { if (!quiet) { toast(tr("Nicht verbunden – verbinde neu …")); connect(); } return; }
+    if (!quiet) haptic();
+    conn.send({ type, ...extra });
   }
   function close() {
     closed = true;
@@ -168,10 +237,12 @@ export async function openRemoteControl(code) {
         await new Promise((res) => peer.on('open', res));
       }
       conn = peer.connect(PREFIX + code, { reliable: true });
-      conn.on('open', () => { retry = 0; title.textContent = tr("Verbunden"); });
+      conn.on('open', () => { retry = 0; title.textContent = tr("Verbunden"); if (view === 'songs') send('songs', {}, true); });
       conn.on('data', (m) => {
         if (m?.type === 'grips') { showGrips(m); return; }
+        if (m?.type === 'songs') { songs = m.list || []; drawSongs(); return; }
         if (m?.type !== 'state') return;
+        showInfo(m);
         title.textContent = m.title || tr("Verbunden – öffne am PC einen Song");
         lyrBtn.lastChild.textContent = m.lyrics || !m.title ? tr("Songtext weiter") : tr("Songtext einblenden");
       });

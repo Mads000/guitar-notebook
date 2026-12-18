@@ -159,6 +159,18 @@ export async function showEditor(song, { mount, goHome, setlist = null, sidebar 
     lyrics: () => { if (mode !== 'view') return; if (!song.showLyrics) setLyrics(true); else pageLyrics(); },
     top: () => toTop(),
     grips: () => currentGrips(),
+    // „Mehr“ auf dem Handy: Metronom, Tempo antippen, Aufnahme am PC, Transponieren, Songtext ein/aus
+    metro: () => { const bar = document.querySelector('.tab-player.metronome'); if (bar) bar.querySelector('.tp-btn.main')?.click(); else { closePlayer(); openMetronome({ host: view, bpm: song.bpm, timeSig: song.timeSig }); document.querySelector('.tab-player.metronome .tp-btn.main')?.click(); } },
+    tempo: (d) => { const b = document.querySelector(`.tab-player.metronome [aria-label="${d > 0 ? tr("Schneller") : tr("Langsamer")}"]`); if (b) b.click(); },
+    tap: () => { if (!document.querySelector('.tab-player.metronome')) openMetronome({ host: view, bpm: song.bpm, timeSig: song.timeSig }); document.querySelector('.tab-player.metronome .mt-tap')?.click(); },
+    rec: () => { const btn = document.querySelector('.live-rec .lr-rec'); if (btn) btn.click(); else openLiveRecorder({ host: view, songId: song.id, onSaved: () => media.refresh() }); }, // Öffnen startet die Aufnahme schon
+    semis: (d) => { if (mode !== 'view') return; showSemis = d ? Math.max(-11, Math.min(11, showSemis + d)) : 0; render(); },
+    lyricsToggle: () => setLyrics(!song.showLyrics),
+    info: () => {
+      const m = document.querySelector('.tab-player.metronome');
+      return { metro: !!m && m.querySelector('.tp-btn.main')?.getAttribute('aria-label') === tr("Metronom anhalten"), bpm: m ? Number(m.querySelector('.mt-bpm')?.textContent) || 0 : song.bpm || 0,
+        rec: !!document.querySelector('.live-rec .lr-rec')?.getAttribute('aria-label')?.startsWith(tr("Aufnahme stoppen")), semis: showSemis, lyrics: !!song.showLyrics };
+    },
   });
   const jumpOffset = () => {
     const pin = main.querySelector('.sv-chords-wrap.pinned');
