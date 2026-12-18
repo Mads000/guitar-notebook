@@ -69,7 +69,7 @@ const tile = (label, sub, onClick, cls = '', ic = null) => {
 };
 // Das eine „Mehr“ im Song: oben die Steuerung wie auf der Fernbedienung, darunter alle Aktionen des Songs als Kacheln
 const DUP = () => [tr("Metronom"), tr("Aufnehmen beim Spielen"), tr("Songtext einblenden"), tr("Songtext ausblenden")];
-export function padMore({ ctl, title, items }) {
+export function padMore({ ctl, title, items, info = [], tags = [], onTag = null }) {
   const metroT = tile(tr("Metronom"), tr("Start"), () => ctl.metro(), 'pad-sq', 'clock');
   const tapT = tile(tr("Tap"), tr("Tempo"), () => ctl.tap(), 'pad-sq', 'music');
   const recT = tile(tr("Aufnahme"), tr("starten"), () => ctl.rec(), 'pad-sq pad-rec', 'mic');
@@ -87,7 +87,12 @@ export function padMore({ ctl, title, items }) {
     if (!cur) groups.push(cur = { title: '', tiles: [] });
     cur.tiles.push(tile(String(it.short || it.quick || it.label).replace(/\s*…$/, ''), '', () => { s.close(); it.onClick?.(); }, 'pad-sq pad-act' + (it.destructive ? ' danger' : ''), it.icon));
   }
+  // Angaben und Schlagworte des Songs: stehen im Testdesign nicht mehr oben im Song, sondern hier
+  const infoRow = (info.length || tags.length) && h('div', { class: 'pad-info' },
+    info.map((t) => h('span', { class: 'pad-pill' }, t)),
+    tags.map((t) => h('button', { class: 'pad-pill tag', onClick: () => { if (!onTag) return; s.close(); onTag(t); } }, icon('tag', 'small'), t)));
   const body = h('div', { class: 'pad-more' },
+    infoRow,
     lbl(tr("Spielen")),
     grid(metroT, mini('−', tr("langsamer"), () => ctl.tempo(-1)), mini('+', tr("schneller"), () => ctl.tempo(1)), tapT,
       keyT, mini('♭', tr("tiefer"), () => ctl.semis(-1)), mini('♯', tr("höher"), () => ctl.semis(1)), lyrT),

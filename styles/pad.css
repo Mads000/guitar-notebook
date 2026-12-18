@@ -194,3 +194,14 @@
 :root[data-pad][data-design] .song-nav.scrolled:not(.editing) .nav-edit span:last-child { display: inline-block; max-width: 0; opacity: 0; }
 :root[data-pad][data-design] .song-nav .nav-title { transition: opacity .3s var(--spring-soft, ease), transform .35s var(--spring-soft, ease); }
 :root[data-pad][data-design] .view.paper .navbar.song-nav { transition: background-color .25s, box-shadow .25s; }
+/* 1.59.78: Song startet aufgeräumt – Titel groß oben in der Leiste, Angaben und Schlagworte im „Mehr“ */
+:root[data-pad][data-design] .pad-song.viewing .sv-head :is(.sv-title, .sv-pills, .sv-meta) { display: none; }
+:root[data-pad][data-design] .pad-song.viewing .song-extras .tag-row { display: none; }
+:root[data-pad][data-design] .pad-song.viewing .sv-head { padding-top: 4px; }
+:root[data-pad][data-design] .pad-song.viewing .sv-head:not(:has(.song-extras, .sv-songplay)) { display: none; }
+:root[data-pad][data-design] .pad-song.viewing .song-nav .nav-title { opacity: 1 !important; transform: none; font-size: 19px; font-weight: 800; letter-spacing: -0.02em; }
+:root[data-pad][data-design] .pad-song.viewing .song-nav:not(.editing) .nav-edit { width: 40px; padding: 0; gap: 0; justify-content: center; }
+:root[data-pad][data-design] .pad-song.viewing .song-nav:not(.editing) .nav-edit span:last-child { max-width: 0; opacity: 0; }
+.pad-info { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 2px; }
+.pad-pill { display: inline-flex; align-items: center; gap: 4px; height: 28px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--card-line); background: var(--surface); color: var(--text-2); font: inherit; font-size: 13px; }
+.pad-pill.tag { color: var(--text); }

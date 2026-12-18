@@ -1272,7 +1272,7 @@ export async function showEditor(song, { mount, goHome, setlist = null, sidebar 
       // Plekto: Bearbeiten und Favorit stehen schon oben in der Leiste, die Kacheln zeigen andere Aktionen
       const s = isSorell();
       // Controller-Design (Test): ein einziges „Mehr“ unten, alles als Kacheln (js/pad.js)
-      (padActive() ? (t, items) => padMore({ ctl, title: t, items }) : actionSheet)(song.title, [
+      (padActive() ? (t, items) => padMore({ ctl, title: t, items, info: [INSTRUMENTS[inst()].label, song.artist, ...metaParts(song).filter((p) => p !== INSTRUMENTS[inst()].label)].filter(Boolean), tags: song.tags || [], onTag: openTag }) : actionSheet)(song.title, [
         !s && { label: tr("Bearbeiten"), quick: tr("Bearbeiten"), icon: 'pencil', onClick: () => setMode('edit') },
         // Kacheln: Metronom, Stimmgerät, Transponieren, Teilen – darunter Anzeige und Theorie
         { label: tr("Metronom"), quick: tr("Metronom"), icon: 'clock', onClick: () => { closePlayer(); openMetronome({ host: view, bpm: song.bpm, timeSig: song.timeSig }); } },

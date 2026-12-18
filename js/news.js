@@ -7,6 +7,7 @@ import { h, sheet, icon } from './ui.js';
 
 export const NEWS = [
   { v: '1.59', date: tr("Dezember 2026"), title: tr("QR-Sync & Handbuch"), items: [
+    tr("Controller-Design (Test): Der Song startet aufgeräumt. Der Titel steht groß oben in der Leiste, Angaben und Schlagworte sind jetzt unter „Mehr“ (···) zu finden."),
     tr("Controller-Design (Test): Die Songliste sieht wieder aus wie im normalen Design und passt so zu Suche und Reitern. Stern und ··· sind wieder ein gemeinsamer Knopf. Beim Scrollen im Song schrumpft „Bearbeiten“ jetzt fließend zum Stift, und der Titel gleitet weich in die Leiste."),
     tr("Controller-Design (Test): Stern und ··· oben im Song sind zwei einzelne Kacheln wie der Zurück-Knopf. Suche und Ordner-Reiter auf der Startseite sehen wieder aus wie im normalen Design."),
     tr("Controller-Design (Test): Versionen (z. B. Original / Capo 3) stehen jetzt als ruhige Umschalt-Leiste wie Alle/Favoriten, der ···-Knopf auf der Startseite ist kleiner."),
