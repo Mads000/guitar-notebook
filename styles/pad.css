@@ -125,13 +125,11 @@
 :root[data-pad][data-design] .lib-nav .nav-right .glass-btn:first-child { background: var(--accent); color: var(--bg); border: 0; }
 /* Startseite (Handy): Songs als Karten; Suche und Ordner-Reiter wie im normalen Design */
 @media (max-width: 999px) {
-  :root[data-pad][data-design] .library-view .list { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
-  :root[data-pad][data-design] .library-view .list .row { border: 0; }
-  :root[data-pad][data-design] .library-view .list .row-main { padding: 12px 14px; border: 1px solid var(--card-line); border-radius: var(--pad-r); background: var(--surface); }
-  :root[data-pad][data-design] .library-view .list .row-title { font-family: var(--font-head); font-weight: 700; }
-  :root[data-pad][data-design] .library-view .list .row.on .row-main { background: var(--surface); border-color: var(--text-2); }
+  /* Songliste wie im normalen Design; der zuletzt geöffnete Song nur leicht grau statt schwarz */
+  :root[data-pad][data-design] .library-view .list .row.on .row-main { background: color-mix(in srgb, var(--text) 6%, transparent); }
   :root[data-pad][data-design] .library-view .list .row.on .row-title, :root[data-pad][data-design] .library-view .list .row.on .row-star { color: var(--text); }
   :root[data-pad][data-design] .library-view .list .row.on .row-col, :root[data-pad][data-design] .library-view .list .row.on .row-sub { color: var(--text-2); }
+}
 }
 /* Menüs: oben kleine Kacheln, darunter kompakte Zeilen über die volle Breite (eine Spalte, kein Scrollen) */
 :root[data-pad][data-design] .action-sheet.s-menu .as-group { padding-bottom: 10px; }
@@ -185,8 +183,14 @@
 :root[data-pad][data-design] .pad-song .ver-row .pill.on { background: var(--surface); color: var(--text); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
 :root[data-pad][data-design] .pad-song .ver-row .sel-indicator { display: none; }
 :root[data-pad][data-design] .lib-nav .nav-right .glass-btn:not(:first-child):not(.text) { width: 32px; height: 32px; min-height: 32px; border: 0; background: none; color: var(--text); }
-/* 1.59.76: Stern und ··· oben im Song als zwei einzelne Kacheln wie der Zurück-Knopf, keine verbundene Pille */
-:root[data-pad][data-design] .song-nav .nav-pill { background: none; border: 0; gap: 6px; overflow: visible; height: auto; }
-:root[data-pad][data-design] .song-nav .nav-pill .glass-btn { width: 40px; height: 40px; min-height: 40px; border: 1px solid var(--card-line); border-radius: var(--pad-r-s); background: var(--surface); }
-:root[data-pad][data-design] .song-nav .nav-pill .glass-btn + .glass-btn { border-left: 1px solid var(--card-line); }
+/* 1.59.77: Stern und ··· wieder ein Knopf (eine Kachel wie „Bearbeiten“, ohne Trennstrich) */
+:root[data-pad][data-design] .song-nav .nav-pill { background: var(--surface); border: 1px solid var(--card-line); border-radius: var(--pad-r-s); gap: 0; overflow: hidden; height: 40px; }
+:root[data-pad][data-design] .song-nav .nav-pill .glass-btn, :root[data-pad][data-design] .song-nav .nav-pill .glass-btn + .glass-btn { width: 38px; height: 38px; min-height: 38px; border: 0; border-radius: 0; background: none; }
 :root[data-pad][data-design] .song-nav .nav-pill .glass-btn:disabled { opacity: .45; }
+/* Weicher Übergang beim Scrollen: „Bearbeiten“ schrumpft fließend zum Stift, der Titel gleitet in die Leiste */
+:root[data-pad][data-design] .song-nav .nav-edit { transition: padding .3s var(--spring-soft, ease), width .3s var(--spring-soft, ease), gap .3s; }
+:root[data-pad][data-design] .song-nav:not(.editing) .nav-edit span:last-child { display: inline-block; max-width: 90px; overflow: hidden; white-space: nowrap; opacity: 1; transition: max-width .3s var(--spring-soft, ease), opacity .2s; }
+:root[data-pad][data-design] .song-nav.scrolled:not(.editing) .nav-edit { width: auto; padding: 0 12px; gap: 0; }
+:root[data-pad][data-design] .song-nav.scrolled:not(.editing) .nav-edit span:last-child { display: inline-block; max-width: 0; opacity: 0; }
+:root[data-pad][data-design] .song-nav .nav-title { transition: opacity .3s var(--spring-soft, ease), transform .35s var(--spring-soft, ease); }
+:root[data-pad][data-design] .view.paper .navbar.song-nav { transition: background-color .25s, box-shadow .25s; }
