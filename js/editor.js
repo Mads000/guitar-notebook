@@ -13,7 +13,7 @@ import { openTabEditor } from './tabeditor.js';
 import { findChord, diagramSVG, openDiagramEditor, songChordList, chordLabels, linkChord, sameGrip, saveUserChord, isChordName } from './chords.js';
 import { exportSongsPDF } from './pdf.js';
 import { songView, byKind, wantsBeside, autoBeside } from './songview.js';
-import { padActive, padSections, padMore, padHead } from './pad.js';
+import { padActive, padSections, padMore, padHead, padPeek } from './pad.js';
 import { mediaSection, addPhotoMenu, openRecorder, openLiveRecorder, closeLiveRecorder } from './media.js';
 import { openImporter, compressChords } from './importer.js';
 import { setupPlayAids } from './playaids.js';
@@ -141,6 +141,9 @@ export async function showEditor(song, { mount, goHome, setlist = null, sidebar 
   wideEdit.addEventListener?.('change', onWideEdit);
   view.append(nav, main, jump, inspector);
   view.addEventListener('scroll', () => nav.classList.toggle('scrolled', view.scrollTop > 10), { passive: true });
+  // Controller-Design (Test): Angaben und Schlagworte beim Herunterziehen oben (js/pad.js)
+  if (padActive()) padPeek({ view, nav, isViewing: () => mode === 'view',
+    get: () => ({ info: [INSTRUMENTS[inst()].label, song.artist, ...metaParts(song).filter((p) => p !== INSTRUMENTS[inst()].label)].filter(Boolean), tags: song.tags || [] }) });
   // Nach Song-Reihenfolge (in zwei Spalten weicht die Reihenfolge im Dokument davon ab)
   const secEls = () => [...main.querySelectorAll('.sv-sec')].sort((a, b) => a.dataset.idx - b.dataset.idx);
   // Hilfen beim Spielen (Blättern per Tippen, „weiter“-Linie, klebende Abschnittsnamen, Songtext daneben): js/playaids.js
@@ -1272,7 +1275,7 @@ export async function showEditor(song, { mount, goHome, setlist = null, sidebar 
       // Plekto: Bearbeiten und Favorit stehen schon oben in der Leiste, die Kacheln zeigen andere Aktionen
       const s = isSorell();
       // Controller-Design (Test): ein einziges „Mehr“ unten, alles als Kacheln (js/pad.js)
-      (padActive() ? (t, items) => padMore({ ctl, title: t, items, info: [INSTRUMENTS[inst()].label, song.artist, ...metaParts(song).filter((p) => p !== INSTRUMENTS[inst()].label)].filter(Boolean), tags: song.tags || [], onTag: openTag }) : actionSheet)(song.title, [
+      (padActive() ? (t, items) => padMore({ ctl, title: t, items }) : actionSheet)(song.title, [
         !s && { label: tr("Bearbeiten"), quick: tr("Bearbeiten"), icon: 'pencil', onClick: () => setMode('edit') },
         // Kacheln: Metronom, Stimmgerät, Transponieren, Teilen – darunter Anzeige und Theorie
         { label: tr("Metronom"), quick: tr("Metronom"), icon: 'clock', onClick: () => { closePlayer(); openMetronome({ host: view, bpm: song.bpm, timeSig: song.timeSig }); } },

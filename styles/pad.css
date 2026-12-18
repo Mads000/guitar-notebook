@@ -107,6 +107,7 @@
   .pad-key { min-height: 44px; font-size: 16px; }
   .pad-cp-top { min-height: 56px; }
   .pad-more .pad-tiles.pad-4 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .pad-more .pad-page:first-child .pad-tiles.pad-4 { grid-template-columns: repeat(8, minmax(0, 1fr)); }
 }
 
 /* ---------- Durchgehender Look für die normalen Seiten (:root[data-pad]) ---------- */
@@ -123,20 +124,13 @@
 :root[data-pad][data-design] .song-nav .glass-btn.bold { border: 0; }
 /* Plus auf der Startseite: schwarze Kachel statt runder Knopf */
 :root[data-pad][data-design] .lib-nav .nav-right .glass-btn:first-child { background: var(--accent); color: var(--bg); border: 0; }
-/* Startseite (Handy): Songs als Karten; Suche und Ordner-Reiter wie im normalen Design */
-@media (max-width: 999px) {
-  /* Songliste wie im normalen Design; der zuletzt geöffnete Song nur leicht grau statt schwarz */
-  :root[data-pad][data-design] .library-view .list .row.on .row-main { background: color-mix(in srgb, var(--text) 6%, transparent); }
-  :root[data-pad][data-design] .library-view .list .row.on .row-title, :root[data-pad][data-design] .library-view .list .row.on .row-star { color: var(--text); }
-  :root[data-pad][data-design] .library-view .list .row.on .row-col, :root[data-pad][data-design] .library-view .list .row.on .row-sub { color: var(--text-2); }
-}
 }
 /* Menüs: oben kleine Kacheln, darunter kompakte Zeilen über die volle Breite (eine Spalte, kein Scrollen) */
 :root[data-pad][data-design] .action-sheet.s-menu .as-group { padding-bottom: 10px; }
 :root[data-pad][data-design] .action-sheet.s-menu .as-tiles { padding: 8px 14px 4px; gap: 6px; }
 :root[data-pad][data-design] .as-tile { height: 60px; background: var(--surface); border: 1px solid var(--card-line); border-radius: var(--pad-r-s); font-size: 12px; }
 :root[data-pad][data-design] .action-sheet.s-menu .as-section { font-family: var(--font-head); font-size: 14px; font-weight: 700; letter-spacing: 0; text-transform: none; color: var(--text); padding: 10px 16px 2px; margin: 0; border: 0; }
-:root[data-pad][data-design] .action-sheet.s-menu .as-section.gap { padding: 0; height: 6px; }
+:root[data-pad][data-design] .action-sheet.s-menu .as-section.gap { padding: 0; height: 1px; margin: 12px 20px 6px; background: var(--line); }
 :root[data-pad][data-design] .action-sheet.s-menu .as-group > .as-btn { min-height: 44px; height: 44px; margin: 6px 14px 0; width: calc(100% - 28px); padding: 0 12px;
   border: 1px solid var(--card-line); border-radius: var(--pad-r-s); background: var(--surface); }
 :root[data-pad][data-design] .action-sheet.s-menu .as-group > .as-btn::after, :root[data-pad][data-design] .action-sheet.s-menu .as-group > .as-btn::before { display: none; }
@@ -145,7 +139,7 @@
 /* Einstellungen (Handy): Hauptseite als Kacheln, Unterseiten mit einer Kachel je Zeile */
 :root[data-pad][data-design] .set-tile { height: 66px; border-color: var(--card-line); border-radius: var(--pad-r-s); }
 :root[data-pad][data-design] .set-group > .form-group { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; background: none; border: 0; box-shadow: none; padding: 0; overflow: visible; }
-:root[data-pad][data-design] .set-group > .form-group > .settings-nav { display: grid; grid-template-columns: 1fr; justify-items: start; align-content: center; gap: 2px; min-height: 76px; height: auto; max-height: none;
+:root[data-pad][data-design] .set-group > .form-group > .settings-nav { display: grid; grid-template-columns: 22px 1fr auto; align-items: center; column-gap: 10px; min-height: 46px; height: 46px; max-height: none;
   padding: 10px 12px; min-width: 0; overflow: hidden; text-align: left; border: 1px solid var(--card-line); border-radius: var(--pad-r); background: var(--surface); }
 :root[data-pad][data-design] .set-group > .form-group > .settings-nav::before, :root[data-pad][data-design] .set-group > .form-group > .settings-nav::after { display: none; }
 :root[data-pad][data-design] .set-group > .form-group > .settings-nav .chev { display: none; }
@@ -202,6 +196,26 @@
 :root[data-pad][data-design] .pad-song.viewing .song-nav .nav-title { opacity: 1 !important; transform: none; font-size: 19px; font-weight: 800; letter-spacing: -0.02em; }
 :root[data-pad][data-design] .pad-song.viewing .song-nav:not(.editing) .nav-edit { width: 40px; padding: 0; gap: 0; justify-content: center; }
 :root[data-pad][data-design] .pad-song.viewing .song-nav:not(.editing) .nav-edit span:last-child { max-width: 0; opacity: 0; }
-.pad-info { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 2px; }
 .pad-pill { display: inline-flex; align-items: center; gap: 4px; height: 28px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--card-line); background: var(--surface); color: var(--text-2); font: inherit; font-size: 13px; }
 .pad-pill.tag { color: var(--text); }
+/* 1.59.79: Einstellungen ohne Scrollen – jede Seite als einzeilige Kachel (Symbol, Titel, Angabe rechts) */
+:root[data-pad][data-design] .set-group > .form-group > .settings-nav .set-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+:root[data-pad][data-design] .set-group > .form-group > .settings-nav .nav-sub { text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 40vw; }
+:root[data-pad][data-design] .sheet .set-group > .form-group { gap: 6px; }
+:root[data-pad][data-design] .sheet .set-group > .form-group > .settings-nav { min-height: 46px; }
+/* Plus auf der Startseite: weicher und kräftiger, passend zur runden, fetten Überschrift */
+:root[data-pad][data-design] .lib-nav .nav-right .glass-btn:first-child { width: 46px; height: 40px; border-radius: 15px; }
+:root[data-pad][data-design] .lib-nav .nav-right .glass-btn:first-child svg { width: 22px; height: 22px; }
+:root[data-pad][data-design] .lib-nav .nav-right .glass-btn:first-child svg * { stroke-width: 2.4; }
+/* Griffe werden im Test nicht mehr blass, wenn man in einen Abschnitt tippt */
+:root[data-pad][data-design] .song-view .sv-chords .chord-card.mini.dim { opacity: 1; }
+/* „Mehr“: Hauptseite mit dem Wichtigsten, „Werkzeuge“ blättert auf derselben Fläche um */
+.pad-page[hidden] { display: none; }
+.pad-page { display: flex; flex-direction: column; gap: var(--pad-gap); }
+.pad-back { align-self: flex-start; display: inline-flex; align-items: center; gap: 4px; height: 32px; padding: 0 10px 0 6px; border: 0; border-radius: var(--pad-r-s);
+  background: none; color: var(--text); font-family: var(--font-head); font-size: 15px; font-weight: 700; }
+/* Angaben und Schlagworte beim Herunterziehen oben im Song */
+.pad-peek { position: fixed; left: 50%; z-index: 40; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; width: max-content; max-width: min(92vw, 640px);
+  padding: 8px; border-radius: var(--pad-r); background: var(--bg); border: 1px solid var(--card-line); box-shadow: 0 8px 24px rgba(0,0,0,.12);
+  opacity: 0; transform: translate(-50%, -8px) scale(.98); pointer-events: none; transition: opacity .18s ease, transform .22s cubic-bezier(.2,.8,.2,1); }
+.pad-peek.show { opacity: 1; transform: translate(-50%, 0); }

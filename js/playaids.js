@@ -60,11 +60,14 @@ export function setupPlayAids({ view, main, nav, jump, isViewing, tapNext, jumpO
   let force = false; // Fernbedienung: blättert auch, wenn „Antippen blättert“ aus ist
   main.addEventListener('click', (e) => {
     if (!isViewing() || !(tapNext() || force)) return;
-    if (e.target.closest('button, a, input, textarea, select, label, [role="button"], .chord-card, .sv-chords-wrap')) return;
+    // Abschnittskopf: nur der Name klappt zu, der Rest der Leiste blättert weiter wie der Abschnitt
+    const hit = e.target.closest('button, a, input, textarea, select, label, [role="button"], .chord-card, .sv-chords-wrap');
+    if (hit && !(hit.classList.contains('sv-sec-name') && !e.target.closest('.sec-label, .sec-fold, .sec-bars, .sec-chev'))) return;
     if (String(window.getSelection?.() || '')) return;
     // Der Songtext unten blättert genauso wie ein Abschnitt
     const sec = e.target.closest('.sv-sec, .sv-lyrics');
-    if (!sec) return;
+    // Tipp daneben (zwischen den Abschnitten, Rand): blättert die Akkorde trotzdem weiter
+    if (!sec) { if (!force) pageChords(); return; }
     // Am PC steht der Songtext rechts daneben und scrollt für sich: Tippen blättert nur dort
     if (lyricsSide(sec)) {
       // Wie bei den Akkorden: die erste Zeile, die unten abgeschnitten war, rückt nach oben unter „Songtext“,

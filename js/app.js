@@ -19,7 +19,7 @@ import { startTour } from './tour.js';
 import { showTheory, detectKey, keyShort } from './theory.js';
 import { haptic, hapticsEnabled, setHaptics, wideMode, setWideMode, wideQuer, setWideQuer, chordLayoutPref, setChordLayoutPref, deviceScale as deviceScaleOf } from './ui.js';
 import { openNews, showNewsOnce, NEWS } from './news.js';
-import { padAskIfDue, initPad } from './pad.js';
+import { padAskIfDue, initPad, padActive } from './pad.js';
 import { openTuner } from './tuner.js';
 import { seedSamples, removeSamples } from './samples.js';
 import { exportSongsPDF } from './pdf.js';
@@ -555,7 +555,7 @@ async function showLibrary(dir = null) {
       h('span', { class: 'row-col col-capo s-only' }, s.capo || '–'),
       h('span', { class: 'row-col col-date s-only' }, relDate(s.updatedAt)),
       icon('chevron', 'small row-chev s-only'));
-    const li = h('li', { class: 'row' + (s.id === lastOpened ? ' on' : ''), style: `--i:${Math.min(i, 14) + 1}` }, main, h('button', { class: 'row-more c-only', 'aria-label': tr("Optionen für {0}", s.title), onClick: () => songMenu(s) }, icon('more')));
+    const li = h('li', { class: 'row' + (s.id === lastOpened && !padActive() ? ' on' : ''), style: `--i:${Math.min(i, 14) + 1}` }, main, h('button', { class: 'row-more c-only', 'aria-label': tr("Optionen für {0}", s.title), onClick: () => songMenu(s) }, icon('more')));
     longPress(li, () => songMenu(s));
     return li;
   };

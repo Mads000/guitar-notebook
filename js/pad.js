@@ -69,7 +69,7 @@ const tile = (label, sub, onClick, cls = '', ic = null) => {
 };
 // Das eine „Mehr“ im Song: oben die Steuerung wie auf der Fernbedienung, darunter alle Aktionen des Songs als Kacheln
 const DUP = () => [tr("Metronom"), tr("Aufnehmen beim Spielen"), tr("Songtext einblenden"), tr("Songtext ausblenden")];
-export function padMore({ ctl, title, items, info = [], tags = [], onTag = null }) {
+export function padMore({ ctl, title, items }) {
   const metroT = tile(tr("Metronom"), tr("Start"), () => ctl.metro(), 'pad-sq', 'clock');
   const tapT = tile(tr("Tap"), tr("Tempo"), () => ctl.tap(), 'pad-sq', 'music');
   const recT = tile(tr("Aufnahme"), tr("starten"), () => ctl.rec(), 'pad-sq pad-rec', 'mic');
@@ -78,25 +78,22 @@ export function padMore({ ctl, title, items, info = [], tags = [], onTag = null 
   const mini = (l, sub, fn) => tile(l, sub, fn, 'pad-sq pad-mini');
   const lbl = (t) => h('div', { class: 'pad-label' }, t);
   const grid = (...k) => h('div', { class: 'pad-tiles pad-4' }, ...k);
-  // Aktionen aus dem Song-Menü, nach Abschnitten
-  const groups = [];
-  let cur = null;
-  for (const it of items.filter(Boolean)) {
-    if (it.section !== undefined) { cur = null; if (it.section.trim()) groups.push(cur = { title: it.section.trim(), tiles: [] }); continue; }
-    if (DUP().includes(it.label) || it.icon === 'star') continue;
-    if (!cur) groups.push(cur = { title: '', tiles: [] });
-    cur.tiles.push(tile(String(it.short || it.quick || it.label).replace(/\s*…$/, ''), '', () => { s.close(); it.onClick?.(); }, 'pad-sq pad-act' + (it.destructive ? ' danger' : ''), it.icon));
-  }
-  // Angaben und Schlagworte des Songs: stehen im Testdesign nicht mehr oben im Song, sondern hier
-  const infoRow = (info.length || tags.length) && h('div', { class: 'pad-info' },
-    info.map((t) => h('span', { class: 'pad-pill' }, t)),
-    tags.map((t) => h('button', { class: 'pad-pill tag', onClick: () => { if (!onTag) return; s.close(); onTag(t); } }, icon('tag', 'small'), t)));
-  const body = h('div', { class: 'pad-more' },
-    infoRow,
-    lbl(tr("Spielen")),
+  // Vorne nur das Wichtigste (Songtext, Aufnahme, Darstellung, Fernbedienung, Instrument, Als Version, Teilen),
+  // alles andere liegt gebündelt unter „Werkzeuge“ auf derselben Fläche (kein Scrollen)
+  const FRONT = ['text', 'sync', 'guitar', 'rows', 'share'];
+  const act = (it) => tile(String(it.short || it.quick || it.label).replace(/\s*…$/, ''), '', () => { s.close(); it.onClick?.(); }, 'pad-sq pad-act' + (it.destructive ? ' danger' : ''), it.icon);
+  const all = items.filter((it) => it && it.section === undefined && !DUP().includes(it.label) && it.icon !== 'star');
+  const front = FRONT.map((ic) => all.find((it) => it.icon === ic)).filter(Boolean).map(act);
+  const rest = all.filter((it) => !FRONT.includes(it.icon)).map(act);
+  const toolsT = tile(tr("Werkzeuge"), tr("Tempo, Tonart"), () => flip(true), 'pad-sq', 'grid');
+  const main = h('div', { class: 'pad-page' },
+    grid(lyrT, recT, front[0], front[1], front[2], front[3], front[4], toolsT));
+  const tools = h('div', { class: 'pad-page', hidden: true },
+    h('button', { class: 'pad-back', onClick: () => flip(false) }, icon('back', 'small'), tr("Werkzeuge")),
     grid(metroT, mini('−', tr("langsamer"), () => ctl.tempo(-1)), mini('+', tr("schneller"), () => ctl.tempo(1)), tapT,
-      keyT, mini('♭', tr("tiefer"), () => ctl.semis(-1)), mini('♯', tr("höher"), () => ctl.semis(1)), lyrT),
-    lbl(tr("Song")), h('div', { class: 'pad-tiles pad-4' }, recT, ...groups.flatMap((g) => g.tiles)));
+      keyT, mini('♭', tr("tiefer"), () => ctl.semis(-1)), mini('♯', tr("höher"), () => ctl.semis(1)), ...rest));
+  function flip(on) { main.hidden = on; tools.hidden = !on; haptic(); }
+  const body = h('div', { class: 'pad-more' }, main, tools);
   function show() {
     let m = {};
     try { m = ctl.info(); } catch { /* egal */ }
@@ -221,4 +218,29 @@ export function openChordPad({ song, block: b, title, save, onClose, replace = n
       key(tr("Fertig"), () => cp.close(), 'wide pad-primary' + (cur != null ? ' span2' : ''))));
   drawShow();
   const cp = sheet({ title: replace != null ? tr("Akkord ändern") : title, body, cls: 'pad-sheet pad-cp-sheet', onClose });
+}
+
+// Song ansehen: Angaben und Schlagworte tauchen auf, solange man oben am Anfang nach unten zieht und hält
+// (am PC: Maus über dem Titel). Loslassen – und sie sind wieder weg.
+export function padPeek({ view, nav, isViewing, get }) {
+  const peek = h('div', { class: 'pad-peek', 'aria-hidden': 'true' });
+  view.append(peek);
+  const atTop = () => [document.scrollingElement, view, ...view.querySelectorAll('main, .editor')].every((el) => !el || el.scrollTop <= 0);
+  const show = () => {
+    if (!isViewing() || peek.classList.contains('show')) return;
+    const { info = [], tags = [] } = get() || {};
+    if (!info.length && !tags.length) return;
+    peek.replaceChildren(...info.map((t) => h('span', { class: 'pad-pill' }, t)), ...tags.map((t) => h('span', { class: 'pad-pill tag' }, icon('tag', 'small'), t)));
+    peek.style.top = Math.round(nav.getBoundingClientRect().bottom + 6) + 'px';
+    peek.classList.add('show');
+  };
+  const hide = () => peek.classList.remove('show');
+  let y0 = null;
+  view.addEventListener('touchstart', (e) => { y0 = isViewing() && atTop() ? e.touches[0].clientY : null; }, { passive: true });
+  view.addEventListener('touchmove', (e) => { if (y0 != null && e.touches[0].clientY - y0 > 50) show(); }, { passive: true });
+  for (const ev of ['touchend', 'touchcancel']) view.addEventListener(ev, () => { y0 = null; hide(); }, { passive: true });
+  const t = nav.querySelector('.nav-title');
+  t?.addEventListener('mouseenter', show);
+  t?.addEventListener('mouseleave', hide);
+  return { show, hide };
 }
