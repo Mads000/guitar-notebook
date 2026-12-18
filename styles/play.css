@@ -343,3 +343,21 @@
   :root[data-design="sorell"][data-design] .song-view .sv-text.note,
   :root[data-design="sorell"][data-design] .song-view .sv-text.note .cl-line { font-size: calc(15.5px * var(--ts, 1) / var(--app-zoom, 1)); line-height: 1.5; color: var(--text); }
 }
+
+/* Aufnehmen beim Spielen (js/media.js openLiveRecorder): Leiste wie Metronom, steht über ihm, falls beide offen */
+.live-rec { gap: 8px; }
+.view:has(.tab-player:not(.live-rec)) .live-rec { margin-bottom: 58px; }
+.lr-rec span { width: 20px; height: 20px; border-radius: 50%; background: #ff3b30; transition: all 0.2s var(--ease); }
+.live-rec.on .lr-rec span { width: 14px; height: 14px; border-radius: 3px; }
+.live-rec.on .lr-rec { background: var(--fill); }
+.lr-val { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 64px; }
+.lr-time { font-family: var(--mono); font-variant-numeric: tabular-nums; font-size: var(--fs-m, 16px); }
+.live-rec.on .lr-time { color: #ff3b30; }
+.lr-level { display: block; width: 64px; height: 4px; border-radius: 2px; background: var(--fill); overflow: hidden; }
+.lr-level span { display: block; height: 100%; background: var(--text); transform-origin: left; transform: scaleX(0); transition: transform 0.08s linear; }
+.mic-pick { display: inline-flex; align-items: center; gap: 6px; color: var(--text-2, var(--muted)); }
+.mic-pick.hidden { display: none; }
+.mic-pick.busy { opacity: 0.45; pointer-events: none; }
+.live-rec .mic-select { min-width: 110px; max-width: 170px; flex: none; height: 34px; padding: 0 8px; font-size: var(--fs-s); }
+.recorder .mic-pick .mic-select { flex: 1; }
+.audio-cloud { display: inline-flex; vertical-align: -2px; margin-left: 6px; color: var(--text-2, var(--muted)); }

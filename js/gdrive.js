@@ -68,8 +68,18 @@ async function call(url, opts = {}) {
 }
 
 export async function listFiles() {
-  const q = new URLSearchParams({ spaces: 'appDataFolder', fields: 'files(id,name,version,modifiedTime,size)', pageSize: '100', orderBy: 'modifiedTime desc' });
-  return (await (await call(`${API}/files?${q}`)).json()).files || [];
+  const out = [];
+  let token = '';
+  // Mit Aufnahmen in der Cloud können es mehr als 100 Dateien werden – darum seitenweise
+  for (let i = 0; i < 20; i++) {
+    const q = new URLSearchParams({ spaces: 'appDataFolder', fields: 'nextPageToken,files(id,name,version,modifiedTime,size)', pageSize: '1000', orderBy: 'modifiedTime desc' });
+    if (token) q.set('pageToken', token);
+    const r = await (await call(`${API}/files?${q}`)).json();
+    out.push(...(r.files || []));
+    token = r.nextPageToken;
+    if (!token) break;
+  }
+  return out;
 }
 export const fileMeta = async (id) => (await call(`${API}/files/${id}?fields=id,name,version,modifiedTime,size`)).json();
 export const download = async (id) => (await call(`${API}/files/${id}?alt=media`)).text();
@@ -80,6 +90,17 @@ export async function upload(name, text, id = null) {
   const b = 'plekto' + rand();
   const body = `--${b}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify({ name, parents: ['appDataFolder'] })}\r\n--${b}\r\nContent-Type: application/json\r\n\r\n${text}\r\n--${b}--`;
   return (await call(`${UPLOAD}/files?uploadType=multipart&fields=id,name,version,modifiedTime,size`, { method: 'POST', headers: { 'Content-Type': `multipart/related; boundary=${b}` }, body })).json();
+}
+
+// Große Dateien (Aufnahmen) in zwei Schritten hochladen – „multipart“ erlaubt nur 5 MB
+export async function uploadBig(name, text, id = null) {
+  const meta = id ? {} : { name, parents: ['appDataFolder'] };
+  const start = await call(`${UPLOAD}/files${id ? '/' + id : ''}?uploadType=resumable&fields=id,name,version,modifiedTime,size`, {
+    method: id ? 'PATCH' : 'POST', headers: { 'Content-Type': 'application/json; charset=UTF-8', 'X-Upload-Content-Type': 'application/json' }, body: JSON.stringify(meta),
+  });
+  const loc = start.headers.get('Location');
+  if (!loc) throw new DriveError('Google Drive: keine Upload-Adresse', 500);
+  return (await call(loc, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: text })).json();
 }
 
 // Konto-Adresse für die Anzeige und als Hinweis beim stillen Neu-Anmelden (klappt nicht immer – dann eben ohne)

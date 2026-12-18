@@ -5,7 +5,8 @@
 // Freiwillig: Ohne Verbindung ändert sich nichts. Fotos & Aufnahmen bleiben beim Backup per Datei.
 import { tr } from './i18n.js';
 import * as db from './storage.js';
-import { h, fill, icon, sheet, toast, ask, confirmDialog, alertDialog, actionRow, formRow, relDay, relDate, fullDate, actionSheet } from './ui.js';
+import { h, fill, icon, sheet, toast, ask, confirmDialog, alertDialog, actionRow, formRow, relDay, relDate, fullDate, actionSheet, toggle } from './ui.js';
+import { exportOneMedia, normMedia } from './media.js';
 import { NORM, normalizeExisting, importRaw } from './backup.js';
 import { trashSong } from './songs.js';
 import { loadUserChords } from './chords.js';
@@ -67,6 +68,7 @@ export function startCloud({ pulled } = {}) {
   db.onDataChange(() => { if (!applying) schedule(4000); });
   window.addEventListener('hashchange', () => { if (!busyView() && status.pending) schedule(800); });
   window.addEventListener('online', () => schedule(1000));
+  window.addEventListener('plekto-media-cloud', () => schedule(1500));
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') {
       if (gd.tokenValid()) schedule(500);
@@ -164,6 +166,7 @@ async function round({ manual = false } = {}) {
     const base = main && st.fileId === main.id ? await db.getSetting('syncDriveBase', null) : null;
     if (main && base && String(main.version) === st.version && !changedSinceBase(local, base)) {
       await dailyBackup(files, null, main);
+      await syncMedia(files, base);
       return setStatus({ state: 'ok', pending: false, error: null });
     }
     const remoteChanged = !main || String(main.version) !== st.version;
@@ -197,6 +200,7 @@ async function round({ manual = false } = {}) {
     if (r.plan.items.length) addLog({ at: now(), items: r.plan.items.filter((x) => x.store === 'songs').map((x) => ({ t: r.doc.songs.find((d) => d.id === x.id)?.title || x.title, k: x.kind, n: !!x.isNew })), others: r.plan.items.filter((x) => x.store !== 'songs').length, kept: r.kept });
     if (info.size) gd.setState({ size: Number(info.size) });
     await dailyBackup(files, text, info);
+    await syncMedia(files, r.doc);
     if (r.plan.items.some((x) => x.kind === 'pull' || x.kind === 'merge' || x.kind === 'conflict' || x.kind === 'delLocal') && (manual || r.kept)) toast(tr("Cloud: {0}", r.summary.text), 3000);
     setStatus({ state: 'ok', pending: false, error: null });
   } catch (e) {
@@ -206,6 +210,72 @@ async function round({ manual = false } = {}) {
     setStatus({ state: 'error', error: String(e.message || e) });
     if (manual) throw e;
   }
+}
+
+// ---------- Aufnahmen (und Fotos), die der Nutzer einzeln für die Cloud markiert hat ----------
+// Je Medium eine eigene Datei „plekto-media-<songId>__<id>.json“ (mit Passwort verschlüsselt wie die Songs).
+// „mediaKnown“ merkt, was dieses Gerät schon in der Cloud gesehen hat: Fehlt es danach in der Cloud, wurde es
+// woanders herausgenommen (hier nur Haken weg, die Aufnahme bleibt). Fehlt es hier, wurde es hier gelöscht.
+const MEDIA = /^plekto-media-(.+)__([^_]+)\.json$/;
+const mediaName = (m) => `plekto-media-${m.songId}__${m.id}.json`;
+async function mediaText(m) {
+  const { cloud, cloudAt, dirty, ...rest } = await exportOneMedia(m.id);
+  const text = JSON.stringify({ app: 'plekto', kind: 'media', m: rest });
+  const k = gd.state().key;
+  return k ? gd.encrypt(text, k) : text;
+}
+async function readMedia(f) {
+  try {
+    let obj = JSON.parse(await gd.download(f.id));
+    if (gd.isEncrypted(obj)) { const k = gd.state().key; if (!k || k.salt !== obj.salt) return null; obj = JSON.parse(await gd.decrypt(obj, k)); }
+    if (obj?.app !== 'plekto' || obj.kind !== 'media') return null;
+    return { ...normMedia(obj.m), cloud: true, cloudAt: f.modifiedTime };
+  } catch (e) { if (gd.isAuthError(e)) throw e; console.warn('Cloud-Medium übersprungen', f.name, e); return null; }
+}
+async function syncMedia(files, doc) {
+  const known = new Set(gd.state().mediaKnown || []);
+  const save = () => gd.setState({ mediaKnown: [...known] });
+  const remote = new Map();
+  for (const f of files) { const x = MEDIA.exec(f.name); if (x) remote.set(x[2], { ...f, songId: x[1] }); }
+  const all = await db.getAll('media');
+  if (!remote.size && !all.some((m) => m.cloud) && !known.size) return;
+  const local = new Map(all.map((m) => [m.id, m]));
+  const songIds = new Set([...(await db.getAll('songs')), ...(await db.getAll('trash'))].map((s) => s.id));
+  const gone = new Set((doc?.tombstones || []).map((t) => t.id));
+  const put = async (m) => { applying = true; try { await db.put('media', m); } finally { applying = false; } };
+  let down = 0;
+  for (const [id, f] of remote) {
+    const m = local.get(id);
+    if (!m) {
+      // Hier gelöscht, oder der Song ist endgültig weg: auch aus der Cloud nehmen
+      if (known.has(id) || (gone.has(f.songId) && !songIds.has(f.songId))) { await gd.removeFile(f.id).catch(() => {}); known.delete(id); save(); continue; }
+      if (!songIds.has(f.songId)) continue; // Song kommt erst noch
+      const n = await readMedia(f);
+      if (n) { await put(n); known.add(id); save(); down++; }
+      continue;
+    }
+    if (!m.cloud) {
+      if (known.has(id)) { await gd.removeFile(f.id).catch(() => {}); known.delete(id); save(); }
+      else { m.cloud = true; m.cloudAt = f.modifiedTime; await put(m); known.add(id); save(); }
+      continue;
+    }
+    known.add(id);
+    if (m.dirty) {
+      const info = await gd.uploadBig(mediaName(m), await mediaText(m), f.id);
+      delete m.dirty; m.cloudAt = info.modifiedTime; await put(m);
+    } else if (m.cloudAt !== f.modifiedTime) {
+      const n = await readMedia(f);
+      if (n) { m.name = n.name; m.cloudAt = f.modifiedTime; await put(m); }
+    }
+    save();
+  }
+  for (const m of all) {
+    if (!m.cloud || remote.has(m.id)) continue;
+    if (known.has(m.id)) { m.cloud = false; delete m.dirty; delete m.cloudAt; await put(m); known.delete(m.id); save(); continue; }
+    const info = await gd.uploadBig(mediaName(m), await mediaText(m));
+    delete m.dirty; m.cloudAt = info.modifiedTime; await put(m); known.add(m.id); save();
+  }
+  if (down) { toast(down === 1 ? tr("Cloud: 1 Aufnahme geladen") : tr("Cloud: {0} Aufnahmen geladen", down), 2500); onPulled?.(); }
 }
 
 // Höchstens ein Cloud-Backup pro Tag, die letzten drei bleiben
@@ -345,6 +415,10 @@ export function cloudPage() {
         backups == null ? formRow(tr("Wird geladen …"), null, null, 'doc')
           : backups.length ? backups.map((f) => actionRow(fullDate(f.modifiedTime), () => actionSheet(tr("Cloud-Backup vom {0}", fullDate(f.modifiedTime)), [{ label: tr("Wiederherstellen …"), icon: 'download', onClick: () => restoreBackup(f) }]), { iconName: 'doc' }))
             : formRow(tr("Noch keins – entsteht einmal am Tag"), null, null, 'doc')),
+      label(tr("Aufnahmen")),
+      h('div', { class: 'form-group' },
+        formRow(tr("Neue Aufnahmen in die Cloud"), toggle(!!s.mediaAuto, (v) => gd.setState({ mediaAuto: v })), null, 'mic')),
+      h('p', { class: 'form-foot' }, tr("Einzelne Aufnahmen kannst du jederzeit über ··· neben der Aufnahme in die Cloud geben oder herausnehmen. Aufnahmen brauchen Platz in deinem Google Drive.")),
       label(tr("Sicherheit")),
       h('div', { class: 'form-group' },
         s.key ? actionRow(tr("Passwort entfernen"), async () => { if (await removePassword()) draw(); }, { iconName: 'key' })
@@ -380,7 +454,7 @@ export function openCloudGuide() {
       step('•', tr("Sicher"), tr("Plekto sieht nur einen eigenen, versteckten Ordner, nicht deine anderen Dateien. Mit Passwort sind die Daten zusätzlich verschlüsselt.")),
       step('•', tr("Nur bei offener App"), tr("Ab und zu leitet Plekto beim Öffnen kurz zu Google weiter, um die Anmeldung zu erneuern.")),
       step('•', tr("Cloud-Backups"), tr("Die letzten 3 Tage lassen sich wiederherstellen.")),
-      step('•', tr("Fotos & Aufnahmen"), tr("Sind nicht in der Cloud. Die sicherst du weiter mit einer Backup-Datei.")),
+      step('•', tr("Aufnahmen"), tr("Bleiben erst einmal nur auf dem Gerät. Einzelne Aufnahmen gibst du über ··· neben der Aufnahme → „In der Cloud sichern“ dazu, sie erscheinen dann auch auf deinen anderen Geräten. Fotos sicherst du weiter mit einer Backup-Datei.")),
       step('•', tr("Löschen"), tr("Gelöschte Songs landen auch auf den anderen Geräten zuerst in „Zuletzt gelöscht“."))));
   sheet({ title: tr("Cloud-Backup"), body, full: true, right: { label: tr("Fertig"), bold: true } });
 }

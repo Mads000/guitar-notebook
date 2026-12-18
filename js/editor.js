@@ -14,7 +14,7 @@ import { findChord, diagramSVG, openDiagramEditor, songChordList, chordLabels, l
 import { exportSongsPDF } from './pdf.js';
 import { songView, byKind, wantsBeside, autoBeside } from './songview.js';
 import { pmOn, pmActive, setPmOld } from './playmode.js';
-import { mediaSection, addPhotoMenu, openRecorder } from './media.js';
+import { mediaSection, addPhotoMenu, openRecorder, openLiveRecorder, closeLiveRecorder } from './media.js';
 import { openImporter, compressChords } from './importer.js';
 import { setupPlayAids } from './playaids.js';
 import { openSync } from './sync.js';
@@ -1239,6 +1239,8 @@ export async function showEditor(song, { mount, goHome, setlist = null, sidebar 
         !s && { label: tr("Bearbeiten"), quick: tr("Bearbeiten"), icon: 'pencil', onClick: () => setMode('edit') },
         // Kacheln: Metronom, Stimmgerät, Transponieren, Teilen – darunter Anzeige und Theorie
         { label: tr("Metronom"), quick: tr("Metronom"), icon: 'clock', onClick: () => { closePlayer(); openMetronome({ host: view, bpm: song.bpm, timeSig: song.timeSig }); } },
+        // Aufnehmen, während man spielt: Leiste unten, der Song bleibt sichtbar
+        { label: tr("Aufnehmen beim Spielen"), quick: tr("Aufnehmen"), icon: 'mic', onClick: () => openLiveRecorder({ host: view, songId: song.id, onSaved: () => media.refresh() }) },
         { label: tr("Stimmgerät"), ...(s ? { quick: tr("Stimmgerät") } : {}), icon: 'fork', onClick: tuner },
         s ? { ...transpose, quick: tr("Transpo\u00adnieren") } : transpose, // weiches Trennzeichen: bricht in der Kachel sauber um
         { section: tr("Anzeige") },
@@ -1313,7 +1315,7 @@ export async function showEditor(song, { mount, goHome, setlist = null, sidebar 
   // Beim Öffnen erscheinen die Karten leicht gestaffelt; beim Bearbeiten selbst wird nicht animiert
   main.classList.add('anim');
   setTimeout(() => main.classList.remove('anim'), 1000);
-  mount(view, 'push', () => { wideEdit.removeEventListener?.('change', onWideEdit); closePlayer(); closeMetronome(); status.dispose(); media.dispose(); setWake(false); offTouch(); clearTimeout(recordTimer); document.removeEventListener('visibilitychange', onVisible); });
+  mount(view, 'push', () => { wideEdit.removeEventListener?.('change', onWideEdit); closePlayer(); closeMetronome(); closeLiveRecorder(); status.dispose(); media.dispose(); setWake(false); offTouch(); clearTimeout(recordTimer); document.removeEventListener('visibilitychange', onVisible); });
   // Songs starten immer ganz oben (Wunsch des Nutzers) – keine gemerkte Scroll-Position mehr
   if (!song.sections.length && song.title === tr("Neuer Song") && !setlist) main.querySelector('.song-title')?.select();
   if (setlist) { view.classList.add('in-setlist'); setWake(true); }

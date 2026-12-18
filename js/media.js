@@ -4,8 +4,9 @@
 //              width?, height?, duration?, createdAt }
 import { tr } from './i18n.js';
 import * as db from './storage.js';
-import { h, fill, icon, sheet, actionSheet, confirmDialog, alertDialog, ask, toast, offerFile, note, sx } from './ui.js';
+import { h, fill, icon, sheet, actionSheet, confirmDialog, alertDialog, ask, toast, offerFile, note, sx, haptic } from './ui.js';
 import { uid, now } from './songs.js';
+import * as gd from './gdrive.js';
 
 export const listMedia = async (songId) => (await db.getAllByIndex('media', 'songId', songId)).sort((a, b) => a.createdAt.localeCompare(b.createdAt));
 export const mediaBlob = (m, thumb = false) => new Blob([thumb ? m.thumb : m.data], { type: thumb ? 'image/jpeg' : m.type });
@@ -153,6 +154,41 @@ export function openLightbox(images, index, { editable = false, onChange, onAnal
 }
 
 // ---------- Audio ----------
+// Mikrofon-Wahl (z. B. USB-Interface am PC). Gilt nur für dieses Gerät.
+const MIC_KEY = 'plekto-mic';
+const micId = () => { try { return localStorage.getItem(MIC_KEY) || ''; } catch { return ''; } };
+// Ohne Rauschunterdrückung/Automatik – klingt bei Gitarre natürlicher.
+const micConstraints = () => ({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false, ...(micId() ? { deviceId: { ideal: micId() } } : {}) } });
+
+// Auswahlfeld für das Mikrofon. Erscheint nur, wenn es mehr als eins gibt.
+// Namen kennt der Browser erst nach der ersten Freigabe – darum nach jeder Aufnahme neu füllen (el.update()).
+export function micPicker() {
+  const sel = h('select', { class: 'field mic-select', 'aria-label': tr("Mikrofon") });
+  const el = h('label', { class: 'mic-pick hidden' }, sel);
+  el.update = async () => {
+    let ins = [];
+    try { ins = (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === 'audioinput' && d.deviceId); } catch { /* egal */ }
+    const ids = new Set(ins.map((d) => d.deviceId));
+    el.classList.toggle('hidden', ins.length < 2);
+    sel.replaceChildren(...ins.map((d, i) => h('option', { value: d.deviceId === 'default' ? '' : d.deviceId }, d.label || tr("Mikrofon {0}", i + 1))));
+    sel.value = ids.has(micId()) ? micId() : '';
+  };
+  sel.addEventListener('change', () => { try { if (sel.value) localStorage.setItem(MIC_KEY, sel.value); else localStorage.removeItem(MIC_KEY); } catch { /* voll */ } });
+  el.update();
+  return el;
+}
+
+// Neue Aufnahmen gleich für die Cloud markieren (Einstellung unter Cloud-Backup)
+const autoCloud = () => gd.connected() && !!gd.state().mediaAuto;
+const cloudChanged = () => window.dispatchEvent(new Event('plekto-media-cloud'));
+
+async function saveAudio(songId, blob, duration, name) {
+  const m = { id: 'm' + uid(), songId, kind: 'audio', type: blob.type, name, data: await toBuffer(blob), duration, createdAt: now() };
+  if (autoCloud()) m.cloud = true;
+  await db.put('media', m);
+  if (m.cloud) cloudChanged();
+  return m;
+}
 const AUDIO_TYPES = ['audio/mp4', 'audio/aac', 'audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus'];
 const extFor = (type) => (/mp4|aac/.test(type) ? 'm4a' : /ogg/.test(type) ? 'ogg' : 'webm');
 
@@ -172,6 +208,7 @@ export async function openRecorder(songId, onSaved) {
   const recBtn = h('button', { class: 'rec-btn', 'aria-label': tr("Aufnahme starten") }, h('span'));
   const nameInput = h('input', { class: 'field', value: tr("Aufnahme {0}", existing + 1), placeholder: tr("Name der Aufnahme") });
   const player = h('audio', { controls: true, class: 'rec-player hidden', preload: 'metadata' });
+  const mic = micPicker();
   const after = h('div', { class: 'stack hidden' },
     nameInput,
     player,
@@ -200,8 +237,8 @@ export async function openRecorder(songId, onSaved) {
 
   async function start() {
     try {
-      // Ohne Rauschunterdrückung/Automatik – klingt bei Gitarre natürlicher.
-      stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+      stream = await navigator.mediaDevices.getUserMedia(micConstraints());
+      mic.update();
     } catch (e) {
       alertDialog(tr("Kein Zugriff auf das Mikrofon"), sx(tr("Bitte erlaube den Mikrofonzugriff (iPhone: Einstellungen → Safari → Mikrofon) und versuche es erneut."), tr("Mikrofon erlauben: Einstellungen → Safari → Mikrofon.")));
       return;
@@ -220,6 +257,7 @@ export async function openRecorder(songId, onSaved) {
       after.classList.remove('hidden');
       recBtn.classList.add('hidden');
       level.classList.add('hidden');
+      mic.classList.add('hidden');
       hint.textContent = tr("Anhören, benennen und sichern.");
     };
     try {
@@ -257,10 +295,7 @@ export async function openRecorder(songId, onSaved) {
     if (!blob || saved) return;
     saved = true;
     try {
-      await db.put('media', {
-        id: 'm' + uid(), songId, kind: 'audio', type: blob.type, name: nameInput.value.trim() || tr("Aufnahme {0}", existing + 1),
-        data: await toBuffer(blob), duration, createdAt: now(),
-      });
+      await saveAudio(songId, blob, duration, nameInput.value.trim() || tr("Aufnahme {0}", existing + 1));
       toast(tr("Aufnahme gesichert"));
       onSaved();
     } catch (e) {
@@ -269,9 +304,110 @@ export async function openRecorder(songId, onSaved) {
   }
 
   const s = sheet({
-    title: tr("Aufnahme"), body: h('div', { class: 'recorder' }, time, level, recBtn, hint, after),
+    title: tr("Aufnahme"), body: h('div', { class: 'recorder' }, time, level, recBtn, hint, mic, after),
     right: { label: tr("Fertig"), bold: true }, onClose: finish,
   });
+}
+
+// Aufnehmen beim Spielen: kleine Leiste unten, der Song bleibt bedienbar (Blättern, Metronom …).
+// Stopp sichert sofort als „Aufnahme n“; danach kann gleich die nächste starten.
+let live = null;
+export const closeLiveRecorder = () => live?.close();
+export function openLiveRecorder({ host = document.body, songId, onSaved } = {}) {
+  if (live) return live;
+  if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
+    alertDialog(tr("Aufnahme nicht möglich"), sx(tr("Dieser Browser unterstützt keine Audioaufnahme. Auf dem iPhone ist iOS 14.3 oder neuer nötig, und die App muss über HTTPS installiert sein."), tr("Hier nicht möglich (ab iOS 14.3, über HTTPS).")));
+    return null;
+  }
+  const mime = AUDIO_TYPES.find((t) => MediaRecorder.isTypeSupported?.(t)) || '';
+  let stream = null, rec = null, chunks = [], t0 = 0, timer = 0, actx = null, analyser = null, raf = 0, closed = false;
+  const time = h('b', { class: 'lr-time' }, '0:00');
+  const level = h('span', { class: 'lr-level' }, h('span'));
+  const recBtn = h('button', { class: 'tp-btn lr-rec', 'aria-label': tr("Aufnahme starten") }, h('span'));
+  const mic = micPicker();
+  const bar = h('div', { class: 'tab-player live-rec', role: 'toolbar', 'aria-label': tr("Aufnahme beim Spielen") },
+    recBtn, h('div', { class: 'lr-val' }, time, level), mic,
+    h('button', { class: 'tp-btn', 'aria-label': tr("Schließen"), onClick: () => close() }, icon('close', 'small')));
+  const recording = () => rec && rec.state === 'recording';
+  const draw = () => {
+    bar.classList.toggle('on', recording());
+    recBtn.setAttribute('aria-label', recording() ? tr("Aufnahme stoppen und sichern") : tr("Aufnahme starten"));
+    mic.classList.toggle('busy', recording());
+  };
+  const meter = () => {
+    if (!analyser) return;
+    const d = new Uint8Array(analyser.fftSize);
+    analyser.getByteTimeDomainData(d);
+    let peak = 0;
+    for (const v of d) peak = Math.max(peak, Math.abs(v - 128));
+    level.firstChild.style.transform = `scaleX(${Math.min(1, peak / 90)})`;
+    raf = requestAnimationFrame(meter);
+  };
+  const release = () => {
+    cancelAnimationFrame(raf);
+    clearInterval(timer);
+    stream?.getTracks().forEach((t) => t.stop());
+    stream = null;
+    actx?.close().catch(() => {});
+    actx = analyser = null;
+    level.firstChild.style.transform = 'scaleX(0)';
+  };
+  async function start() {
+    try { stream = await navigator.mediaDevices.getUserMedia(micConstraints()); } catch {
+      alertDialog(tr("Kein Zugriff auf das Mikrofon"), sx(tr("Bitte erlaube den Mikrofonzugriff (iPhone: Einstellungen → Safari → Mikrofon) und versuche es erneut."), tr("Mikrofon erlauben: Einstellungen → Safari → Mikrofon.")));
+      return;
+    }
+    if (closed) { release(); return; }
+    mic.update();
+    chunks = [];
+    rec = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined);
+    rec.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); };
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) { actx = new AC(); analyser = actx.createAnalyser(); analyser.fftSize = 512; actx.createMediaStreamSource(stream).connect(analyser); meter(); }
+    } catch { /* Pegel ist optional */ }
+    rec.start(1000);
+    t0 = Date.now();
+    time.textContent = '0:00';
+    timer = setInterval(() => { time.textContent = formatTime((Date.now() - t0) / 1000); }, 250);
+    haptic();
+    draw();
+  }
+  async function stop() {
+    if (!recording()) return;
+    const r = rec;
+    await new Promise((res) => { r.addEventListener('stop', res, { once: true }); r.stop(); });
+    const duration = (Date.now() - t0) / 1000;
+    const blob = new Blob(chunks, { type: r.mimeType || mime || 'audio/mp4' });
+    rec = null;
+    release();
+    draw();
+    if (!blob.size) return;
+    try {
+      const n = (await listMedia(songId)).filter((m) => m.kind === 'audio').length;
+      const m = await saveAudio(songId, blob, duration, tr("Aufnahme {0}", n + 1));
+      toast(m.cloud ? tr("„{0}“ gesichert, geht in die Cloud", m.name) : tr("„{0}“ gesichert", m.name), 2200);
+      onSaved?.();
+    } catch (e) { alertDialog(tr("Aufnahme nicht gespeichert"), String(e.message || e)); }
+  }
+  recBtn.addEventListener('click', () => (recording() ? stop() : start()));
+  // iOS schaltet das Mikrofon im Hintergrund ab – darum vorher sichern
+  const onHide = () => { if (document.visibilityState === 'hidden') stop(); };
+  document.addEventListener('visibilitychange', onHide);
+  async function close() {
+    if (closed) return;
+    closed = true;
+    document.removeEventListener('visibilitychange', onHide);
+    await stop();
+    release();
+    bar.remove();
+    live = null;
+  }
+  host.append(bar);
+  draw();
+  live = { close };
+  start();
+  return live;
 }
 
 let playing = null; // { audio, url, id, btn }
@@ -300,7 +436,15 @@ function audioRow(m, editable, refresh) {
     audio.play().catch(() => { stopPlayback(); toast(tr("Wiedergabe nicht möglich")); });
   });
   const menu = () => actionSheet(m.name, [
-    { label: tr("Umbenennen"), quick: tr("Umbenennen"), sIcon: 'rename', onClick: async () => { const n = await ask(tr("Aufnahme benennen"), { value: m.name, ok: tr("Sichern") }); if (n) { m.name = n; await db.put('media', m); refresh(); } } },
+    { label: tr("Umbenennen"), quick: tr("Umbenennen"), sIcon: 'rename', onClick: async () => { const n = await ask(tr("Aufnahme benennen"), { value: m.name, ok: tr("Sichern") }); if (n) { m.name = n; if (m.cloud) m.dirty = true; await db.put('media', m); refresh(); if (m.cloud) cloudChanged(); } } },
+    gd.connected() && { label: m.cloud ? tr("Nicht mehr in der Cloud sichern") : tr("In der Cloud sichern"), quick: tr("Cloud"), sIcon: 'cloud', onClick: async () => {
+      m.cloud = !m.cloud;
+      if (!m.cloud) delete m.dirty;
+      await db.put('media', m);
+      toast(m.cloud ? tr("Wird mit der Cloud abgeglichen") : tr("Bleibt nur auf diesem Gerät"));
+      refresh();
+      cloudChanged();
+    } },
     { label: tr("Teilen / Sichern"), quick: tr("Teilen"), sIcon: 'share', onClick: () => offerFile(mediaBlob(m), `${m.name}.${extFor(m.type)}`, { title: tr("Aufnahme"), openable: true }) },
     { label: tr("Löschen"), sIcon: 'trash', destructive: true, onClick: async () => {
       if (!(await confirmDialog(tr("Aufnahme löschen?"), tr("„{0}“ wird endgültig gelöscht.", m.name), { ok: tr("Löschen"), destructive: true }))) return;
@@ -310,8 +454,9 @@ function audioRow(m, editable, refresh) {
     } },
   ]);
   return h('div', { class: 'audio-row' }, btn,
-    h('div', { class: 'audio-text' }, h('div', { class: 'audio-name' }, m.name), prog),
-    editable && h('button', { class: 'icon-btn', 'aria-label': tr("Optionen für {0}", m.name), onClick: menu }, icon('more')));
+    h('div', { class: 'audio-text' }, h('div', { class: 'audio-name' }, m.name, m.cloud && gd.connected() ? h('span', { class: 'audio-cloud', title: tr("In der Cloud") }, icon('cloud', 'small')) : null), prog),
+    // Auch beim Spielen erreichbar: Aufnahmen von dort lassen sich gleich benennen oder in die Cloud geben
+    h('button', { class: 'icon-btn', 'aria-label': tr("Optionen für {0}", m.name), onClick: menu }, icon('more')));
 }
 
 // Bereich „Fotos & Aufnahmen“ für Editor und Leseansicht. Bleibt über Neuzeichnen hinweg bestehen.
