@@ -2031,4 +2031,8 @@ export default {
   "Verbindung klappt gerade nicht.": "Connection isn't working right now.",
   "Verbunden – öffne am PC einen Song": "Connected – open a song on the computer",
   "Verbindung weg – verbinde neu …": "Connection lost – reconnecting …",
+  "Fernbedienung: Oben auf dem Handy wechselst du auf „Griffe“. Dann zeigt das Handy groß die Griffbilder des Abschnitts, der am PC gerade oben steht, mit Name und Strumming. Blätterst du am PC weiter, wechseln die Griffe mit.": "Remote control: switch to “Chords” at the top of your phone. It then shows big chord diagrams for the section currently at the top on the computer, with name and strumming. When you page on, the diagrams follow.",
+  "Knöpfe": "Buttons",
+  "In diesem Abschnitt stehen keine Griffe.": "This section has no chord diagrams.",
+  "Öffne am PC einen Song.": "Open a song on the computer.",
 };

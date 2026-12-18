@@ -29,10 +29,23 @@ export const remoteActive = () => !!host;
 // Der offene Song meldet sich an (und beim Verlassen mit null ab)
 export function setRemoteTarget(t) { target = t; sendState(); }
 
+let lastGrips = '';
 function sendState() {
   if (!host) return;
+  lastGrips = '';
   const ok = target && target.alive();
   const msg = { type: 'state', title: ok ? target.title() : '', lyrics: ok ? target.hasLyrics() : false };
+  for (const c of host.conns) { try { if (c.open) c.send(msg); } catch { /* egal */ } }
+}
+
+// Griffe des Abschnitts, der am PC gerade oben steht: nur senden, wenn sich etwas ändert
+function sendGrips() {
+  if (!host || ![...host.conns].some((c) => c.open)) return;
+  const g = target?.alive() ? target.grips() : null;
+  const key = g ? g.idx + '|' + g.name + '|' + g.grips.length : '';
+  if (key === lastGrips) return;
+  lastGrips = key;
+  const msg = { type: 'grips', name: g?.name || '', play: g?.play || '', grips: g?.grips || [] };
   for (const c of host.conns) { try { if (c.open) c.send(msg); } catch { /* egal */ } }
 }
 
@@ -49,6 +62,7 @@ function stopHost() {
   if (!host) return;
   for (const c of host.conns) { try { c.close(); } catch { /* egal */ } }
   try { host.peer.destroy(); } catch { /* egal */ }
+  clearInterval(host.timer);
   host = null;
 }
 
@@ -72,11 +86,11 @@ export async function openRemoteHost() {
     const Peer = await loadPeer();
     const code = String(100000 + (crypto.getRandomValues(new Uint32Array(1))[0] % 900000));
     const peer = new Peer(PREFIX + code, { debug: 0 });
-    host = { peer, code, conns: new Set() };
+    host = { peer, code, conns: new Set(), timer: setInterval(sendGrips, 700) };
     peer.on('open', () => { showCode(code); showStatus(); });
     peer.on('connection', (c) => {
       host?.conns.add(c);
-      c.on('open', () => { showStatus(); sendState(); toast(tr("Fernbedienung verbunden")); });
+      c.on('open', () => { showStatus(); sendState(); sendGrips(); toast(tr("Fernbedienung verbunden")); });
       c.on('data', (m) => { if (m?.type) onCommand(m); });
       c.on('close', () => { host?.conns.delete(c); showStatus(); });
       c.on('error', () => { host?.conns.delete(c); showStatus(); });
@@ -97,14 +111,37 @@ export async function openRemoteControl(code) {
   const big = (type, label, sub, cls) => h('button', { class: 'rc-big ' + cls, onClick: () => send(type) },
     h('span', { class: 'rc-big-label' }, label), h('span', { class: 'rc-big-sub' }, sub));
   const lyrBtn = big('lyrics', tr("Text"), tr("Songtext weiter"), 'rc-lyr');
+  // Ansicht „Griffe“: Das Handy zeigt die Griffbilder des Abschnitts, der am PC gerade oben steht
+  const gripName = h('div', { class: 'rc-grip-name' });
+  const gripPlay = h('div', { class: 'rc-grip-play' });
+  const gripBox = h('div', { class: 'rc-grips' });
+  const gripPanel = h('div', { class: 'rc-grip-panel' }, h('div', { class: 'rc-grip-top' }, gripName, gripPlay), gripBox);
+  let view = 'pads';
+  const seg = (v, label) => h('button', { class: 'rc-seg-btn', 'aria-pressed': String(view === v), onClick: () => setView(v) }, label);
+  const segs = h('div', { class: 'rc-seg' }, seg('pads', tr("Knöpfe")), seg('grips', tr("Griffe")));
   const page = h('div', { class: 'rc-page' },
     h('div', { class: 'rc-head' },
       h('button', { class: 'btn', onClick: () => close() }, tr("Beenden")),
       title),
+    segs,
+    gripPanel,
     h('div', { class: 'rc-pads' }, big('chords', tr("Akkorde"), tr("weiter blättern"), 'rc-chords'), lyrBtn),
     h('div', { class: 'rc-small' },
       h('button', { class: 'btn', onClick: () => send('back') }, tr("Akkorde zurück")),
       h('button', { class: 'btn', onClick: () => send('top') }, tr("Nach oben"))));
+  function setView(v) {
+    view = v;
+    page.classList.toggle('rc-show-grips', v === 'grips');
+    for (const b of segs.children) b.setAttribute('aria-pressed', String(b === segs.children[v === 'pads' ? 0 : 1]));
+  }
+  function showGrips(m) {
+    gripName.textContent = m.name || '';
+    gripPlay.textContent = m.play || '';
+    gripBox.replaceChildren(...(m.grips || []).map((svg) => h('div', { class: 'rc-grip', html: svg })));
+    if (!m.grips?.length) gripBox.append(h('p', { class: 'rc-hint' }, m.name ? tr("In diesem Abschnitt stehen keine Griffe.") : tr("Öffne am PC einen Song.")));
+    gripPanel.classList.remove('rc-flash'); void gripPanel.offsetWidth; gripPanel.classList.add('rc-flash');
+  }
+  showGrips({});
   document.body.append(page);
   try { wake = await navigator.wakeLock?.request('screen'); } catch { /* ohne Wachhalten */ }
 
@@ -133,6 +170,7 @@ export async function openRemoteControl(code) {
       conn = peer.connect(PREFIX + code, { reliable: true });
       conn.on('open', () => { retry = 0; title.textContent = tr("Verbunden"); });
       conn.on('data', (m) => {
+        if (m?.type === 'grips') { showGrips(m); return; }
         if (m?.type !== 'state') return;
         title.textContent = m.title || tr("Verbunden – öffne am PC einen Song");
         lyrBtn.lastChild.textContent = m.lyrics || !m.title ? tr("Songtext weiter") : tr("Songtext einblenden");

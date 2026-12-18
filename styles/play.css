@@ -380,3 +380,18 @@
 .rc-big-sub { font-size: var(--fs-s); opacity: .7; }
 .rc-small { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .rc-small .btn { min-height: 52px; }
+.rc-seg { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 3px; border-radius: 8px; background: var(--surface-2); }
+.rc-seg-btn { border: 0; border-radius: 6px; padding: 8px; font: inherit; font-weight: 600; background: none; color: var(--text-2); }
+.rc-seg-btn[aria-pressed="true"] { background: var(--surface); color: var(--text); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+.rc-grip-panel { display: none; }
+.rc-show-grips .rc-grip-panel { display: flex; flex-direction: column; flex: 1; min-height: 0; border: 1px solid var(--card-line); border-radius: 8px; background: var(--surface); padding: 12px; }
+.rc-show-grips .rc-pads { flex: 0 0 132px; }
+.rc-show-grips .rc-big-label { font-size: 24px; }
+.rc-grip-top { display: flex; align-items: baseline; gap: 12px; margin-bottom: 10px; }
+.rc-grip-name { font-family: var(--mono, inherit); font-weight: 700; text-transform: uppercase; letter-spacing: .08em; font-size: 15px; }
+.rc-grip-play { font-family: var(--mono, inherit); font-weight: 600; font-size: 15px; white-space: pre; }
+.rc-grips { flex: 1; min-height: 0; overflow: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; align-content: start; }
+.rc-grip { display: flex; justify-content: center; color: var(--text); }
+.rc-grip svg { width: 100%; max-width: 170px; height: auto; }
+.rc-flash { animation: rc-flash .5s ease; }
+@keyframes rc-flash { from { background: var(--accent-soft); } }

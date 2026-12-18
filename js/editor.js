@@ -144,7 +144,7 @@ export async function showEditor(song, { mount, goHome, setlist = null, sidebar 
   // Nach Song-Reihenfolge (in zwei Spalten weicht die Reihenfolge im Dokument davon ab)
   const secEls = () => [...main.querySelectorAll('.sv-sec')].sort((a, b) => a.dataset.idx - b.dataset.idx);
   // Hilfen beim Spielen (Blättern per Tippen, „weiter“-Linie, klebende Abschnittsnamen, Songtext daneben): js/playaids.js
-  const { setStickyTop, layoutLyrics, layoutCols, snapCols, pickGrips, pageChords, pageLyrics, pageBack, toTop } = setupPlayAids({
+  const { setStickyTop, layoutLyrics, layoutCols, snapCols, pickGrips, pageChords, pageLyrics, pageBack, toTop, currentGrips } = setupPlayAids({
     view, main, nav, jump,
     isViewing: () => mode === 'view',
     tapNext: () => tapNext,
@@ -158,6 +158,7 @@ export async function showEditor(song, { mount, goHome, setlist = null, sidebar 
     chords: (dir) => { if (mode !== 'view') return; if (dir < 0) pageBack(); else pageChords(); },
     lyrics: () => { if (mode !== 'view') return; if (!song.showLyrics) setLyrics(true); else pageLyrics(); },
     top: () => toTop(),
+    grips: () => currentGrips(),
   });
   const jumpOffset = () => {
     const pin = main.querySelector('.sv-chords-wrap.pinned');

@@ -165,6 +165,23 @@ export function setupPlayAids({ view, main, nav, jump, isViewing, tapNext, jumpO
     const scroller = view.classList.contains('cols-fixed') && col ? [...main.querySelectorAll('.sv-colscroll')].find((c) => c.scrollTop > 0) || col : view;
     scroller.scrollBy({ top: -Math.max(80, scroller.clientHeight * 0.6), behavior: smooth() });
   }
+  // Fernbedienung: der Abschnitt, der gerade oben steht, mit seinen Griffbildern (fürs Handy)
+  function currentGrips() {
+    if (!isViewing()) return null;
+    const box = main.querySelector('.song-view .sv-secs.cols');
+    let list = secEls(), lim = view.getBoundingClientRect().top + jumpOffset() + 40;
+    if (box && view.classList.contains('cols-fixed')) {
+      const col = box.children[Number(box.dataset.lastCol || 0)] || box.firstChild;
+      list = [...col.querySelectorAll(':scope > .sv-sec')];
+      lim = col.getBoundingClientRect().top + 40;
+    }
+    let sec = list[0];
+    for (const el of list) if (el.getBoundingClientRect().top <= lim) sec = el;
+    if (!sec) return null;
+    const cards = new Map([...main.querySelectorAll('.sv-chords .chord-card.mini[data-name]')].map((c) => [c.dataset.name, c.innerHTML]));
+    const names = [...new Set([...sec.querySelectorAll('[data-name]')].map((x) => x.dataset.name))].filter((n) => cards.has(n));
+    return { idx: sec.dataset.idx, name: (sec.querySelector('.sec-label') || sec.querySelector('.sv-sec-name'))?.textContent.trim() || '', play: [sec.querySelector('.sec-info')?.textContent.trim(), sec.querySelector('.sec-rep')?.textContent.trim()].filter(Boolean).join('  '), grips: names.map((n) => cards.get(n)) };
+  }
   function toTop() {
     for (const el of [view, ...main.querySelectorAll('.sv-colscroll, .sv-lyrics')]) el.scrollTo?.({ top: 0, behavior: smooth() });
   }
@@ -324,5 +341,5 @@ export function setupPlayAids({ view, main, nav, jump, isViewing, tapNext, jumpO
   }
   window.addEventListener('resize', () => requestAnimationFrame(() => { layoutLyrics(); layoutCols(); }));
 
-  return { setStickyTop, layoutLyrics, layoutCols, snapCols, pickGrips, pageChords, pageLyrics, pageBack, toTop };
+  return { setStickyTop, layoutLyrics, layoutCols, snapCols, pickGrips, pageChords, pageLyrics, pageBack, toTop, currentGrips };
 }
