@@ -124,7 +124,6 @@
 :root[data-pad][data-design] .song-nav .glass-btn.bold { border: 0; }
 /* Plus auf der Startseite: schwarze Kachel statt runder Knopf */
 :root[data-pad][data-design] .lib-nav .nav-right .glass-btn:first-child { background: var(--accent); color: var(--bg); border: 0; }
-}
 /* Menüs: oben kleine Kacheln, darunter kompakte Zeilen über die volle Breite (eine Spalte, kein Scrollen) */
 :root[data-pad][data-design] .action-sheet.s-menu .as-group { padding-bottom: 10px; }
 :root[data-pad][data-design] .action-sheet.s-menu .as-tiles { padding: 8px 14px 4px; gap: 6px; }
@@ -225,3 +224,29 @@
 :root[data-pad][data-design] .pad-song.viewing .song-view .sv-lyrics .sv-chords-wrap { border: 0 !important; box-shadow: none !important; border-radius: 0; padding-left: 0; padding-right: 0; }
 :root[data-pad][data-design] .pad-song.viewing .song-view .sv-lyrics .sv-chords-wrap:not(.pinned) { background: transparent !important; }
 :root[data-pad][data-design] .pad-song.viewing .song-view .sv-lyrics .sv-chords-wrap::after { display: none; }
+/* ---------- 1.59.85: PC – derselbe Look wie am Handy ---------- */
+/* Überschriften der Gruppen (Seitenleiste, Einstellungen, Bearbeiten rechts) in der Überschriften-Schrift statt Mono-Großbuchstaben */
+:root[data-pad][data-design] :is(.side-cap, .set-nav-cap, .insp-cap) { font-family: var(--font-head) !important; font-size: 14px !important; font-weight: 700 !important; letter-spacing: 0 !important; text-transform: none !important; color: var(--text) !important; }
+:root[data-pad][data-design] .navbar .glass-btn.text { border-radius: var(--pad-r-s); }
+:root[data-pad][data-design] .side-row { border-radius: var(--pad-r-s); }
+:root[data-pad][data-design] .side-row.on { background: color-mix(in srgb, var(--text) 7%, transparent); }
+:root[data-pad][data-design] .song-nav :is(.nav-done, .nav-edit) { border-radius: var(--pad-r-s); }
+@media (min-width: 1000px) {
+  /* Kopf der Songliste: Ansichten-Umschalter als graue Leiste wie Alle/Favoriten, Knöpfe als Kacheln */
+  :root[data-pad][data-design] .lib-nav .view-seg { height: 40px; padding: 3px; border: 0; border-radius: 13px; box-shadow: none; background: color-mix(in srgb, var(--text) 7%, transparent); }
+  :root[data-pad][data-design] .lib-nav .view-seg .seg-btn { height: 34px; width: 40px; border-radius: var(--pad-r-s); background: none; }
+  :root[data-pad][data-design] .lib-nav .view-seg .sel-indicator { height: 34px !important; border-radius: var(--pad-r-s); background: var(--surface); box-shadow: 0 1px 2px rgba(0,0,0,.08); border: 0; }
+  :root[data-pad][data-design] .lib-nav .nav-right .glass-btn:not(.text) { width: 40px; height: 40px; min-height: 40px; background: var(--surface); color: var(--text); border: 1px solid var(--card-line); border-radius: var(--pad-r-s); }
+  :root[data-pad][data-design] .lib-nav .nav-right .glass-btn.new-song { height: 40px; min-height: 40px; padding: 0 16px; border-radius: 15px; background: var(--accent); color: var(--bg); border: 0; font-family: var(--font-head); font-weight: 700; }
+  :root[data-pad][data-design] .lib-nav .search { height: 40px; border-radius: var(--pad-r-s); border: 1px solid var(--card-line); background: var(--surface); box-shadow: none; }
+  :root[data-pad][data-design] .library-view :is(.table, .lib-table, .cols) { border-radius: var(--pad-r); border-color: var(--card-line); }
+  :root[data-pad][data-design] .banner { border-radius: var(--pad-r); border-color: var(--card-line); }
+  /* Bearbeiten rechts: Felder und Knöpfe mit weichen Ecken */
+  :root[data-pad][data-design] .inspector :is(input, select, textarea) { border-radius: var(--pad-r-s); border-color: var(--card-line); }
+  :root[data-pad][data-design] .inspector .insp-btn { border-radius: var(--pad-r-s); border: 1px solid var(--card-line); background: var(--surface); font-family: var(--font-head); font-weight: 700; }
+  /* Einstellungen: Liste links und Gruppen als Kacheln */
+  :root[data-pad][data-design] .set-nav { border-radius: var(--pad-r); border-color: var(--card-line); }
+  :root[data-pad][data-design] .set-nav .settings-nav { border-radius: var(--pad-r-s); }
+  :root[data-pad][data-design] .set-pane .form-group { border-radius: var(--pad-r); border-color: var(--card-line); }
+  :root[data-pad][data-design] .set-pane .seg { border-radius: var(--pad-r-s); }
+}

@@ -7,6 +7,7 @@ import { h, sheet, icon } from './ui.js';
 
 export const NEWS = [
   { v: '1.59', date: tr("Dezember 2026"), title: tr("QR-Sync & Handbuch"), items: [
+    tr("Controller-Design am PC: Der Ansichten-Umschalter oben ist eine graue Leiste wie Alle/Favoriten, Filter, ···, Suche und „Neuer Song“ sind Kacheln. Seitenleiste, Einstellungen und das Bearbeiten-Feld rechts haben Überschriften in der neuen Schrift und weiche Ecken."),
     tr("Controller-Design: Der Kasten um die Griffe fällt nur noch am PC (und quer) weg, wenn der Songtext daneben steht. Am Handy bleibt er immer."),
     tr("Das Controller-Design ist jetzt das feste Design: Kacheln, kompaktes „Mehr“ und der einfache Editor sind Standard, ohne Testzeit. Das bisherige Design kannst du weiter wählen: Einstellungen → Darstellung → Beim Spielen → Controller-Design ausschalten."),
     tr("Controller-Design (Test): Die Griffe stehen nur ohne Kasten, wenn der Songtext an ist. Ohne Songtext haben sie wieder ihren Kasten."),
