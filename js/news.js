@@ -7,6 +7,7 @@ import { h, sheet, icon } from './ui.js';
 
 export const NEWS = [
   { v: '1.59', date: tr("Dezember 2026"), title: tr("QR-Sync & Handbuch"), items: [
+    tr("Controller-Design (Test): Stern und ··· oben im Song sind zwei einzelne Kacheln wie der Zurück-Knopf. Suche und Ordner-Reiter auf der Startseite sehen wieder aus wie im normalen Design."),
     tr("Controller-Design (Test): Versionen (z. B. Original / Capo 3) stehen jetzt als ruhige Umschalt-Leiste wie Alle/Favoriten, der ···-Knopf auf der Startseite ist kleiner."),
     tr("Controller-Design (Test) kompakter und weicher: Die Leiste unten im Song ist weg, „Mehr“ sitzt oben und zeigt alles auf einen Blick ohne Scrollen. Beim Bearbeiten sind die Schlagworte raus, die Notizen stehen in einer eigenen Kachel. Knöpfe oben und alle Menüs sind kompakter und passen mit weichen Ecken zur Schrift. Das Testdesign gibt es jetzt auch am PC."),
     tr("Controller-Design (Test): Jetzt überall Kacheln. Die Sprung-Leiste unten zeigt jeden Abschnitt als kleine Kachel, der aktuelle ist schwarz. Auch die Unterseiten der Einstellungen und die Spielansicht (Abschnitte, Griffe, Angaben) haben denselben feinen Kachel-Rahmen."),
