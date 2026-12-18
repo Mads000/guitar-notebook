@@ -395,3 +395,22 @@
 .rc-grip svg { width: 100%; max-width: 170px; height: auto; }
 .rc-flash { animation: rc-flash .5s ease; }
 @keyframes rc-flash { from { background: var(--accent-soft); } }
+/* Handy quer: zwei große, fast quadratische Knöpfe, jeder eine Bildschirmhälfte; Kopf und Kleinknöpfe schmal */
+@media (orientation: landscape) and (max-height: 600px) {
+  .rc-page { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto 1fr auto; gap: 8px;
+    padding: 8px calc(env(safe-area-inset-right) + 10px) calc(env(safe-area-inset-bottom) + 8px) calc(env(safe-area-inset-left) + 10px); }
+  .rc-head { grid-column: 1; }
+  .rc-seg { grid-column: 2; }
+  .rc-head .btn { min-height: 36px; padding: 0 12px; }
+  .rc-seg-btn { padding: 6px; }
+  .rc-pads { grid-column: 1 / -1; gap: 10px; }
+  .rc-big-label { font-size: 34px; }
+  .rc-small { grid-column: 1 / -1; gap: 10px; }
+  .rc-small .btn { min-height: 40px; }
+  /* Griffe quer: Griffe links, die zwei Knöpfe rechts übereinander */
+  .rc-show-grips .rc-grip-panel { grid-column: 1; grid-row: 2 / 4; }
+  .rc-show-grips .rc-pads { grid-column: 2; grid-row: 2; grid-template-columns: 1fr; flex: none; }
+  .rc-show-grips .rc-small { grid-column: 2; grid-row: 3; }
+  .rc-show-grips .rc-big-label { font-size: 22px; }
+  .rc-show-grips .rc-grips { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); }
+}

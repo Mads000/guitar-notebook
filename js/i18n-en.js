@@ -2035,4 +2035,5 @@ export default {
   "Knöpfe": "Buttons",
   "In diesem Abschnitt stehen keine Griffe.": "This section has no chord diagrams.",
   "Öffne am PC einen Song.": "Open a song on the computer.",
+  "Fernbedienung quer: Drehst du das Handy, füllen die zwei Knöpfe je eine Bildschirmhälfte. Bei „Griffe“ stehen die Griffe links und die Knöpfe rechts.": "Remote control in landscape: turn your phone and the two buttons each fill half the screen. With “Chords”, the diagrams are on the left and the buttons on the right.",
 };
