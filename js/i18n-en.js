@@ -2143,4 +2143,5 @@ export default {
   "Controller-Design (Test): „Handy als Fernbedienung“ steht jetzt in den Einstellungen unter Daten (bei Sync). Im ···-Menü der Startseite sind die beiden Backup-Punkte zu einem „Backup …“ zusammengefasst. Der Songtitel steht oben immer linksbündig, am PC zeigt die Maus über dem Titel Angaben und Schlagworte. Die Griffe stehen ohne Kasten frei auf der Seite.": "Controller design (test): “Phone as remote” is now in Settings under Data (next to Sync). In the ··· menu on the start page, the two backup items are combined into one “Backup …”. The song title at the top is always left-aligned, and on the PC hovering over the title shows details and tags. Chord grips sit freely on the page without a box.",
   "Backup …": "Backup …",
   "Backup": "Backup",
+  "Controller-Design (Test): Die Griffe stehen nur ohne Kasten, wenn der Songtext an ist. Ohne Songtext haben sie wieder ihren Kasten.": "Controller design (test): chord grips lose their box only while lyrics are shown. Without lyrics the box is back.",
 };
