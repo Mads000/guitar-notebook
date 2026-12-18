@@ -2134,4 +2134,5 @@ export default {
   "Display an": "Display on",
   "Als Version": "As version",
   "Controller-Design (Test) kompakter und weicher: Die Leiste unten im Song ist weg, „Mehr“ sitzt oben und zeigt alles auf einen Blick ohne Scrollen. Beim Bearbeiten sind die Schlagworte raus, die Notizen stehen in einer eigenen Kachel. Knöpfe oben und alle Menüs sind kompakter und passen mit weichen Ecken zur Schrift. Das Testdesign gibt es jetzt auch am PC.": "Controller design (test), more compact and softer: the bar at the bottom of a song is gone, “More” sits at the top and shows everything at a glance without scrolling. When editing, tags are gone and notes have their own tile. Top buttons and all menus are more compact, with soft corners that match the font. The test design now works on the PC too.",
+  "Controller-Design (Test): Versionen (z. B. Original / Capo 3) stehen jetzt als ruhige Umschalt-Leiste wie Alle/Favoriten, der ···-Knopf auf der Startseite ist kleiner.": "Controller design (test): versions (e.g. Original / Capo 3) now appear as a calm toggle bar like All/Favorites, and the ··· button on the start page is smaller.",
 };

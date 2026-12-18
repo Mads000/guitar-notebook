@@ -185,3 +185,9 @@
 .pad-more .pad-tile.pad-act .pad-tile-label { hyphens: manual; font-size: 11.5px; letter-spacing: -0.01em; }
 .pad-more .pad-tile.pad-mini .pad-tile-label { font-size: 24px; }
 :root[data-pad] .pad-song:not(.viewing) .song-extras { display: none; }
+/* 1.59.75: Versionen als ruhige Umschalt-Leiste (wie Alle/Favoriten), ··· auf der Startseite klein und ohne Rahmen */
+:root[data-pad][data-design] .pad-song .ver-row { display: flex; width: fit-content !important; max-width: 100%; gap: 2px; padding: 3px; border-radius: var(--pad-r-s); background: var(--surface-2); overflow-x: auto; scrollbar-width: none; }
+:root[data-pad][data-design] .pad-song .ver-row .pill { height: 30px; min-height: 30px; padding: 0 12px; border: 0; border-radius: 8px; background: none; box-shadow: none; color: var(--text-2); font-weight: 600; font-size: 14px; }
+:root[data-pad][data-design] .pad-song .ver-row .pill.on { background: var(--surface); color: var(--text); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+:root[data-pad][data-design] .pad-song .ver-row .sel-indicator { display: none; }
+:root[data-pad][data-design] .lib-nav .nav-right .glass-btn:not(:first-child):not(.text) { width: 32px; height: 32px; min-height: 32px; border: 0; background: none; color: var(--text); }
