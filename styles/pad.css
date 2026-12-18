@@ -1,78 +1,55 @@
 /* Plekto © 2026 Mads (github.com/Mads000). Alle Rechte vorbehalten, siehe LICENSE. */
-/* Controller-Design (Test), Logik in js/pad.js. Wie die Fernbedienung: große Flächen, 8 px Ecken, feiner Rand,
-   Hauptknopf schwarz (Akzent). Gilt nur, wenn :root[data-pad] gesetzt ist bzw. für .pad-* Elemente. */
-:root { --pad-gap: 10px; --pad-dock-h: 124px; }
+/* Controller-Design (Test), Logik in js/pad.js. Kachel-Look der Fernbedienung, passend zur Schrift (Bricolage):
+   weiche 14-px-Ecken, feiner Rand, Beschriftungen in der Überschriften-Schrift, kompakt (alles ohne Scrollen sichtbar).
+   Gilt nur mit :root[data-pad] bzw. für .pad-* Elemente. */
+:root { --pad-gap: 8px; --pad-r: 14px; --pad-r-s: 10px; }
 
-/* ---------- Bausteine (Mehr, Schnell-Editor) ---------- */
-.pad-round { width: 46px; height: 46px; border-radius: 50%; border: 1px solid var(--card-line); background: var(--surface);
-  color: var(--text); display: grid; place-items: center; padding: 0; }
-.pad-round.small { width: 38px; height: 38px; }
-.pad-tile:active, .pad-big:active, .pad-cta:active, .pad-key:active, .pad-chip:active { transform: scale(0.97); }
-.pad-hint { color: var(--text-2); font-size: var(--fs-s, 14px); margin: 6px 2px; }
+/* ---------- Bausteine ---------- */
 .pad-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: var(--pad-gap); }
-.pad-tile { display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-end; gap: 2px; min-height: 104px; padding: 14px;
-  text-align: left; border: 1px solid var(--card-line); border-radius: 8px; background: var(--surface); color: var(--text); font: inherit;
+.pad-tiles.pad-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.pad-tile { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; min-height: 64px; padding: 10px 12px; min-width: 0;
+  text-align: left; border: 1px solid var(--card-line); border-radius: var(--pad-r); background: var(--surface); color: var(--text); font: inherit;
   touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: transform .08s; }
-.pad-tile > .icon { margin-bottom: auto; width: 26px; height: 26px; }
-.pad-tile-label { font-size: 18px; font-weight: 700; }
-.pad-tile-sub { font-size: 13px; color: var(--text-2); }
-.pad-tile.pad-wide { grid-column: 1 / -1; min-height: 76px; }
+.pad-tile:active, .pad-key:active, .pad-chip:active, .pad-cta:active { transform: scale(0.97); }
+.pad-tile > .icon { width: 20px; height: 20px; margin-bottom: 2px; }
+.pad-tile-label { font-family: var(--font-head); font-size: 15px; font-weight: 700; line-height: 1.15; }
+.pad-tile-sub { font-size: 12px; color: var(--text-2); line-height: 1.2; }
+.pad-tile.pad-wide { grid-column: 1 / -1; }
 .pad-tile.on { background: var(--accent); border-color: var(--accent); color: var(--bg); }
 .pad-tile.on .pad-tile-sub { color: inherit; opacity: .75; }
-.pad-dock { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; display: flex; flex-direction: column; gap: 8px;
-  padding: 8px 14px calc(env(safe-area-inset-bottom) + 8px); }
-.pad-cta { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 60px; border: 0; border-radius: 12px;
-  background: var(--accent); color: var(--bg); font: inherit; font-size: 18px; font-weight: 700; touch-action: manipulation; transition: transform .08s; }
-
-/* ---------- Song: Steuerleiste unten ---------- */
-.pad-song:not(.viewing) .pad-song-dock { display: none; }
-:root[data-pad] .pad-song.viewing main.editor { padding-bottom: calc(var(--pad-dock-h) + env(safe-area-inset-bottom) + 20px); }
-:root[data-pad] .pad-song .tab-player { bottom: calc(var(--pad-dock-h) + env(safe-area-inset-bottom) + 8px) !important; }
-.pad-song-dock { background: var(--bg); border-top: 1px solid var(--line); padding-top: 10px; }
-.pad-pads { display: grid; grid-template-columns: 52px 1fr 1fr 52px; gap: 8px; }
-.pad-big { display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 8px; min-height: 56px;
-  border: 1px solid var(--card-line); border-radius: 8px; background: var(--surface); color: var(--text); font: inherit;
-  touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: transform .08s; user-select: none; -webkit-user-select: none; }
-.pad-big-label { font-size: 19px; font-weight: 700; }
-.pad-big-sub { font-size: 12px; opacity: .7; }
-.pad-primary { background: var(--accent) !important; border-color: var(--accent) !important; color: var(--bg) !important; }
-.pad-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-.pad-small { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 38px; border: 1px solid var(--card-line); border-radius: 12px;
-  background: var(--surface); color: var(--text); font: inherit; font-size: 14px; font-weight: 600; touch-action: manipulation; }
-/* Handy quer: alles in einer schmalen Reihe, damit der Song Platz behält */
-@media (orientation: landscape) and (max-height: 600px) {
-  :root { --pad-dock-h: 64px; }
-  .pad-song-dock { flex-direction: row; padding: 6px calc(env(safe-area-inset-right) + 10px) calc(env(safe-area-inset-bottom) + 6px) calc(env(safe-area-inset-left) + 10px); }
-  .pad-pads { flex: 2; }
-  .pad-row { flex: 1.4; }
-  .pad-big { min-height: 50px; flex-direction: row; gap: 8px; }
-  .pad-big-label { font-size: 19px; }
-  .pad-small { min-height: 50px; flex-direction: column; gap: 0; font-size: 12px; }
-  :root[data-pad] .pad-song.viewing .cols-fixed, :root[data-pad] .pad-song.viewing main.editor { padding-bottom: calc(var(--pad-dock-h) + env(safe-area-inset-bottom) + 6px); }
-}
-
-/* ---------- Sheets: Einstellungen, Mehr, Schnell-Editor ---------- */
-.pad-sheet .seg { min-height: 52px; }
-.pad-sheet .seg-btn { font-size: 16px; min-height: 46px; }
-.pad-settings, .pad-editor { display: flex; flex-direction: column; gap: var(--pad-gap); padding: 4px 16px 24px; }
-.pad-label { font-family: var(--mono); font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .1em; color: var(--text-2); margin: 10px 2px -2px; }
-.pad-switch { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border: 1px solid var(--card-line); border-radius: 8px; background: var(--surface); margin-top: 6px; }
-.pad-switch > span { flex: 1; display: flex; flex-direction: column; }
-.pad-switch small { color: var(--text-2); font-size: 13px; }
-.pad-more { padding: 4px 16px 20px; }
-.pad-tile.pad-sq { min-height: 74px; justify-content: center; align-items: center; text-align: center; }
-.pad-tile.pad-sq > .icon { margin: 0 0 2px; }
-.pad-tile.pad-mini .pad-tile-label { font-size: 28px; line-height: 1; }
-.pad-rec .pad-tile-label::before { content: ""; display: inline-block; width: .55em; height: .55em; border-radius: 50%; background: #e5484d; margin-right: 8px; vertical-align: .05em; }
+.pad-tile.pad-sq { align-items: center; text-align: center; min-height: 66px; padding: 8px 4px; }
+.pad-tile.pad-sq .pad-tile-label { font-size: 13px; overflow-wrap: anywhere; hyphens: auto; }
+.pad-tile.pad-sq .pad-tile-sub { font-size: 11px; }
+.pad-tile.pad-mini .pad-tile-label { font-size: 24px; line-height: 1; font-family: inherit; }
 .pad-tile.pad-rec.on { background: #e5484d; border-color: #e5484d; color: #fff; }
-.pad-tile.pad-rec.on .pad-tile-label::before { background: #fff; }
-@media (orientation: landscape) and (max-height: 600px) { .pad-more { grid-template-columns: repeat(4, 1fr); } .pad-tile.pad-sq { min-height: 64px; } }
-
-/* Schnell-Editor */
-.pad-input { font: inherit; font-size: 17px; padding: 14px 16px; border-radius: 12px; border: 1px solid var(--card-line); background: var(--surface); color: var(--text); width: 100%; box-sizing: border-box; }
+.pad-tile.danger { color: #e5484d; }
+.pad-label { font-family: var(--font-head); font-size: 15px; font-weight: 700; color: var(--text); margin: 6px 2px -2px; }
+.pad-hint { color: var(--text-2); font-size: var(--fs-s, 14px); margin: 4px 2px; }
+.pad-round { width: 38px; height: 38px; border-radius: var(--pad-r-s); border: 1px solid var(--card-line); background: var(--surface); color: var(--text); display: grid; place-items: center; padding: 0; flex: none; }
+.pad-cta { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; border: 0; border-radius: var(--pad-r);
+  background: var(--accent); color: var(--bg); font-family: var(--font-head); font-size: 17px; font-weight: 700; }
+.pad-primary { background: var(--accent) !important; border-color: var(--accent) !important; color: var(--bg) !important; }
+.pad-input { font: inherit; font-size: 17px; padding: 12px 14px; border-radius: var(--pad-r); border: 1px solid var(--card-line); background: var(--surface); color: var(--text); width: 100%; box-sizing: border-box; }
 .pad-input-title { font-family: var(--font-head); font-size: 24px; font-weight: 700; }
-.pad-secs { display: flex; flex-direction: column; gap: var(--pad-gap); margin-top: 6px; }
-.pad-sec { --k: var(--text-2); border: 1px solid var(--card-line); border-radius: 8px; background: var(--surface); padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 10px; }
+.pad-sheet .seg { min-height: 46px; border-radius: var(--pad-r-s); }
+
+/* ---------- „Mehr“ im Song: alles auf einen Blick ---------- */
+.pad-more { display: flex; flex-direction: column; gap: var(--pad-gap); padding: 0 14px calc(env(safe-area-inset-bottom) + 14px); }
+.pad-more .pad-label:first-child { margin-top: 0; }
+
+/* ---------- Bearbeiten: Kopf ---------- */
+.pad-head-ed { display: flex; flex-direction: column; gap: var(--pad-gap); margin-bottom: var(--pad-gap); }
+.pad-details { position: relative; padding: 10px 40px 10px 14px; }
+.pad-details .pad-tile-label { font-size: 16px; line-height: 1.3; }
+.pad-details .pad-chev { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); color: var(--text-2); }
+.pad-note-tile { justify-content: flex-start; cursor: text; }
+.pad-note-tile .pad-tile-sub { display: inline-flex; align-items: center; gap: 4px; }
+.pad-notes { width: 100%; border: 0; background: none; padding: 0; margin: 0; font: inherit; font-size: 14px; color: var(--text); resize: none; outline: none; min-height: 36px; }
+.pad-head-ed .pad-act { justify-content: center; }
+
+/* ---------- Bearbeiten: Abschnitte ---------- */
+.pad-secs { display: flex; flex-direction: column; gap: var(--pad-gap); }
+.pad-sec { --k: var(--text-2); border: 1px solid var(--card-line); border-radius: var(--pad-r); background: var(--surface); padding: 8px 12px 12px; display: flex; flex-direction: column; gap: 8px; }
 .pad-sec[data-kind="verse"] { --k: var(--k-verse, var(--sec-verse)); }
 .pad-sec[data-kind="chorus"] { --k: var(--k-chorus, var(--sec-chorus)); }
 .pad-sec[data-kind="intro"] { --k: var(--k-intro, var(--sec-intro)); }
@@ -80,176 +57,131 @@
 .pad-sec[data-kind="bridge"] { --k: var(--sec-bridge, var(--text-2)); }
 .pad-sec[data-kind="pre"] { --k: var(--sec-pre, var(--text-2)); }
 .pad-sec[data-kind="solo"] { --k: var(--sec-solo, var(--text-2)); }
+.pad-sec.collapsed > :not(.pad-sec-head) { display: none; }
+.pad-sec.collapsed .pad-sec-name::after { content: " ▸"; color: var(--text-2); }
 .pad-sec-head { display: flex; align-items: center; gap: 8px; }
-.pad-sec-name { flex: 1; text-align: left; border: 0; background: none; padding: 6px 0; font-family: var(--mono); font-weight: 700; font-size: 15px;
-  text-transform: uppercase; letter-spacing: .08em; color: var(--k); }
-.pad-sec-name::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--k); margin-right: 8px; vertical-align: .1em; }
-.pad-rep { min-width: 46px; height: 38px; border-radius: 19px; border: 1px solid var(--card-line); background: var(--surface-2); color: var(--text-2);
-  font-family: var(--mono); font-weight: 700; font-size: 15px; }
+.pad-sec-name { flex: 1; text-align: left; border: 0; background: none; padding: 4px 0; font-family: var(--font-head); font-weight: 700; font-size: 17px; color: var(--k); }
+.pad-sec-name::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--k); margin-right: 8px; vertical-align: .12em; }
+.pad-blk { display: flex; flex-direction: column; gap: 8px; }
+.pad-blk + .pad-blk { border-top: 1px solid var(--line); padding-top: 10px; }
+.pad-blk-name { font-family: var(--font-head); font-size: 13px; font-weight: 700; color: var(--text-2); }
+.pad-blk-row { display: flex; gap: 8px; align-items: center; }
+.pad-blk-row .pad-play { flex: 1; min-width: 0; }
+.pad-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.pad-chip { min-width: 52px; height: 48px; padding: 0 12px; border-radius: var(--pad-r-s); border: 1px solid var(--card-line); background: var(--surface-2);
+  color: var(--text); font-family: var(--mono); font-weight: 500; letter-spacing: -0.06em; font-size: 19px; display: inline-flex; align-items: center; justify-content: center; gap: 4px; }
+.pad-chip-add { font-family: inherit; letter-spacing: 0; font-size: 14px; font-weight: 600; background: none; border-style: dashed; color: var(--text-2); }
+.pad-play { font-family: var(--mono); font-size: 15px; padding: 9px 12px; border-radius: var(--pad-r-s); border: 1px solid var(--line); background: none; color: var(--text); }
+.pad-rep { min-width: 44px; height: 38px; border-radius: var(--pad-r-s); border: 1px solid var(--card-line); background: var(--surface-2); color: var(--text-2); font-family: var(--mono); font-weight: 700; font-size: 14px; }
 .pad-rep.on { background: var(--surface); color: var(--text); border-color: var(--text); }
-.pad-chips { display: flex; flex-wrap: wrap; gap: 8px; }
-.pad-chip { min-width: 58px; height: 52px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--card-line); background: var(--surface-2);
-  color: var(--text); font-family: var(--mono); font-weight: 500; letter-spacing: -0.06em; font-size: 20px; display: inline-flex; align-items: center; justify-content: center; gap: 4px; }
-.pad-chip-add { font-family: inherit; letter-spacing: 0; font-size: 15px; font-weight: 600; background: none; border-style: dashed; color: var(--text-2); }
-.pad-play { font-family: var(--mono); font-size: 16px; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--line); background: none; color: var(--text); }
-.pad-editor .pad-cta { margin-top: 4px; }
-.pad-full { min-height: 52px; }
+.pad-add-el { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; border: 1px dashed var(--card-line); border-radius: var(--pad-r-s);
+  background: none; color: var(--text-2); font: inherit; font-size: 14px; font-weight: 600; }
+:root[data-pad][data-design] .pad-blk-other .block { margin: 0; }
+:root[data-pad][data-design] .pad-blk-other .block-more { opacity: 1; pointer-events: auto; }
+:root[data-pad][data-design] .pad-blk-other .block-head { display: flex; position: static; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+:root[data-pad][data-design] .pad-blk-other .block-kind { display: inline-flex; align-items: center; gap: 6px; font-family: var(--font-head); font-size: 13px; font-weight: 700; color: var(--text-2); }
 
 /* Akkord-Tastatur */
-.pad-cp { display: flex; flex-direction: column; gap: 10px; padding: 0 14px calc(env(safe-area-inset-bottom) + 14px); }
-.pad-cp-top { display: flex; gap: 10px; align-items: stretch; min-height: 96px; }
-.pad-cp-show { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-content: flex-start; gap: 6px; max-height: 120px; overflow-y: auto;
-  padding: 10px; border: 1px solid var(--card-line); border-radius: 8px; background: var(--surface); }
-.pad-cp-show .pad-chip { height: 40px; min-width: 44px; font-size: 17px; }
+.pad-cp { display: flex; flex-direction: column; gap: 8px; padding: 0 14px calc(env(safe-area-inset-bottom) + 14px); }
+.pad-cp-top { display: flex; gap: 10px; align-items: stretch; min-height: 90px; }
+.pad-cp-show { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-content: flex-start; gap: 6px; max-height: 110px; overflow-y: auto;
+  padding: 8px; border: 1px solid var(--card-line); border-radius: var(--pad-r); background: var(--surface); }
+.pad-cp-show .pad-chip { height: 38px; min-width: 42px; font-size: 16px; }
 .pad-cp-show .pad-chip.last { background: var(--accent); color: var(--bg); border-color: var(--accent); }
-.pad-cp-grip { width: 84px; flex: none; display: grid; place-items: center; color: var(--text); }
+.pad-cp-grip { width: 80px; flex: none; display: grid; place-items: center; color: var(--text); }
 .pad-cp-grip svg { width: 100%; height: auto; }
 .pad-cp-grip:empty { display: none; }
-.pad-keys { display: grid; gap: 8px; }
+.pad-keys { display: grid; gap: 6px; }
 .pad-roots { grid-template-columns: repeat(4, 1fr); }
 .pad-quals { grid-template-columns: repeat(5, 1fr); }
 .pad-cp-act { grid-template-columns: 1fr 1fr; }
-.pad-key { min-height: 56px; border-radius: 8px; border: 1px solid var(--card-line); background: var(--surface); color: var(--text);
-  font-family: var(--mono); font-weight: 600; font-size: 21px; letter-spacing: -0.04em; touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: transform .08s; }
+.pad-key { min-height: 52px; border-radius: var(--pad-r-s); border: 1px solid var(--card-line); background: var(--surface); color: var(--text);
+  font-family: var(--mono); font-weight: 600; font-size: 20px; letter-spacing: -0.04em; touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: transform .08s; }
 .pad-key.acc { background: var(--surface-2); }
-.pad-key.q { min-height: 46px; font-size: 16px; background: var(--surface-2); }
-.pad-key.wide { font-family: inherit; font-size: 17px; letter-spacing: 0; font-weight: 700; }
+.pad-key.q { min-height: 44px; font-size: 15px; background: var(--surface-2); }
+.pad-key.wide { font-family: var(--font-head); font-size: 17px; letter-spacing: 0; font-weight: 700; }
+.pad-key.span2 { grid-column: 1 / -1; }
 @media (orientation: landscape) and (max-height: 600px) {
   .pad-roots { grid-template-columns: repeat(12, 1fr); }
   .pad-quals { grid-template-columns: repeat(9, 1fr); }
-  .pad-key { min-height: 46px; font-size: 17px; }
-  .pad-cp-top { min-height: 60px; }
+  .pad-key { min-height: 44px; font-size: 16px; }
+  .pad-cp-top { min-height: 56px; }
+  .pad-more .pad-tiles.pad-4 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 }
 
-/* ---------- Durchgehender Look für die normalen Seiten (nur Handy, :root[data-pad]) ----------
-   Alles wird zur Kachel: weiße Fläche, feiner Rand, 8 px Ecken. Umschalter als graue Leiste mit weißem Feld. */
-:root[data-pad][data-design] .library-view .search.glass,
-:root[data-pad][data-design] .set-search, :root[data-pad][data-design] .settings-search { background: var(--surface); border: 1px solid var(--card-line); border-radius: 12px; }
-:root[data-pad][data-design] .library-view .folder-pills.tabs { gap: 4px; padding: 3px; margin-top: 12px; border-radius: 12px; background: var(--surface-2); box-shadow: none; }
-:root[data-pad][data-design] .library-view .folder-pills.tabs .pill,
-:root[data-pad][data-design] .library-view .folder-pills.tabs .pill:not(.on):not(.add) { flex: 1 0 auto; justify-content: center; padding: 8px 10px; border-radius: 9px; font-weight: 600; }
-:root[data-pad][data-design] .library-view .folder-pills.tabs .pill.on { background: var(--surface); color: var(--text); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
-:root[data-pad][data-design] .library-view .folder-pills.tabs .sel-indicator { display: none; }
-:root[data-pad][data-design] .library-view .list { display: flex; flex-direction: column; gap: 8px; }
-:root[data-pad][data-design] .library-view .list .row { border: 0; }
-:root[data-pad][data-design] .library-view .list .row-main { padding: 12px 14px; border: 1px solid var(--card-line); border-radius: 8px; background: var(--surface); }
-:root[data-pad][data-design] .library-view .list .row.on .row-main { background: var(--accent); }
-:root[data-pad][data-design] .library-view .list .row-title { font-family: var(--font-head); font-weight: 700; }
-/* Menüs und Einstellungs-Kacheln: Kacheln wie auf der Fernbedienung */
-:root[data-pad][data-design] .as-tile { height: 68px; background: var(--surface); border: 1px solid var(--card-line); border-radius: 8px; font-size: 12px; }
-:root[data-pad][data-design] .as-tile .icon { width: 22px; height: 22px; }
-:root[data-pad][data-design] .seg { border-radius: 12px; }
-:root[data-pad][data-design] .seg-btn { border-radius: 9px; font-weight: 600; }
-:root[data-pad][data-design] .library-view .banner + .list, :root[data-pad][data-design] .library-view .list { margin-top: 8px; }
-
-/* Editor im Controller-Design (js/pad.js → padSections) */
-.pad-sec.collapsed > :not(.pad-sec-head) { display: none; }
-.pad-sec.collapsed .pad-sec-name::after { content: " ▸"; color: var(--text-2); }
-.pad-blk { display: flex; flex-direction: column; gap: 8px; }
-.pad-blk + .pad-blk { border-top: 1px solid var(--line); padding-top: 10px; }
-.pad-blk-name { font-family: var(--mono); font-size: 12px; font-weight: 600; color: var(--text-2); text-transform: uppercase; letter-spacing: .08em; }
-.pad-blk-row { display: flex; gap: 8px; align-items: center; }
-.pad-blk-row .pad-play { flex: 1; min-width: 0; }
-.pad-blk-other .block { margin: 0; }
-.pad-add-el { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; border: 1px dashed var(--card-line); border-radius: 8px;
-  background: none; color: var(--text-2); font: inherit; font-size: 15px; font-weight: 600; }
-.pad-key.span2 { grid-column: 1 / -1; }
-/* Kopf, Griffe und „+ Abschnitt“ des normalen Editors im selben Look */
-:root[data-pad][data-design] .pad-song:not(.viewing) .song-head .song-title { font-size: 28px; }
-:root[data-pad][data-design] .pad-song:not(.viewing) .add-sec-btn { min-height: 56px; width: 100%; justify-content: center; border-radius: 12px; background: var(--accent); color: var(--bg); font-weight: 700; font-size: 17px; border: 0; }
-:root[data-pad][data-design] .pad-song:not(.viewing) .add-section { display: flex; gap: 8px; align-items: center; margin-top: 12px; }
-:root[data-pad][data-design] .pad-song:not(.viewing) .add-section .add-sec-btn { flex: 1; }
-:root[data-pad][data-design] .pad-song:not(.viewing) .add-section .add-media { width: 56px; height: 56px; border-radius: 12px; background: var(--surface); border: 1px solid var(--card-line); }
-:root[data-pad][data-design] .pad-song:not(.viewing) .meta-chip, :root[data-pad][data-design] .pad-song:not(.viewing) .pill { min-height: 34px; border-radius: 8px; }
-/* Tabs, Notizen, Anschlag: Name und ··· immer sichtbar, kein Suchen nach verstecktem Menü */
-:root[data-pad][data-design] .pad-blk-other .block-more { opacity: 1; pointer-events: auto; }
-:root[data-pad][data-design] .pad-blk-other .block-head { display: flex; align-items: center; justify-content: space-between; }
-:root[data-pad][data-design] .pad-blk-other .block-kind { font-family: var(--mono); font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; color: var(--text-2); }
-:root[data-pad][data-design] .pad-blk-other .block-kind { display: inline-flex; align-items: center; gap: 6px; }
-
-/* ---------- Feinschliff 1.59.72 ---------- */
-/* Steuerleiste: Abschnitt-Leiste fest oben in der Leiste (nicht schwebend), darunter ‹ Akkorde Text ··· */
-.pad-sqbtn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border: 1px solid var(--card-line); border-radius: 8px;
-  background: var(--surface); color: var(--text); font: inherit; font-size: 11px; font-weight: 600; touch-action: manipulation; }
-.pad-sqbtn:active { transform: scale(0.95); }
-:root[data-pad][data-design] .pad-song-dock .sec-jump { position: static; inset: auto; transform: none; width: auto; max-width: none; height: 44px; min-height: 0; margin: 0;
-  padding: 3px; gap: 3px; border-radius: 12px; background: var(--surface-2); box-shadow: none; border: 0; animation: none; opacity: 1; }
-:root[data-pad][data-design] .pad-song-dock .sec-jump .sj-btn { width: 36px; height: 38px; border-radius: 9px; }
-:root[data-pad][data-design] .pad-song-dock .sj-chip { height: 38px; border-radius: 9px; }
-:root[data-pad] .pad-song.viewing:not(.has-jump) { --pad-dock-h: 76px; }
-:root[data-pad] .pad-song.viewing .song-nav .nav-more { display: none; }
-@media (orientation: landscape) and (max-height: 600px) {
-  :root[data-pad] .pad-song { --pad-dock-h: 58px; }
-  .pad-song-dock { flex-direction: row; align-items: stretch; }
-  :root[data-pad][data-design] .pad-song-dock .sec-jump { flex: 1.3; height: 46px; }
-  .pad-song-dock .pad-pads { flex: 1; grid-template-columns: 46px 1fr 1fr 46px; }
-  .pad-sqbtn > span:not(.icon) { display: none; }
+/* ---------- Durchgehender Look für die normalen Seiten (:root[data-pad]) ---------- */
+/* Knöpfe oben (Startseite und Song): Kacheln mit weichen Ecken statt runder Glasknöpfe, alle gleich hoch */
+:root[data-pad][data-design] :is(.lib-nav, .song-nav) .glass-btn,
+:root[data-pad][data-design] .song-nav .nav-pill { height: 40px; min-height: 40px; border-radius: var(--pad-r-s); box-shadow: none; }
+:root[data-pad][data-design] :is(.lib-nav, .song-nav) .glass-btn:not(.bold):not(.new-song),
+:root[data-pad][data-design] .song-nav .nav-pill { background: var(--surface); border: 1px solid var(--card-line); color: var(--text); }
+:root[data-pad][data-design] :is(.lib-nav, .song-nav) .glass-btn:not(.text):not(.nav-edit) { width: 40px; }
+:root[data-pad][data-design] .song-nav .nav-pill { gap: 0; overflow: hidden; }
+:root[data-pad][data-design] .song-nav .nav-pill .glass-btn { border: 0; height: 38px; min-height: 38px; border-radius: 0; background: none; }
+:root[data-pad][data-design] .song-nav .nav-pill .glass-btn + .glass-btn { border-left: 1px solid var(--line); }
+:root[data-pad][data-design] .song-nav :is(.glass-btn.text, .nav-edit) { padding: 0 14px; font-family: var(--font-head); font-weight: 700; }
+:root[data-pad][data-design] .song-nav .glass-btn.bold { border: 0; }
+/* Plus auf der Startseite: schwarze Kachel statt runder Knopf */
+:root[data-pad][data-design] .lib-nav .nav-right .glass-btn:first-child { background: var(--accent); color: var(--bg); border: 0; }
+/* Startseite (Handy): Songs als Karten, Umschalter als graue Leiste */
+@media (max-width: 999px) {
+  :root[data-pad][data-design] .library-view .search.glass { background: var(--surface); border: 1px solid var(--card-line); border-radius: var(--pad-r-s); }
+  :root[data-pad][data-design] .library-view .folder-pills.tabs { gap: 4px; padding: 3px; margin-top: 12px; border-radius: var(--pad-r-s); background: var(--surface-2); box-shadow: none; }
+  :root[data-pad][data-design] .library-view .folder-pills.tabs .pill,
+  :root[data-pad][data-design] .library-view .folder-pills.tabs .pill:not(.on):not(.add) { flex: 1 0 auto; justify-content: center; padding: 8px 10px; border-radius: 8px; font-weight: 600; }
+  :root[data-pad][data-design] .library-view .folder-pills.tabs .pill.on { background: var(--surface); color: var(--text); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+  :root[data-pad][data-design] .library-view .folder-pills.tabs .sel-indicator { display: none; }
+  :root[data-pad][data-design] .library-view .list { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+  :root[data-pad][data-design] .library-view .list .row { border: 0; }
+  :root[data-pad][data-design] .library-view .list .row-main { padding: 12px 14px; border: 1px solid var(--card-line); border-radius: var(--pad-r); background: var(--surface); }
+  :root[data-pad][data-design] .library-view .list .row-title { font-family: var(--font-head); font-weight: 700; }
+  :root[data-pad][data-design] .library-view .list .row.on .row-main { background: var(--surface); border-color: var(--text-2); }
+  :root[data-pad][data-design] .library-view .list .row.on .row-title, :root[data-pad][data-design] .library-view .list .row.on .row-star { color: var(--text); }
+  :root[data-pad][data-design] .library-view .list .row.on .row-col, :root[data-pad][data-design] .library-view .list .row.on .row-sub { color: var(--text-2); }
 }
-/* Kacheln aus dem Song-Menü */
-.pad-more { display: flex; flex-direction: column; gap: var(--pad-gap); padding: 0 16px 20px; }
-.pad-more .pad-label:empty { display: none; }
-.pad-tile.pad-act { min-height: 70px; justify-content: center; }
-.pad-tile.pad-act > .icon { margin: 0 0 4px; width: 22px; height: 22px; }
-.pad-tile.pad-act .pad-tile-label { font-size: 15px; line-height: 1.2; }
-.pad-tile.danger { color: #e5484d; }
-/* Startseite: zuletzt geöffneter Song nicht schwarz */
-:root[data-pad][data-design] .library-view .list .row.on .row-main { background: var(--surface); border-color: var(--text-2); }
-:root[data-pad][data-design] .library-view .list .row.on .row-title, :root[data-pad][data-design] .library-view .list .row.on .row-star { color: var(--text); }
-:root[data-pad][data-design] .library-view .list .row.on .row-col, :root[data-pad][data-design] .library-view .list .row.on .row-sub { color: var(--text-2); }
-/* Alle Menüs als Kacheln, wie das „Mehr“ im Song */
-:root[data-pad][data-design] .action-sheet.s-menu .as-group { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 0 14px 14px; align-content: start; }
-:root[data-pad][data-design] .action-sheet.s-menu .as-group > :is(.as-grip, .as-head, .as-tiles, .as-section) { grid-column: 1 / -1; }
-:root[data-pad][data-design] .action-sheet.s-menu .as-section { font-family: var(--mono); font-size: 12px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--text-2); padding: 8px 2px 0; margin: 0; border: 0; }
-:root[data-pad][data-design] .action-sheet.s-menu .as-section.gap { padding: 0; height: 2px; }
-:root[data-pad][data-design] .action-sheet.s-menu .as-group > .as-btn { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 4px; min-height: 70px; height: auto;
-  padding: 10px 12px; margin: 0; text-align: left; border: 1px solid var(--card-line); border-radius: 8px; background: var(--surface); }
+/* Menüs: oben kleine Kacheln, darunter kompakte Zeilen über die volle Breite (eine Spalte, kein Scrollen) */
+:root[data-pad][data-design] .action-sheet.s-menu .as-group { padding-bottom: 10px; }
+:root[data-pad][data-design] .action-sheet.s-menu .as-tiles { padding: 8px 14px 4px; gap: 6px; }
+:root[data-pad][data-design] .as-tile { height: 60px; background: var(--surface); border: 1px solid var(--card-line); border-radius: var(--pad-r-s); font-size: 12px; }
+:root[data-pad][data-design] .action-sheet.s-menu .as-section { font-family: var(--font-head); font-size: 14px; font-weight: 700; letter-spacing: 0; text-transform: none; color: var(--text); padding: 10px 16px 2px; margin: 0; border: 0; }
+:root[data-pad][data-design] .action-sheet.s-menu .as-section.gap { padding: 0; height: 6px; }
+:root[data-pad][data-design] .action-sheet.s-menu .as-group > .as-btn { min-height: 44px; height: 44px; margin: 6px 14px 0; width: calc(100% - 28px); padding: 0 12px;
+  border: 1px solid var(--card-line); border-radius: var(--pad-r-s); background: var(--surface); }
 :root[data-pad][data-design] .action-sheet.s-menu .as-group > .as-btn::after, :root[data-pad][data-design] .action-sheet.s-menu .as-group > .as-btn::before { display: none; }
-:root[data-pad][data-design] .action-sheet.s-menu .as-group > .as-btn .as-label { font-size: 15px; font-weight: 600; line-height: 1.2; white-space: normal; }
-:root[data-pad][data-design] .action-sheet.s-menu .as-group > .as-btn .as-more { display: none; }
-:root[data-pad][data-design] .action-sheet.s-menu .as-group > .as-btn .as-icon { margin: 0; }
-/* Einstellungen: Seiten als Kacheln wie im „Mehr“ */
+:root[data-pad][data-design] .action-sheet.s-menu .as-group > .as-btn .as-label { font-size: 15px; }
+:root[data-pad][data-design] .action-sheet.s-menu .as-cancel { border-radius: var(--pad-r); }
+/* Einstellungen (Handy): Hauptseite als Kacheln, Unterseiten mit einer Kachel je Zeile */
+:root[data-pad][data-design] .set-tile { height: 66px; border-color: var(--card-line); border-radius: var(--pad-r-s); }
 :root[data-pad][data-design] .set-group > .form-group { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; background: none; border: 0; box-shadow: none; padding: 0; overflow: visible; }
-:root[data-pad][data-design] .set-group > .form-group > .settings-nav { display: grid; grid-template-columns: 1fr; justify-items: start; align-content: center; gap: 2px; min-height: 84px; padding: 12px;
-  text-align: left; border: 1px solid var(--card-line); border-radius: 8px; background: var(--surface); }
+:root[data-pad][data-design] .set-group > .form-group > .settings-nav { display: grid; grid-template-columns: 1fr; justify-items: start; align-content: center; gap: 2px; min-height: 76px; height: auto; max-height: none;
+  padding: 10px 12px; min-width: 0; overflow: hidden; text-align: left; border: 1px solid var(--card-line); border-radius: var(--pad-r); background: var(--surface); }
 :root[data-pad][data-design] .set-group > .form-group > .settings-nav::before, :root[data-pad][data-design] .set-group > .form-group > .settings-nav::after { display: none; }
 :root[data-pad][data-design] .set-group > .form-group > .settings-nav .chev { display: none; }
-:root[data-pad][data-design] .set-group > .form-group > .settings-nav .set-title { font-weight: 700; font-size: 15px; }
+:root[data-pad][data-design] .set-group > .form-group > .settings-nav .set-title { font-family: var(--font-head); font-weight: 700; font-size: 15px; white-space: normal; line-height: 1.2; max-width: 100%; }
 :root[data-pad][data-design] .set-group > .form-group > .settings-nav .nav-sub { font-size: 12px; margin: 0; text-align: left; }
-:root[data-pad][data-design] .set-tile { height: 74px; border-color: var(--card-line); }
-/* Bearbeiten: aufgeräumter Kopf */
-.pad-head-ed { display: flex; flex-direction: column; gap: var(--pad-gap); margin-bottom: var(--pad-gap); }
-.pad-details { position: relative; min-height: 0; padding: 12px 40px 12px 14px; gap: 2px; justify-content: center; }
-.pad-details .pad-tile-label { font-size: 16px; line-height: 1.3; }
-.pad-details .pad-chev { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); color: var(--text-2); }
-.pad-notes { font-size: 15px; resize: none; min-height: 0; }
-.pad-head-ed .pad-tile.pad-act { align-items: flex-start; text-align: left; }
-.pad-head-ed .pad-tile-sub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
-:root[data-pad][data-design] .pad-blk-other .block-head { position: static; margin-bottom: 6px; }
-.pad-song-dock .pad-big { flex-direction: column; gap: 0; min-height: 54px; }
-.pad-song-dock .pad-big-label { font-size: 18px; line-height: 1.1; }
-.pad-song-dock .pad-big-sub { font-size: 11px; }
-:root[data-pad][data-design] .set-group > .form-group > .settings-nav .set-title { white-space: normal; line-height: 1.2; min-width: 0; max-width: 100%; }
-:root[data-pad][data-design] .set-group > .form-group > .settings-nav { min-width: 0; overflow: hidden; height: auto; max-height: none; }
-
-/* ---------- 1.59.73: überall Kacheln ---------- */
-/* Sprung-Leiste: jeder Abschnitt eine kleine Kachel, der aktuelle schwarz (wie Akkorde-Knopf) */
-:root[data-pad][data-design] .pad-song-dock .sec-jump { background: none; padding: 0; gap: 6px; height: 44px; }
-:root[data-pad][data-design] .pad-song-dock .sj-chips { gap: 6px; min-height: 0; height: 44px; }
-:root[data-pad][data-design] .pad-song-dock .sj-chip, :root[data-pad][data-design] .pad-song-dock .sj-chips.short .sj-chip { height: 44px; border-radius: 8px; border: 1px solid var(--card-line); background: var(--surface); padding: 0 6px; font-family: var(--mono); font-size: 12px; font-weight: 600; letter-spacing: .02em; }
-:root[data-pad][data-design] .pad-song-dock .sj-chips .sel-indicator { background: var(--accent); border-radius: 8px; box-shadow: none; }
-:root[data-pad][data-design] .pad-song-dock .sj-chips .sj-chip.on, :root[data-pad][data-design] .pad-song-dock .sj-chips:not(.has-sel) .sj-chip.on { color: var(--bg); background: var(--accent); border-color: var(--accent); }
-:root[data-pad][data-design] .pad-song-dock .sj-chips.has-sel .sj-chip.on { background: transparent; }
-:root[data-pad][data-design] .pad-song-dock .sec-jump .sj-btn { width: 44px; height: 44px; border-radius: 8px; border: 1px solid var(--card-line); background: var(--surface); }
-/* Einstellungen-Unterseiten: jede Zeile eine eigene Kachel */
 :root[data-pad][data-design] .sheet .form-group:not(.look-card):not(.set-nav) { background: none; border: 0; box-shadow: none; overflow: visible; display: flex; flex-direction: column; gap: 8px; }
-:root[data-pad][data-design] .sheet .form-group:not(.look-card):not(.set-nav) > :is(.form-row, button, label, a) { border: 1px solid var(--card-line); border-radius: 8px; background: var(--surface); min-height: 56px; }
-:root[data-pad][data-design] .sheet .form-group:not(.look-card):not(.set-nav) > :is(.form-row, button, label, a)::before, :root[data-pad][data-design] .sheet .form-group:not(.look-card):not(.set-nav) > :is(.form-row, button, label, a)::after { display: none; }
-:root[data-pad][data-design] .sheet .form-group.look-card { border: 1px solid var(--card-line); border-radius: 8px; box-shadow: none; }
-:root[data-pad][data-design] .sheet .form-label { font-family: var(--mono); font-size: 12px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--text-2); }
-/* Spielansicht: Abschnitte, Griffe und Angaben als Kacheln mit feinem Rand */
-:root[data-pad][data-design] .pad-song.viewing .song-view .sv-sec, :root[data-pad][data-design] .pad-song.viewing .sv-chords-wrap { border: 1px solid var(--card-line); border-radius: 8px; box-shadow: none; }
+:root[data-pad][data-design] .sheet .form-group:not(.look-card):not(.set-nav) > :is(.form-row, button, label, a) { border: 1px solid var(--card-line); border-radius: var(--pad-r); background: var(--surface); min-height: 52px; }
+:root[data-pad][data-design] .sheet .form-group:not(.look-card):not(.set-nav) > :is(.form-row, button, label, a)::before,
+:root[data-pad][data-design] .sheet .form-group:not(.look-card):not(.set-nav) > :is(.form-row, button, label, a)::after { display: none; }
+:root[data-pad][data-design] .sheet .form-group.look-card { border: 1px solid var(--card-line); border-radius: var(--pad-r); box-shadow: none; }
+:root[data-pad][data-design] .sheet .form-label { font-family: var(--font-head); font-size: 15px; font-weight: 700; letter-spacing: 0; text-transform: none; color: var(--text); }
+/* Song: keine Leiste unten, Abschnitte und Griffe als Kacheln */
+:root[data-pad] .pad-song.viewing .sec-jump { display: none; }
+:root[data-pad][data-design] .pad-song.viewing .song-view .sv-sec, :root[data-pad][data-design] .pad-song.viewing .sv-chords-wrap { border: 1px solid var(--card-line); border-radius: var(--pad-r); box-shadow: none; }
 :root[data-pad][data-design] .pad-song.viewing .song-view .sv-sec { margin-bottom: 10px; }
-:root[data-pad][data-design] .pad-song .meta-chip, :root[data-pad][data-design] .pad-song.viewing .pill { border: 1px solid var(--card-line); background: var(--surface); border-radius: 8px; }
-:root[data-pad][data-design] .pad-song.viewing .sv-sec .pl-rep { border-radius: 6px; }
-:root[data-pad][data-design] .pad-song .song-nav .glass-btn:not(.nav-grips):not(.bold), :root[data-pad][data-design] .pad-song .song-nav .nav-pill { border: 1px solid var(--card-line); box-shadow: none; }
-:root[data-pad][data-design] .pad-song .song-nav .nav-pill .glass-btn { border: 0; }
+:root[data-pad][data-design] .pad-song .meta-chip, :root[data-pad][data-design] .pad-song .pill { border: 1px solid var(--card-line); background: var(--surface); border-radius: 8px; }
+/* Bearbeiten: „+ Abschnitt“ und Foto/Mikro als Kacheln */
+:root[data-pad][data-design] .pad-song:not(.viewing) .add-section { display: flex; gap: 8px; align-items: center; margin-top: 10px; }
+:root[data-pad][data-design] .pad-song:not(.viewing) .add-sec-btn { flex: 1; min-height: 52px; justify-content: center; border-radius: var(--pad-r); background: var(--accent); color: var(--bg); font-family: var(--font-head); font-weight: 700; font-size: 17px; border: 0; }
+:root[data-pad][data-design] .pad-song:not(.viewing) .add-section .add-media { width: 52px; height: 52px; border-radius: var(--pad-r); background: var(--surface); border: 1px solid var(--card-line); }
+:root[data-pad][data-design] .pad-song :is(.chord-strip-wrap, .chord-strip) { border-radius: var(--pad-r); }
+.pad-tiles.pad-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.pad-tile.pad-sq .pad-tile-label { overflow-wrap: normal; hyphens: auto; }
+.pad-tiles.pad-5 .pad-tile.pad-sq { min-height: 62px; padding: 6px 2px; }
+.pad-tiles.pad-5 .pad-tile.pad-sq .pad-tile-label { font-size: 11.5px; }
+.pad-more .pad-tile.pad-sq .pad-tile-label { font-size: 12.5px; hyphens: manual; }
+.pad-more .pad-tile.pad-act .pad-tile-label { hyphens: auto; }
+.pad-more .pad-tile.pad-act { padding: 6px 2px; }
+.pad-more .pad-tile.pad-act .pad-tile-label { hyphens: manual; font-size: 11.5px; letter-spacing: -0.01em; }
+.pad-more .pad-tile.pad-mini .pad-tile-label { font-size: 24px; }
+:root[data-pad] .pad-song:not(.viewing) .song-extras { display: none; }

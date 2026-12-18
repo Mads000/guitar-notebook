@@ -13,7 +13,7 @@ import { openTabEditor } from './tabeditor.js';
 import { findChord, diagramSVG, openDiagramEditor, songChordList, chordLabels, linkChord, sameGrip, saveUserChord, isChordName } from './chords.js';
 import { exportSongsPDF } from './pdf.js';
 import { songView, byKind, wantsBeside, autoBeside } from './songview.js';
-import { padActive, padSongDock, padSections, padMore, padHead } from './pad.js';
+import { padActive, padSections, padMore, padHead } from './pad.js';
 import { mediaSection, addPhotoMenu, openRecorder, openLiveRecorder, closeLiveRecorder } from './media.js';
 import { openImporter, compressChords } from './importer.js';
 import { setupPlayAids } from './playaids.js';
@@ -174,7 +174,7 @@ export async function showEditor(song, { mount, goHome, setlist = null, sidebar 
   };
   setRemoteTarget(ctl);
   // Controller-Design (Test): große Steuerleiste unten (js/pad.js); der Editor zeichnet dann padSections (in render)
-  if (padActive()) { view.classList.add('pad-song'); const dock = padSongDock({ ctl, more: () => moreMenu() }); dock.prepend(jump); view.append(dock); }
+  if (padActive()) view.classList.add('pad-song');
   const jumpOffset = () => {
     const pin = main.querySelector('.sv-chords-wrap.pinned');
     return nav.offsetHeight + (pin && getComputedStyle(pin).position === 'sticky' ? pin.offsetHeight : 0) + 10;
@@ -370,12 +370,11 @@ export async function showEditor(song, { mount, goHome, setlist = null, sidebar 
       fill(main, songView(shown.song, shown.tabs, { tapScroll: tapNext, media, pinned, onPin: () => setPinned(!pinned), scale, onMissing: changed ? null : addMissingGrip, notice: changed ? shownNotice(shown.song) : null, extra: extras() }));
     } else if (useInspector()) {
       // Der große Titel steht auch hier oben im Inhalt, an derselben Stelle wie in der Ansicht
-      fill(main, h('div', { class: 'insp-head' }, head()), extras(), chordStrip(), editSections(), song.sections.length ? addSectionEl() : quickStart());
+      fill(main, h('div', { class: 'insp-head' }, head()), extras(), chordStrip(), padActive() ? padSectionsEl() : editSections(), song.sections.length ? addSectionEl() : quickStart());
       seenReady = true;
     } else {
-      const pad = padActive() && padSections({ song, save, render, collapsed: (sec) => collapsed.has(sec.id), rename: renameSection, sectionMenu, blockEl, blockMenu, editBlock, addBlock,
-        editingId: () => editing?.id, paste: blockClip ? pasteBlock : null });
-      const top = pad ? [padHead({ song, save, setTitle: (t) => { navTitle.textContent = t; }, details: openDetails, tags: editTags, versions: versions.length,
+      const pad = padActive() && padSectionsEl();
+      const top = pad ? [padHead({ song, save, setTitle: (t) => { navTitle.textContent = t; }, details: openDetails, versions: versions.length,
         versionMenu: () => actionSheet(tr("Versionen"), [...versions.map((v) => ({ label: versionLabel(v), icon: v.id === song.id ? 'check' : 'rows', onClick: () => { if (v.id !== song.id) goVersion(v); } })), { label: tr("Neue Version …"), icon: 'plus', onClick: newVersion }]) })]
         : [head(), extras()];
       fill(main, ...top, chordStrip(), pad || editSections(), song.sections.length ? addSectionEl() : quickStart(), media); seenReady = true;
@@ -386,6 +385,12 @@ export async function showEditor(song, { mount, goHome, setlist = null, sidebar 
     view.scrollTop = st;
     drawJump();
     layoutLyrics();
+  }
+
+  // Controller-Design (Test): einfache Abschnitte (js/pad.js)
+  function padSectionsEl() {
+    return padSections({ song, save, render, collapsed: (sec) => collapsed.has(sec.id), rename: renameSection, sectionMenu, blockEl, blockMenu, editBlock, addBlock,
+      editingId: () => editing?.id, paste: blockClip ? pasteBlock : null });
   }
 
   // Plekto: ein gemeinsamer Container, damit die Abschnitte am PC wie in der Song-Ansicht in zwei Spalten laufen.
@@ -1249,8 +1254,8 @@ export async function showEditor(song, { mount, goHome, setlist = null, sidebar 
     }
   }
   const switchItem = () => (showInst
-    ? { label: tr("Wieder als {0} anzeigen", INSTRUMENTS[inst()].label), icon: 'guitar', onClick: switchInstrument }
-    : { label: inst() === 'ukulele' ? tr("Auf Gitarre umstellen …") : tr("Auf Ukulele umstellen …"), icon: 'guitar', onClick: switchInstrument });
+    ? { label: tr("Wieder als {0} anzeigen", INSTRUMENTS[inst()].label), short: INSTRUMENTS[inst()].label, icon: 'guitar', onClick: switchInstrument }
+    : { label: inst() === 'ukulele' ? tr("Auf Gitarre umstellen …") : tr("Auf Ukulele umstellen …"), short: inst() === 'ukulele' ? tr("Gitarre") : tr("Ukulele"), icon: 'guitar', onClick: switchInstrument });
 
   function moreMenu() {
     const transpose = { label: tr("Transponieren & Vereinfachen …"), icon: 'music', onClick: () => openTransposer(song, render, {
@@ -1259,7 +1264,7 @@ export async function showEditor(song, { mount, goHome, setlist = null, sidebar 
     }) };
     // Musiktheorie als eigene Seite mit Tonart, Instrument und Stimmung des Songs; übernommene Akkordfolgen kommen als
     // neuer Abschnitt in den Song. Wer beim Bearbeiten hinwechselt, landet beim Zurückkommen wieder im Bearbeiten.
-    const theory = { label: tr("Tonart & Musiktheorie …"), icon: 'key', onClick: () => {
+    const theory = { label: tr("Tonart & Musiktheorie …"), short: tr("Theorie"), icon: 'key', onClick: () => {
       try { if (mode === 'edit') sessionStorage.setItem(RESUME_EDIT, song.id); else sessionStorage.removeItem(RESUME_EDIT); } catch { /* egal */ }
       location.hash = '#/theory/' + encodeURIComponent(song.id);
     } };
@@ -1276,15 +1281,15 @@ export async function showEditor(song, { mount, goHome, setlist = null, sidebar 
         { label: tr("Stimmgerät"), ...(s ? { quick: tr("Stimmgerät") } : {}), icon: 'fork', onClick: tuner },
         s ? { ...transpose, quick: tr("Transpo\u00adnieren") } : transpose, // weiches Trennzeichen: bricht in der Kachel sauber um
         { section: tr("Anzeige") },
-        { label: tr("Darstellung & Tonart …"), icon: 'text', onClick: displaySheet },
+        { label: tr("Darstellung & Tonart …"), short: tr("Darstellung"), icon: 'text', onClick: displaySheet },
         // Spielmodus (Test) eingeschaltet: schnell zwischen alter und neuer Ansicht wechseln (nur dieses Gerät)
         { label: song.showLyrics ? tr("Songtext ausblenden") : tr("Songtext einblenden"), icon: 'doc', onClick: () => setLyrics(!song.showLyrics) },
-        { label: tr("Handy als Fernbedienung"), icon: 'sync', onClick: openRemoteHost },
-        { label: wantWake ? tr("Display darf ausgehen") : tr("Display anlassen"), icon: 'sun', onClick: async () => { await setWake(!wantWake); if (wantWake) toast(sx(tr("Das Display bleibt an, solange der Song geöffnet ist."), tr("Display bleibt an"))); } },
+        { label: tr("Handy als Fernbedienung"), short: tr("Fernbedienung"), icon: 'sync', onClick: openRemoteHost },
+        { label: wantWake ? tr("Display darf ausgehen") : tr("Display anlassen"), short: wantWake ? tr("Display aus") : tr("Display an"), icon: 'sun', onClick: async () => { await setWake(!wantWake); if (wantWake) toast(sx(tr("Das Display bleibt an, solange der Song geöffnet ist."), tr("Display bleibt an"))); } },
         { section: tr("Werkzeuge") },
         theory,
         switchItem(),
-        { label: tr("Als Version zu … hinzufügen"), icon: 'rows', onClick: joinAsVersion },
+        { label: tr("Als Version zu … hinzufügen"), short: tr("Als Version"), icon: 'rows', onClick: joinAsVersion },
         { section: ' ' },
         !s && { label: song.favorite ? tr("Aus Favoriten entfernen") : tr("Zu Favoriten"), quick: tr("Favorit"), icon: 'star', onClick: toggleFavorite },
         { label: tr("Teilen …"), quick: tr("Teilen"), icon: 'share', onClick: shareMenu },
@@ -1307,7 +1312,7 @@ export async function showEditor(song, { mount, goHome, setlist = null, sidebar 
       { label: tr("Mit KI überarbeiten …"), icon: 'magic', onClick: async () => { await db.flush(); openAiEdit(song.id, { onDone: () => window.dispatchEvent(new HashChangeEvent('hashchange')) }); } },
       { section: tr("Versionen") },
       { label: tr("Neue Version …"), icon: 'copy', onClick: newVersion },
-      { label: tr("Als Version zu … hinzufügen"), icon: 'rows', onClick: joinAsVersion },
+      { label: tr("Als Version zu … hinzufügen"), short: tr("Als Version"), icon: 'rows', onClick: joinAsVersion },
       versions.length > 1 && { label: tr("Version umbenennen („{0}“) …", versionLabel(song)), icon: 'rename', onClick: renameVersion },
       { section: ' ' },
       { label: versions.length > 1 ? tr("Version „{0}“ löschen", versionLabel(song)) : tr("Song löschen"), icon: 'trash', destructive: true, onClick: async () => {
