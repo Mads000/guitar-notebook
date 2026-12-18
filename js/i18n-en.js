@@ -2147,4 +2147,5 @@ export default {
   "Das Controller-Design ist jetzt das feste Design: Kacheln, kompaktes „Mehr“ und der einfache Editor sind Standard, ohne Testzeit. Das bisherige Design kannst du weiter wählen: Einstellungen → Darstellung → Beim Spielen → Controller-Design ausschalten.": "The controller design is now the standard design: tiles, the compact “More” and the simple editor are the default, with no test period. You can still choose the previous design: Settings → Appearance → While playing → turn off Controller design.",
   "Kachel-Look, aus = bisheriges Design": "Tile look, off = previous design",
   "Aus: bisheriges Design": "Off: previous design",
+  "Controller-Design: Der Kasten um die Griffe fällt nur noch am PC (und quer) weg, wenn der Songtext daneben steht. Am Handy bleibt er immer.": "Controller design: the box around chord grips is only removed on the PC (and in landscape) when lyrics are shown beside them. On the phone it always stays.",
 };

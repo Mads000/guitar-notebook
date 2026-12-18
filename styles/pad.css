@@ -221,7 +221,7 @@
 .pad-peek.show { opacity: 1; transform: none; }
 /* Songtitel oben immer linksbündig (auch im schmalen Fenster); am PC zeigt Maus über dem Titel die Angaben */
 :root[data-pad][data-design] .pad-song .song-nav .nav-title { text-align: left; justify-content: flex-start; padding-left: 4px; pointer-events: auto; cursor: default; }
-/* Griffe ohne Kasten, aber nur wenn der Songtext an ist (sonst bleibt der Kasten) */
-:root[data-pad][data-design] .pad-song.viewing:has(.sv-lyrics) .song-view .sv-chords-wrap { border: 0 !important; box-shadow: none !important; border-radius: 0; padding-left: 0; padding-right: 0; }
-:root[data-pad][data-design] .pad-song.viewing:has(.sv-lyrics) .song-view .sv-chords-wrap:not(.pinned) { background: transparent !important; }
-:root[data-pad][data-design] .pad-song.viewing:has(.sv-lyrics) .song-view .sv-chords-wrap::after { display: none; }
+/* Griffe ohne Kasten nur, wenn sie im Songtext daneben stehen (PC/quer); sonst bleibt der Kasten */
+:root[data-pad][data-design] .pad-song.viewing .song-view .sv-lyrics .sv-chords-wrap { border: 0 !important; box-shadow: none !important; border-radius: 0; padding-left: 0; padding-right: 0; }
+:root[data-pad][data-design] .pad-song.viewing .song-view .sv-lyrics .sv-chords-wrap:not(.pinned) { background: transparent !important; }
+:root[data-pad][data-design] .pad-song.viewing .song-view .sv-lyrics .sv-chords-wrap::after { display: none; }
