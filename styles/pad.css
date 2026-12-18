@@ -1,7 +1,7 @@
 /* Plekto © 2026 Mads (github.com/Mads000). Alle Rechte vorbehalten, siehe LICENSE. */
 /* Controller-Design (Test), Logik in js/pad.js. Wie die Fernbedienung: große Flächen, 8 px Ecken, feiner Rand,
    Hauptknopf schwarz (Akzent). Gilt nur, wenn :root[data-pad] gesetzt ist bzw. für .pad-* Elemente. */
-:root { --pad-gap: 10px; --pad-dock-h: 118px; }
+:root { --pad-gap: 10px; --pad-dock-h: 124px; }
 
 /* ---------- Bausteine (Mehr, Schnell-Editor) ---------- */
 .pad-round { width: 46px; height: 46px; border-radius: 50%; border: 1px solid var(--card-line); background: var(--surface);
@@ -25,12 +25,11 @@
   background: var(--accent); color: var(--bg); font: inherit; font-size: 18px; font-weight: 700; touch-action: manipulation; transition: transform .08s; }
 
 /* ---------- Song: Steuerleiste unten ---------- */
-:root[data-pad] .pad-song.viewing .sec-jump { display: none; }
 .pad-song:not(.viewing) .pad-song-dock { display: none; }
 :root[data-pad] .pad-song.viewing main.editor { padding-bottom: calc(var(--pad-dock-h) + env(safe-area-inset-bottom) + 20px); }
 :root[data-pad] .pad-song .tab-player { bottom: calc(var(--pad-dock-h) + env(safe-area-inset-bottom) + 8px) !important; }
 .pad-song-dock { background: var(--bg); border-top: 1px solid var(--line); padding-top: 10px; }
-.pad-pads { display: grid; grid-template-columns: 1fr 1fr; gap: var(--pad-gap); }
+.pad-pads { display: grid; grid-template-columns: 52px 1fr 1fr 52px; gap: 8px; }
 .pad-big { display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 8px; min-height: 56px;
   border: 1px solid var(--card-line); border-radius: 8px; background: var(--surface); color: var(--text); font: inherit;
   touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: transform .08s; user-select: none; -webkit-user-select: none; }
@@ -167,3 +166,67 @@
 :root[data-pad][data-design] .pad-blk-other .block-head { display: flex; align-items: center; justify-content: space-between; }
 :root[data-pad][data-design] .pad-blk-other .block-kind { font-family: var(--mono); font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; color: var(--text-2); }
 :root[data-pad][data-design] .pad-blk-other .block-kind { display: inline-flex; align-items: center; gap: 6px; }
+
+/* ---------- Feinschliff 1.59.72 ---------- */
+/* Steuerleiste: Abschnitt-Leiste fest oben in der Leiste (nicht schwebend), darunter ‹ Akkorde Text ··· */
+.pad-sqbtn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border: 1px solid var(--card-line); border-radius: 8px;
+  background: var(--surface); color: var(--text); font: inherit; font-size: 11px; font-weight: 600; touch-action: manipulation; }
+.pad-sqbtn:active { transform: scale(0.95); }
+:root[data-pad][data-design] .pad-song-dock .sec-jump { position: static; inset: auto; transform: none; width: auto; max-width: none; height: 44px; min-height: 0; margin: 0;
+  padding: 3px; gap: 3px; border-radius: 12px; background: var(--surface-2); box-shadow: none; border: 0; animation: none; opacity: 1; }
+:root[data-pad][data-design] .pad-song-dock .sec-jump .sj-btn { width: 36px; height: 38px; border-radius: 9px; }
+:root[data-pad][data-design] .pad-song-dock .sj-chip { height: 38px; border-radius: 9px; }
+:root[data-pad] .pad-song.viewing:not(.has-jump) { --pad-dock-h: 76px; }
+:root[data-pad] .pad-song.viewing .song-nav .nav-more { display: none; }
+@media (orientation: landscape) and (max-height: 600px) {
+  :root[data-pad] .pad-song { --pad-dock-h: 58px; }
+  .pad-song-dock { flex-direction: row; align-items: stretch; }
+  :root[data-pad][data-design] .pad-song-dock .sec-jump { flex: 1.3; height: 46px; }
+  .pad-song-dock .pad-pads { flex: 1; grid-template-columns: 46px 1fr 1fr 46px; }
+  .pad-sqbtn > span:not(.icon) { display: none; }
+}
+/* Kacheln aus dem Song-Menü */
+.pad-more { display: flex; flex-direction: column; gap: var(--pad-gap); padding: 0 16px 20px; }
+.pad-more .pad-label:empty { display: none; }
+.pad-tile.pad-act { min-height: 70px; justify-content: center; }
+.pad-tile.pad-act > .icon { margin: 0 0 4px; width: 22px; height: 22px; }
+.pad-tile.pad-act .pad-tile-label { font-size: 15px; line-height: 1.2; }
+.pad-tile.danger { color: #e5484d; }
+/* Startseite: zuletzt geöffneter Song nicht schwarz */
+:root[data-pad][data-design] .library-view .list .row.on .row-main { background: var(--surface); border-color: var(--text-2); }
+:root[data-pad][data-design] .library-view .list .row.on .row-title, :root[data-pad][data-design] .library-view .list .row.on .row-star { color: var(--text); }
+:root[data-pad][data-design] .library-view .list .row.on .row-col, :root[data-pad][data-design] .library-view .list .row.on .row-sub { color: var(--text-2); }
+/* Alle Menüs als Kacheln, wie das „Mehr“ im Song */
+:root[data-pad][data-design] .action-sheet.s-menu .as-group { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 0 14px 14px; align-content: start; }
+:root[data-pad][data-design] .action-sheet.s-menu .as-group > :is(.as-grip, .as-head, .as-tiles, .as-section) { grid-column: 1 / -1; }
+:root[data-pad][data-design] .action-sheet.s-menu .as-section { font-family: var(--mono); font-size: 12px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--text-2); padding: 8px 2px 0; margin: 0; border: 0; }
+:root[data-pad][data-design] .action-sheet.s-menu .as-section.gap { padding: 0; height: 2px; }
+:root[data-pad][data-design] .action-sheet.s-menu .as-group > .as-btn { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 4px; min-height: 70px; height: auto;
+  padding: 10px 12px; margin: 0; text-align: left; border: 1px solid var(--card-line); border-radius: 8px; background: var(--surface); }
+:root[data-pad][data-design] .action-sheet.s-menu .as-group > .as-btn::after, :root[data-pad][data-design] .action-sheet.s-menu .as-group > .as-btn::before { display: none; }
+:root[data-pad][data-design] .action-sheet.s-menu .as-group > .as-btn .as-label { font-size: 15px; font-weight: 600; line-height: 1.2; white-space: normal; }
+:root[data-pad][data-design] .action-sheet.s-menu .as-group > .as-btn .as-more { display: none; }
+:root[data-pad][data-design] .action-sheet.s-menu .as-group > .as-btn .as-icon { margin: 0; }
+/* Einstellungen: Seiten als Kacheln wie im „Mehr“ */
+:root[data-pad][data-design] .set-group > .form-group { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; background: none; border: 0; box-shadow: none; padding: 0; overflow: visible; }
+:root[data-pad][data-design] .set-group > .form-group > .settings-nav { display: grid; grid-template-columns: 1fr; justify-items: start; align-content: center; gap: 2px; min-height: 84px; padding: 12px;
+  text-align: left; border: 1px solid var(--card-line); border-radius: 8px; background: var(--surface); }
+:root[data-pad][data-design] .set-group > .form-group > .settings-nav::before, :root[data-pad][data-design] .set-group > .form-group > .settings-nav::after { display: none; }
+:root[data-pad][data-design] .set-group > .form-group > .settings-nav .chev { display: none; }
+:root[data-pad][data-design] .set-group > .form-group > .settings-nav .set-title { font-weight: 700; font-size: 15px; }
+:root[data-pad][data-design] .set-group > .form-group > .settings-nav .nav-sub { font-size: 12px; margin: 0; text-align: left; }
+:root[data-pad][data-design] .set-tile { height: 74px; border-color: var(--card-line); }
+/* Bearbeiten: aufgeräumter Kopf */
+.pad-head-ed { display: flex; flex-direction: column; gap: var(--pad-gap); margin-bottom: var(--pad-gap); }
+.pad-details { position: relative; min-height: 0; padding: 12px 40px 12px 14px; gap: 2px; justify-content: center; }
+.pad-details .pad-tile-label { font-size: 16px; line-height: 1.3; }
+.pad-details .pad-chev { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); color: var(--text-2); }
+.pad-notes { font-size: 15px; resize: none; min-height: 0; }
+.pad-head-ed .pad-tile.pad-act { align-items: flex-start; text-align: left; }
+.pad-head-ed .pad-tile-sub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+:root[data-pad][data-design] .pad-blk-other .block-head { position: static; margin-bottom: 6px; }
+.pad-song-dock .pad-big { flex-direction: column; gap: 0; min-height: 54px; }
+.pad-song-dock .pad-big-label { font-size: 18px; line-height: 1.1; }
+.pad-song-dock .pad-big-sub { font-size: 11px; }
+:root[data-pad][data-design] .set-group > .form-group > .settings-nav .set-title { white-space: normal; line-height: 1.2; min-width: 0; max-width: 100%; }
+:root[data-pad][data-design] .set-group > .form-group > .settings-nav { min-width: 0; overflow: hidden; height: auto; max-height: none; }

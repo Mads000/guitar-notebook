@@ -13,7 +13,7 @@ import { openTabEditor } from './tabeditor.js';
 import { findChord, diagramSVG, openDiagramEditor, songChordList, chordLabels, linkChord, sameGrip, saveUserChord, isChordName } from './chords.js';
 import { exportSongsPDF } from './pdf.js';
 import { songView, byKind, wantsBeside, autoBeside } from './songview.js';
-import { padActive, padSongDock, padSections } from './pad.js';
+import { padActive, padSongDock, padSections, padMore, padHead } from './pad.js';
 import { mediaSection, addPhotoMenu, openRecorder, openLiveRecorder, closeLiveRecorder } from './media.js';
 import { openImporter, compressChords } from './importer.js';
 import { setupPlayAids } from './playaids.js';
@@ -174,7 +174,7 @@ export async function showEditor(song, { mount, goHome, setlist = null, sidebar 
   };
   setRemoteTarget(ctl);
   // Controller-Design (Test): große Steuerleiste unten (js/pad.js); der Editor zeichnet dann padSections (in render)
-  if (padActive()) { view.classList.add('pad-song'); view.append(padSongDock({ ctl, edit: () => setMode('edit'), more: () => moreMenu() })); }
+  if (padActive()) { view.classList.add('pad-song'); const dock = padSongDock({ ctl, more: () => moreMenu() }); dock.prepend(jump); view.append(dock); }
   const jumpOffset = () => {
     const pin = main.querySelector('.sv-chords-wrap.pinned');
     return nav.offsetHeight + (pin && getComputedStyle(pin).position === 'sticky' ? pin.offsetHeight : 0) + 10;
@@ -375,7 +375,10 @@ export async function showEditor(song, { mount, goHome, setlist = null, sidebar 
     } else {
       const pad = padActive() && padSections({ song, save, render, collapsed: (sec) => collapsed.has(sec.id), rename: renameSection, sectionMenu, blockEl, blockMenu, editBlock, addBlock,
         editingId: () => editing?.id, paste: blockClip ? pasteBlock : null });
-      fill(main, head(), extras(), chordStrip(), pad || editSections(), song.sections.length ? addSectionEl() : quickStart(), media); seenReady = true;
+      const top = pad ? [padHead({ song, save, setTitle: (t) => { navTitle.textContent = t; }, details: openDetails, tags: editTags, versions: versions.length,
+        versionMenu: () => actionSheet(tr("Versionen"), [...versions.map((v) => ({ label: versionLabel(v), icon: v.id === song.id ? 'check' : 'rows', onClick: () => { if (v.id !== song.id) goVersion(v); } })), { label: tr("Neue Version …"), icon: 'plus', onClick: newVersion }]) })]
+        : [head(), extras()];
+      fill(main, ...top, chordStrip(), pad || editSections(), song.sections.length ? addSectionEl() : quickStart(), media); seenReady = true;
     }
     drawInspector();
     setStickyTop();
@@ -1263,7 +1266,8 @@ export async function showEditor(song, { mount, goHome, setlist = null, sidebar 
     if (mode === 'view') {
       // Plekto: Bearbeiten und Favorit stehen schon oben in der Leiste, die Kacheln zeigen andere Aktionen
       const s = isSorell();
-      actionSheet(song.title, [
+      // Controller-Design (Test): ein einziges „Mehr“ unten, alles als Kacheln (js/pad.js)
+      (padActive() ? (t, items) => padMore({ ctl, title: t, items }) : actionSheet)(song.title, [
         !s && { label: tr("Bearbeiten"), quick: tr("Bearbeiten"), icon: 'pencil', onClick: () => setMode('edit') },
         // Kacheln: Metronom, Stimmgerät, Transponieren, Teilen – darunter Anzeige und Theorie
         { label: tr("Metronom"), quick: tr("Metronom"), icon: 'clock', onClick: () => { closePlayer(); openMetronome({ host: view, bpm: song.bpm, timeSig: song.timeSig }); } },

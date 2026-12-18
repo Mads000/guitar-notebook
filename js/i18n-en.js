@@ -2116,4 +2116,10 @@ export default {
   "Akkorde, Tab oder Notiz": "Chords, tab or note",
   "Akkord ändern": "Change chord",
   "Controller-Design (Test): Der Editor ist jetzt im selben einfachen Stil, ohne zweiten „ausführlichen“ Editor. Akkorde stehen als große Chips, „+ Akkorde“ öffnet die Akkord-Tastatur (Grundton tippen, dann m, 7 …, mit Griffbild). Einen Akkord antippen zum Ändern, Verschieben oder Löschen. Anschlag und ×n stehen direkt darunter. Tabs, Notizen, Fotos, Versionen, Schlagworte und Rückgängig funktionieren wie gewohnt.": "Controller design (test): the editor now uses the same simple style, with no separate “full” editor. Chords appear as big chips, “+ Chords” opens the chord keypad (tap a root, then m, 7 …, with chord diagram). Tap a chord to change, move or delete it. Strumming and ×n sit right below. Tabs, notes, photos, versions, tags and undo work as before.",
+  "Song": "Song",
+  "Künstler, Capo, Tempo, Stimmung …": "Artist, capo, tempo, tuning …",
+  "keine": "none",
+  "{0} Fassungen": "{0} versions",
+  "nur diese": "just this one",
+  "Controller-Design (Test) aufgeräumt: Beim Bearbeiten steht oben nur noch Titel, eine Kachel mit allen Details, Schlagworte, Versionen und Notizen. Der zuletzt geöffnete Song ist auf der Startseite nicht mehr schwarz. Einstellungen und alle Menüs erscheinen als Kacheln. Im Song ist die Abschnitt-Leiste zum Springen wieder da, fest in der Steuerleiste unten. Es gibt nur noch ein „Mehr“ (unten) mit Steuerung und allen Song-Aktionen.": "Controller design (test) tidied up: when editing, the top only shows the title, one tile with all details, tags, versions and notes. The last opened song is no longer black on the start page. Settings and all menus appear as tiles. In a song, the section bar for jumping is back, fixed in the control bar at the bottom. There's only one “More” (at the bottom) with controls and all song actions.",
 };

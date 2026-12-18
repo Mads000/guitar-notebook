@@ -5,7 +5,7 @@
 // Zustand nur auf diesem Gerät (localStorage „gn-pad“), nicht in Backup, Sync oder Cloud.
 import { tr } from './i18n.js';
 import { h, icon, sheet, dialog, actionSheet, haptic, anyOverlayOpen } from './ui.js';
-import { newBlock, newChordItem, sectionKind, instrumentOf } from './songs.js';
+import { newBlock, newChordItem, sectionKind, instrumentOf, metaParts } from './songs.js';
 import { findChord, diagramSVG } from './chords.js';
 
 const KEY = 'gn-pad';
@@ -70,38 +70,49 @@ const tile = (label, sub, onClick, cls = '', ic = null) => {
   return b;
 };
 // ---------- Song: Steuerleiste unten ----------
-// ctl: dieselben Befehle, die auch die Fernbedienung schickt (editor.js → setRemoteTarget)
-export function padSongDock({ ctl, edit, more }) {
+// ctl: dieselben Befehle, die auch die Fernbedienung schickt (editor.js → setRemoteTarget).
+// Darüber hängt editor.js die Abschnitt-Leiste (.sec-jump) ein – nicht schwebend, sondern Teil der Leiste.
+export function padSongDock({ ctl, more }) {
   const big = (label, sub, fn, cls) => h('button', { class: 'pad-big ' + cls, onClick: () => { haptic(); fn(); setTimeout(sync, 400); } },
     h('span', { class: 'pad-big-label' }, label), h('span', { class: 'pad-big-sub' }, sub));
   const lyr = big(tr("Text"), '', () => ctl.lyrics(), 'pad-lyr');
-  const small = (ic, label, fn) => h('button', { class: 'pad-small', onClick: () => { haptic(); fn(); } }, icon(ic, 'small'), h('span', null, label));
+  const sq = (ic, label, fn) => h('button', { class: 'pad-sqbtn', 'aria-label': label, onClick: () => { haptic(); fn(); } }, icon(ic), h('span', null, label));
   const dock = h('div', { class: 'pad-dock pad-song-dock' },
-    h('div', { class: 'pad-pads' }, big(tr("Akkorde"), tr("weiter"), () => ctl.chords(1), 'pad-primary'), lyr),
-    h('div', { class: 'pad-row' },
-      small('left', tr("Zurück"), () => ctl.chords(-1)),
-      small('up', tr("Anfang"), () => ctl.top()),
-      small('more', tr("Mehr"), () => padMore({ ctl, edit, more }))));
+    h('div', { class: 'pad-pads' },
+      sq('left', tr("Zurück"), () => ctl.chords(-1)),
+      big(tr("Akkorde"), tr("weiter"), () => ctl.chords(1), 'pad-primary'), lyr,
+      sq('more', tr("Mehr"), more)));
   function sync() { lyr.lastChild.textContent = ctl.hasLyrics() ? tr("weiter") : tr("einblenden"); }
   sync();
   return dock;
 }
 
-function padMore({ ctl, edit, more }) {
+// Das eine „Mehr“ im Song: oben die Steuerung wie auf der Fernbedienung, darunter alle Aktionen des Songs als Kacheln
+const DUP = () => [tr("Metronom"), tr("Aufnehmen beim Spielen"), tr("Songtext einblenden"), tr("Songtext ausblenden")];
+export function padMore({ ctl, title, items }) {
   const metroT = tile(tr("Metronom"), tr("Start"), () => ctl.metro(), 'pad-sq');
   const tapT = tile(tr("Tap"), tr("Tempo antippen"), () => ctl.tap(), 'pad-sq');
   const recT = tile(tr("Aufnahme"), tr("starten"), () => ctl.rec(), 'pad-sq pad-rec');
   const lyrT = tile(tr("Songtext"), '', () => ctl.lyricsToggle(), 'pad-sq');
-  const keyT = tile(tr("Tonart"), '', () => ctl.semis(0), 'pad-sq pad-wide');
+  const keyT = tile(tr("Tonart"), '', () => ctl.semis(0), 'pad-sq');
   const mini = (l, sub, fn) => tile(l, sub, fn, 'pad-sq pad-mini');
-  const body = h('div', { class: 'pad-tiles pad-more' },
-    metroT, tapT,
-    mini('−', tr("langsamer"), () => ctl.tempo(-1)), mini('+', tr("schneller"), () => ctl.tempo(1)),
-    recT, lyrT,
-    mini('♭', tr("Halbton tiefer"), () => ctl.semis(-1)), mini('♯', tr("Halbton höher"), () => ctl.semis(1)),
-    keyT,
-    tile(tr("Bearbeiten"), tr("Akkorde, Tabs, Notizen"), () => { s.close(); edit(); }, 'pad-sq', 'pencil'),
-    tile(tr("Alle Aktionen"), tr("Teilen, Theorie …"), () => { s.close(); more(); }, 'pad-sq', 'more'));
+  const lbl = (t) => h('div', { class: 'pad-label' }, t);
+  const grid = (...k) => h('div', { class: 'pad-tiles' }, ...k);
+  // Aktionen aus dem Song-Menü, nach Abschnitten
+  const groups = [];
+  let cur = null;
+  for (const it of items.filter(Boolean)) {
+    if (it.section !== undefined) { cur = null; if (it.section.trim()) groups.push(cur = { title: it.section.trim(), tiles: [] }); continue; }
+    if (DUP().includes(it.label)) continue;
+    if (!cur) groups.push(cur = { title: '', tiles: [] });
+    cur.tiles.push(tile(String(it.label).replace(/\s*…$/, ''), '', () => { s.close(); it.onClick?.(); }, 'pad-act' + (it.destructive ? ' danger' : ''), it.icon));
+  }
+  const body = h('div', { class: 'pad-more' },
+    lbl(tr("Spielen")),
+    grid(metroT, tapT, mini('−', tr("langsamer"), () => ctl.tempo(-1)), mini('+', tr("schneller"), () => ctl.tempo(1)),
+      recT, lyrT, mini('♭', tr("Halbton tiefer"), () => ctl.semis(-1)), mini('♯', tr("Halbton höher"), () => ctl.semis(1))),
+    grid(keyT),
+    groups.filter((g) => g.tiles.length).map((g, i) => [lbl(g.title || (i ? '' : tr("Song"))), grid(...g.tiles)]));
   function show() {
     let m = {};
     try { m = ctl.info(); } catch { /* egal */ }
@@ -114,7 +125,28 @@ function padMore({ ctl, edit, more }) {
   }
   body.addEventListener('click', () => setTimeout(show, 450));
   show();
-  const s = sheet({ title: tr("Mehr"), body, right: { label: tr("Fertig"), bold: true }, cls: 'pad-sheet' });
+  const s = sheet({ title: title || tr("Mehr"), body, right: { label: tr("Fertig"), bold: true }, cls: 'pad-sheet' });
+}
+
+// Kopf beim Bearbeiten: Titel, eine Kachel „Details“ mit allem in einer Zeile, Schlagworte, Versionen, Notizen
+export function padHead({ song, save, setTitle, details, tags, versions, versionMenu }) {
+  const title = h('input', { class: 'pad-input pad-input-title', value: song.title || '', placeholder: tr("Titel"), 'aria-label': tr("Titel"), enterkeyhint: 'done' });
+  title.addEventListener('input', () => { song.title = title.value.trim() || tr("Ohne Titel"); setTitle(song.title); save(); });
+  title.addEventListener('keydown', (e) => { if (e.key === 'Enter') title.blur(); });
+  const inst = instrumentOf(song) === 'ukulele' ? tr("Ukulele") : tr("Gitarre");
+  const sum = [inst, song.artist, ...metaParts(song).filter((p) => p !== tr("Ukulele")), song.play].filter(Boolean).join(' · ');
+  const notes = h('textarea', { class: 'pad-input pad-notes', rows: 2, placeholder: tr("Notizen zum Song …"), 'aria-label': tr("Notizen zum Song") });
+  notes.value = song.notes || '';
+  notes.addEventListener('input', () => { song.notes = notes.value; save(); });
+  const t = song.tags || [];
+  return h('div', { class: 'pad-head-ed' },
+    title,
+    h('button', { class: 'pad-tile pad-wide pad-details', onClick: details },
+      h('span', { class: 'pad-tile-sub' }, tr("Künstler, Capo, Tempo, Stimmung …")), h('span', { class: 'pad-tile-label' }, sum), icon('chevron', 'small pad-chev')),
+    h('div', { class: 'pad-tiles' },
+      tile(tr("Schlagworte"), t.length ? t.join(', ') : tr("keine"), tags, 'pad-act', 'tag'),
+      tile(tr("Versionen"), versions > 1 ? tr("{0} Fassungen", versions) : tr("nur diese"), versionMenu, 'pad-act', 'rows')),
+    notes);
 }
 
 // ---------- Editor im Controller-Design ----------
