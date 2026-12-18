@@ -230,3 +230,26 @@
 .pad-song-dock .pad-big-sub { font-size: 11px; }
 :root[data-pad][data-design] .set-group > .form-group > .settings-nav .set-title { white-space: normal; line-height: 1.2; min-width: 0; max-width: 100%; }
 :root[data-pad][data-design] .set-group > .form-group > .settings-nav { min-width: 0; overflow: hidden; height: auto; max-height: none; }
+
+/* ---------- 1.59.73: überall Kacheln ---------- */
+/* Sprung-Leiste: jeder Abschnitt eine kleine Kachel, der aktuelle schwarz (wie Akkorde-Knopf) */
+:root[data-pad][data-design] .pad-song-dock .sec-jump { background: none; padding: 0; gap: 6px; height: 44px; }
+:root[data-pad][data-design] .pad-song-dock .sj-chips { gap: 6px; min-height: 0; height: 44px; }
+:root[data-pad][data-design] .pad-song-dock .sj-chip, :root[data-pad][data-design] .pad-song-dock .sj-chips.short .sj-chip { height: 44px; border-radius: 8px; border: 1px solid var(--card-line); background: var(--surface); padding: 0 6px; font-family: var(--mono); font-size: 12px; font-weight: 600; letter-spacing: .02em; }
+:root[data-pad][data-design] .pad-song-dock .sj-chips .sel-indicator { background: var(--accent); border-radius: 8px; box-shadow: none; }
+:root[data-pad][data-design] .pad-song-dock .sj-chips .sj-chip.on, :root[data-pad][data-design] .pad-song-dock .sj-chips:not(.has-sel) .sj-chip.on { color: var(--bg); background: var(--accent); border-color: var(--accent); }
+:root[data-pad][data-design] .pad-song-dock .sj-chips.has-sel .sj-chip.on { background: transparent; }
+:root[data-pad][data-design] .pad-song-dock .sec-jump .sj-btn { width: 44px; height: 44px; border-radius: 8px; border: 1px solid var(--card-line); background: var(--surface); }
+/* Einstellungen-Unterseiten: jede Zeile eine eigene Kachel */
+:root[data-pad][data-design] .sheet .form-group:not(.look-card):not(.set-nav) { background: none; border: 0; box-shadow: none; overflow: visible; display: flex; flex-direction: column; gap: 8px; }
+:root[data-pad][data-design] .sheet .form-group:not(.look-card):not(.set-nav) > :is(.form-row, button, label, a) { border: 1px solid var(--card-line); border-radius: 8px; background: var(--surface); min-height: 56px; }
+:root[data-pad][data-design] .sheet .form-group:not(.look-card):not(.set-nav) > :is(.form-row, button, label, a)::before, :root[data-pad][data-design] .sheet .form-group:not(.look-card):not(.set-nav) > :is(.form-row, button, label, a)::after { display: none; }
+:root[data-pad][data-design] .sheet .form-group.look-card { border: 1px solid var(--card-line); border-radius: 8px; box-shadow: none; }
+:root[data-pad][data-design] .sheet .form-label { font-family: var(--mono); font-size: 12px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--text-2); }
+/* Spielansicht: Abschnitte, Griffe und Angaben als Kacheln mit feinem Rand */
+:root[data-pad][data-design] .pad-song.viewing .song-view .sv-sec, :root[data-pad][data-design] .pad-song.viewing .sv-chords-wrap { border: 1px solid var(--card-line); border-radius: 8px; box-shadow: none; }
+:root[data-pad][data-design] .pad-song.viewing .song-view .sv-sec { margin-bottom: 10px; }
+:root[data-pad][data-design] .pad-song .meta-chip, :root[data-pad][data-design] .pad-song.viewing .pill { border: 1px solid var(--card-line); background: var(--surface); border-radius: 8px; }
+:root[data-pad][data-design] .pad-song.viewing .sv-sec .pl-rep { border-radius: 6px; }
+:root[data-pad][data-design] .pad-song .song-nav .glass-btn:not(.nav-grips):not(.bold), :root[data-pad][data-design] .pad-song .song-nav .nav-pill { border: 1px solid var(--card-line); box-shadow: none; }
+:root[data-pad][data-design] .pad-song .song-nav .nav-pill .glass-btn { border: 0; }
