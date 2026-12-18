@@ -107,6 +107,12 @@ async function route(initial) {
     history.replaceState(null, '', '#/');
     setTimeout(() => openSync({ joinCode: sy[1], onDone: async () => { await loadUserChords(); showLibrary(); } }), first ? 600 : 0);
   }
+  // Fernbedienungs-Link (#/remote/123456): dieses Handy steuert den PC (js/remote.js)
+  const rc = location.hash.match(/^#\/remote\/(\d{6})$/);
+  if (rc) {
+    history.replaceState(null, '', '#/');
+    import('./remote.js').then((r) => r.openRemoteControl(rc[1]));
+  }
   const m = location.hash.match(/^#\/song\/(.+)$/);
   if (m) {
     const song = await db.get('songs', decodeURIComponent(m[1]));

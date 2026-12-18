@@ -7,6 +7,7 @@ import { h, sheet, icon } from './ui.js';
 
 export const NEWS = [
   { v: '1.59', date: tr("Dezember 2026"), title: tr("QR-Sync & Handbuch"), items: [
+    tr("Neu: Handy als Fernbedienung. Am PC im Song über ··· → „Handy als Fernbedienung“ erscheint ein QR-Code. Mit der Handy-Kamera scannen, dann hast du dort zwei große Knöpfe: links blättern die Akkorde weiter, rechts der Songtext. Darunter „Akkorde zurück“ und „Nach oben“."),
     tr("Neu: Aufnehmen beim Spielen. Im Song über ··· → „Aufnehmen“ erscheint unten eine kleine Leiste, der Song bleibt dabei sichtbar. Stopp sichert die Aufnahme sofort, danach kannst du gleich die nächste starten. Am PC wählst du dort auch das Mikrofon (z. B. ein USB-Interface)."),
     tr("Aufnahmen in der Cloud: Über ··· neben einer Aufnahme → „In der Cloud sichern“ gleicht Plekto sie mit deinem Google Drive ab, sie erscheinen dann auch auf deinen anderen Geräten. Unter Einstellungen → Cloud-Backup kannst du neue Aufnahmen auch automatisch in die Cloud geben."),
     tr("Am PC sind die Notizen in den Abschnitten jetzt größer, dunkler und mit einer feinen Linie links abgesetzt, damit sie gut lesbar sind."),

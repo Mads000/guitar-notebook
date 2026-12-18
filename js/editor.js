@@ -29,6 +29,7 @@ import { exportSongsFile } from './backup.js';
 import { openTuner } from './tuner.js';
 import { openTextShare } from './textexport.js';
 import { shareSongLink } from './sharelink.js';
+import { openRemoteHost, setRemoteTarget } from './remote.js';
 
 const BLOCKS = {
   chords: { label: tr("Akkordfolge"), icon: 'guitar' },
@@ -143,11 +144,20 @@ export async function showEditor(song, { mount, goHome, setlist = null, sidebar 
   // Nach Song-Reihenfolge (in zwei Spalten weicht die Reihenfolge im Dokument davon ab)
   const secEls = () => [...main.querySelectorAll('.sv-sec')].sort((a, b) => a.dataset.idx - b.dataset.idx);
   // Hilfen beim Spielen (Blättern per Tippen, „weiter“-Linie, klebende Abschnittsnamen, Songtext daneben): js/playaids.js
-  const { setStickyTop, layoutLyrics, layoutCols, snapCols, pickGrips } = setupPlayAids({
+  const { setStickyTop, layoutLyrics, layoutCols, snapCols, pickGrips, pageChords, pageLyrics, pageBack, toTop } = setupPlayAids({
     view, main, nav, jump,
     isViewing: () => mode === 'view',
     tapNext: () => tapNext,
     jumpOffset: () => jumpOffset(),
+  });
+  // Handy als Fernbedienung (js/remote.js): links Akkorde, rechts Songtext; ohne Songtext wird er eingeblendet
+  setRemoteTarget({
+    alive: () => view.isConnected,
+    title: () => song.title || '',
+    hasLyrics: () => !!song.showLyrics,
+    chords: (dir) => { if (mode !== 'view') return; if (dir < 0) pageBack(); else pageChords(); },
+    lyrics: () => { if (mode !== 'view') return; if (!song.showLyrics) setLyrics(true); else pageLyrics(); },
+    top: () => toTop(),
   });
   const jumpOffset = () => {
     const pin = main.querySelector('.sv-chords-wrap.pinned');
@@ -1248,6 +1258,7 @@ export async function showEditor(song, { mount, goHome, setlist = null, sidebar 
         // Spielmodus (Test) eingeschaltet: schnell zwischen alter und neuer Ansicht wechseln (nur dieses Gerät)
         pmOn() && { label: pmActive() ? tr("Alte Ansicht zeigen") : tr("Spielmodus zeigen"), icon: pmActive() ? 'rows' : 'grid', onClick: () => { setPmOld(pmActive()); render(); } },
         { label: song.showLyrics ? tr("Songtext ausblenden") : tr("Songtext einblenden"), icon: 'doc', onClick: () => setLyrics(!song.showLyrics) },
+        { label: tr("Handy als Fernbedienung"), icon: 'sync', onClick: openRemoteHost },
         { label: wantWake ? tr("Display darf ausgehen") : tr("Display anlassen"), icon: 'sun', onClick: async () => { await setWake(!wantWake); if (wantWake) toast(sx(tr("Das Display bleibt an, solange der Song geöffnet ist."), tr("Display bleibt an"))); } },
         { section: tr("Werkzeuge") },
         theory,

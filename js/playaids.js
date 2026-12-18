@@ -57,8 +57,9 @@ export function setupPlayAids({ view, main, nav, jump, isViewing, tapNext, jumpO
   // Nach Song-Reihenfolge (in zwei Spalten weicht die Reihenfolge im Dokument davon ab)
   const secEls = () => [...main.querySelectorAll('.sv-sec')].sort((a, b) => a.dataset.idx - b.dataset.idx);
   main.addEventListener('click', (e) => { if (isViewing()) pickGrips(e.target.closest('.sv-sec')); });
+  let force = false; // Fernbedienung: blättert auch, wenn „Antippen blättert“ aus ist
   main.addEventListener('click', (e) => {
-    if (!isViewing() || !tapNext()) return;
+    if (!isViewing() || !(tapNext() || force)) return;
     if (e.target.closest('button, a, input, textarea, select, label, [role="button"], .chord-card, .sv-chords-wrap')) return;
     if (String(window.getSelection?.() || '')) return;
     // Der Songtext unten blättert genauso wie ein Abschnitt
@@ -134,15 +135,39 @@ export function setupPlayAids({ view, main, nav, jump, isViewing, tapNext, jumpO
     if (!isViewing() || !tapNext() || e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.key !== ' ' && e.key !== 'PageDown') return;
     if (e.target.closest?.('input, textarea, select, [contenteditable], button, .sheet, dialog') || document.querySelector('.sheet-backdrop, .sheet.open')) return;
+    if (pageChords()) e.preventDefault();
+  };
+  document.addEventListener('keydown', onKey);
+  // Akkorde eine Seite weiter, ausgehend vom Abschnitt oben im Bild (Leertaste, Fernbedienung)
+  function pageChords() {
     const vr = view.getBoundingClientRect();
     const y = vr.top + jumpOffset() + 30;
     const list = secEls();
     const sec = list.find((x) => { const r = x.getBoundingClientRect(); return r.top <= y && r.bottom > y; }) || list.find((x) => x.getBoundingClientRect().top > y);
-    if (!sec) return;
-    e.preventDefault();
-    sec.dispatchEvent(new MouseEvent('click', { bubbles: true }));
-  };
-  document.addEventListener('keydown', onKey);
+    if (!sec) return false;
+    click(sec);
+    return true;
+  }
+  const click = (el) => { force = true; try { el.dispatchEvent(new MouseEvent('click', { bubbles: true })); } finally { force = false; } };
+  // Fernbedienung: Songtext weiter (eigene Spalte oder unten), Akkorde zurück, alles nach oben
+  const smooth = () => (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
+  function pageLyrics() {
+    const lyr = main.querySelector('.sv-lyrics');
+    if (!lyr) return false;
+    if (lyricsSide(lyr)) { click(lyr); return true; }
+    const vr = view.getBoundingClientRect();
+    if (lyr.getBoundingClientRect().top > vr.bottom - 80) { view.scrollTo({ top: view.scrollTop + lyr.getBoundingClientRect().top - vr.top - jumpOffset(), behavior: smooth() }); return true; }
+    click(lyr);
+    return true;
+  }
+  function pageBack() {
+    const col = main.querySelector('.sv-colscroll');
+    const scroller = view.classList.contains('cols-fixed') && col ? [...main.querySelectorAll('.sv-colscroll')].find((c) => c.scrollTop > 0) || col : view;
+    scroller.scrollBy({ top: -Math.max(80, scroller.clientHeight * 0.6), behavior: smooth() });
+  }
+  function toTop() {
+    for (const el of [view, ...main.querySelectorAll('.sv-colscroll, .sv-lyrics')]) el.scrollTo?.({ top: 0, behavior: smooth() });
+  }
   const lyricsSide = (el) => el.classList.contains('sv-lyrics') && getComputedStyle(el).overflowY === 'auto';
   // Oberkante der ersten Zeile, die über den unteren Rand hinausragt (Zeilen nebeneinander zählen als eine)
   function firstHiddenLine(sec, bottom) {
@@ -299,5 +324,5 @@ export function setupPlayAids({ view, main, nav, jump, isViewing, tapNext, jumpO
   }
   window.addEventListener('resize', () => requestAnimationFrame(() => { layoutLyrics(); layoutCols(); }));
 
-  return { setStickyTop, layoutLyrics, layoutCols, snapCols, pickGrips };
+  return { setStickyTop, layoutLyrics, layoutCols, snapCols, pickGrips, pageChords, pageLyrics, pageBack, toTop };
 }

@@ -361,3 +361,22 @@
 .live-rec .mic-select { min-width: 110px; max-width: 170px; flex: none; height: 34px; padding: 0 8px; font-size: var(--fs-s); }
 .recorder .mic-pick .mic-select { flex: 1; }
 .audio-cloud { display: inline-flex; vertical-align: -2px; margin-left: 6px; color: var(--text-2, var(--muted)); }
+
+/* Handy als Fernbedienung (js/remote.js): ganze Seite, zwei große Knöpfe nebeneinander */
+.rc-host { text-align: center; padding-bottom: 12px; }
+.rc-hint, .rc-status { color: var(--text-2); font-size: var(--fs-s); margin: 8px 16px; }
+.rc-page { position: fixed; inset: 0; z-index: 9000; background: var(--bg); display: flex; flex-direction: column; gap: 12px;
+  padding: calc(env(safe-area-inset-top) + 12px) 12px calc(env(safe-area-inset-bottom) + 12px); user-select: none; -webkit-user-select: none; }
+.rc-head { display: flex; align-items: center; gap: 12px; }
+.rc-title { flex: 1; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rc-pads { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; min-height: 0; }
+.rc-big { border: 1px solid var(--card-line); border-radius: 8px; background: var(--surface); color: var(--text);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; font: inherit;
+  touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: transform .08s, background .15s; }
+.rc-big:active { transform: scale(0.97); background: var(--surface-3); }
+.rc-chords { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+.rc-chords:active { background: var(--accent); opacity: .85; }
+.rc-big-label { font-size: 30px; font-weight: 700; }
+.rc-big-sub { font-size: var(--fs-s); opacity: .7; }
+.rc-small { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.rc-small .btn { min-height: 52px; }
