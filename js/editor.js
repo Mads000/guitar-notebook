@@ -13,7 +13,7 @@ import { openTabEditor } from './tabeditor.js';
 import { findChord, diagramSVG, openDiagramEditor, songChordList, chordLabels, linkChord, sameGrip, saveUserChord, isChordName } from './chords.js';
 import { exportSongsPDF } from './pdf.js';
 import { songView, byKind, wantsBeside, autoBeside } from './songview.js';
-import { padActive, padSongDock, openPadEditor } from './pad.js';
+import { padActive, padSongDock, padSections } from './pad.js';
 import { mediaSection, addPhotoMenu, openRecorder, openLiveRecorder, closeLiveRecorder } from './media.js';
 import { openImporter, compressChords } from './importer.js';
 import { setupPlayAids } from './playaids.js';
@@ -173,9 +173,8 @@ export async function showEditor(song, { mount, goHome, setlist = null, sidebar 
     },
   };
   setRemoteTarget(ctl);
-  // Controller-Design (Test): große Steuerleiste unten und Schnell-Editor (js/pad.js)
-  const padEdit = () => openPadEditor({ song, onClose: () => render(), onFull: () => setMode('edit') });
-  if (padActive()) { view.classList.add('pad-song'); view.append(padSongDock({ song, ctl, quick: padEdit, edit: () => setMode('edit'), more: () => moreMenu() })); }
+  // Controller-Design (Test): große Steuerleiste unten (js/pad.js); der Editor zeichnet dann padSections (in render)
+  if (padActive()) { view.classList.add('pad-song'); view.append(padSongDock({ ctl, edit: () => setMode('edit'), more: () => moreMenu() })); }
   const jumpOffset = () => {
     const pin = main.querySelector('.sv-chords-wrap.pinned');
     return nav.offsetHeight + (pin && getComputedStyle(pin).position === 'sticky' ? pin.offsetHeight : 0) + 10;
@@ -373,7 +372,11 @@ export async function showEditor(song, { mount, goHome, setlist = null, sidebar 
       // Der große Titel steht auch hier oben im Inhalt, an derselben Stelle wie in der Ansicht
       fill(main, h('div', { class: 'insp-head' }, head()), extras(), chordStrip(), editSections(), song.sections.length ? addSectionEl() : quickStart());
       seenReady = true;
-    } else { fill(main, head(), extras(), chordStrip(), editSections(), song.sections.length ? addSectionEl() : quickStart(), media); seenReady = true; }
+    } else {
+      const pad = padActive() && padSections({ song, save, render, collapsed: (sec) => collapsed.has(sec.id), rename: renameSection, sectionMenu, blockEl, blockMenu, editBlock, addBlock,
+        editingId: () => editing?.id, paste: blockClip ? pasteBlock : null });
+      fill(main, head(), extras(), chordStrip(), pad || editSections(), song.sections.length ? addSectionEl() : quickStart(), media); seenReady = true;
+    }
     drawInspector();
     setStickyTop();
     view.classList.toggle('no-sec-prog', !secProg);

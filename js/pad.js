@@ -1,11 +1,11 @@
 // Plekto © 2026 Mads (github.com/Mads000). Alle Rechte vorbehalten, siehe LICENSE.
 // Controller-Design (Test): Die Handy-App im Stil der Fernbedienung (js/remote.js). Alle Seiten und Funktionen
 // bleiben, sie bekommen nur durchgehend den Kachel-Look (styles/pad.css). Dazu im Song eine Steuerleiste unten
-// und ein Schnell-Editor mit Akkord-Tastatur. Nur am Handy/Tablet (unter 1000 px), das normale Design bleibt Standard.
+// und ein einfacher Editor mit Akkord-Tastatur. Nur am Handy/Tablet (unter 1000 px), das normale Design bleibt Standard.
 // Zustand nur auf diesem Gerät (localStorage „gn-pad“), nicht in Backup, Sync oder Cloud.
 import { tr } from './i18n.js';
-import { h, icon, sheet, dialog, ask, confirmDialog, actionSheet, haptic, anyOverlayOpen } from './ui.js';
-import { touch, newSection, newBlock, newChordItem, SECTION_PRESETS, sectionKind, instrumentOf } from './songs.js';
+import { h, icon, sheet, dialog, actionSheet, haptic, anyOverlayOpen } from './ui.js';
+import { newBlock, newChordItem, sectionKind, instrumentOf } from './songs.js';
 import { findChord, diagramSVG } from './chords.js';
 
 const KEY = 'gn-pad';
@@ -71,7 +71,7 @@ const tile = (label, sub, onClick, cls = '', ic = null) => {
 };
 // ---------- Song: Steuerleiste unten ----------
 // ctl: dieselben Befehle, die auch die Fernbedienung schickt (editor.js → setRemoteTarget)
-export function padSongDock({ song, ctl, quick, edit, more }) {
+export function padSongDock({ ctl, edit, more }) {
   const big = (label, sub, fn, cls) => h('button', { class: 'pad-big ' + cls, onClick: () => { haptic(); fn(); setTimeout(sync, 400); } },
     h('span', { class: 'pad-big-label' }, label), h('span', { class: 'pad-big-sub' }, sub));
   const lyr = big(tr("Text"), '', () => ctl.lyrics(), 'pad-lyr');
@@ -81,13 +81,13 @@ export function padSongDock({ song, ctl, quick, edit, more }) {
     h('div', { class: 'pad-row' },
       small('left', tr("Zurück"), () => ctl.chords(-1)),
       small('up', tr("Anfang"), () => ctl.top()),
-      small('more', tr("Mehr"), () => padMore({ ctl, quick, edit, more }))));
+      small('more', tr("Mehr"), () => padMore({ ctl, edit, more }))));
   function sync() { lyr.lastChild.textContent = ctl.hasLyrics() ? tr("weiter") : tr("einblenden"); }
   sync();
   return dock;
 }
 
-function padMore({ ctl, quick, edit, more }) {
+function padMore({ ctl, edit, more }) {
   const metroT = tile(tr("Metronom"), tr("Start"), () => ctl.metro(), 'pad-sq');
   const tapT = tile(tr("Tap"), tr("Tempo antippen"), () => ctl.tap(), 'pad-sq');
   const recT = tile(tr("Aufnahme"), tr("starten"), () => ctl.rec(), 'pad-sq pad-rec');
@@ -100,9 +100,8 @@ function padMore({ ctl, quick, edit, more }) {
     recT, lyrT,
     mini('♭', tr("Halbton tiefer"), () => ctl.semis(-1)), mini('♯', tr("Halbton höher"), () => ctl.semis(1)),
     keyT,
-    tile(tr("Schnell-Editor"), tr("Akkorde tippen"), () => { s.close(); quick(); }, 'pad-sq', 'pencil'),
-    tile(tr("Bearbeiten"), tr("alles"), () => { s.close(); edit(); }, 'pad-sq', 'compose'),
-    tile(tr("Alle Aktionen"), tr("Teilen, Darstellung, Theorie …"), () => { s.close(); more(); }, 'pad-sq pad-wide', 'more'));
+    tile(tr("Bearbeiten"), tr("Akkorde, Tabs, Notizen"), () => { s.close(); edit(); }, 'pad-sq', 'pencil'),
+    tile(tr("Alle Aktionen"), tr("Teilen, Theorie …"), () => { s.close(); more(); }, 'pad-sq', 'more'));
   function show() {
     let m = {};
     try { m = ctl.info(); } catch { /* egal */ }
@@ -118,113 +117,94 @@ function padMore({ ctl, quick, edit, more }) {
   const s = sheet({ title: tr("Mehr"), body, right: { label: tr("Fertig"), bold: true }, cls: 'pad-sheet' });
 }
 
-// ---------- Schnell-Editor ----------
-// Titel, Abschnitte mit Akkorden, Anschlag und Wiederholung – mehr nicht. Alles andere im ausführlichen Editor.
+// ---------- Editor im Controller-Design ----------
+// Derselbe Editor wie sonst (Kopf, Versionen, Schlagworte, Griffe, Fotos, Menüs, Rückgängig), nur die Abschnitte
+// sind einfacher: Akkorde als große Chips mit Akkord-Tastatur, Anschlag und ×n direkt darunter.
+// Tabs, Anschlagmuster und Notizen nutzen die normalen Bausteine aus editor.js (E.blockEl).
 const ROOTS = ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'];
 const QUALS = [['', 'Dur'], ['m', 'm'], ['7', '7'], ['m7', 'm7'], ['maj7', 'maj7'], ['sus2', 'sus2'], ['sus4', 'sus4'], ['add9', 'add9'], ['dim', 'dim']];
-const chordBlockOf = (sec, create) => {
-  let b = sec.blocks.find((x) => x.type === 'chords');
-  if (!b && create) { b = newBlock('chords', { items: [] }); sec.blocks.unshift(b); }
-  return b;
-};
 
-export function openPadEditor({ song, onClose, onFull }) {
-  const save = () => touch(song);
-  const field = (key, ph) => {
-    const i = h('input', { class: 'pad-input' + (key === 'title' ? ' pad-input-title' : ''), placeholder: ph, value: song[key] || '', onInput: () => { song[key] = i.value; save(); } });
-    return i;
-  };
-  const list = h('div', { class: 'pad-secs' });
-  const body = h('div', { class: 'pad-editor' },
-    field('title', tr("Titel")), field('artist', tr("Künstler")),
-    list,
-    h('button', { class: 'pad-cta', onClick: addSection }, icon('plus'), tr("Abschnitt")),
-    h('button', { class: 'btn pad-full', onClick: () => { s.close(); onFull(); } }, tr("Ausführlich bearbeiten")),
-    h('p', { class: 'pad-hint' }, tr("Tabs, Notizen, Fotos und Details findest du im ausführlichen Editor.")));
-  const s = sheet({ title: tr("Bearbeiten"), body, full: true, right: { label: tr("Fertig"), bold: true }, cls: 'pad-sheet', onClose });
-
-  function secMenu(sec, i) {
-    const secs = song.sections;
-    const hasTab = sec.blocks.some((b) => b.type === 'tab');
-    actionSheet(sec.name, [
-      { label: tr("Umbenennen …"), quick: tr("Name"), icon: 'rename', onClick: () => rename(sec) },
-      i > 0 && { label: tr("Nach oben"), quick: tr("Hoch"), icon: 'up', onClick: () => { secs.splice(i - 1, 0, ...secs.splice(i, 1)); save(); draw(); } },
-      i < secs.length - 1 && { label: tr("Nach unten"), quick: tr("Runter"), icon: 'down', onClick: () => { secs.splice(i + 1, 0, ...secs.splice(i, 1)); save(); draw(); } },
-      { label: tr("Verdoppeln"), icon: 'copy', onClick: () => { const c = JSON.parse(JSON.stringify(sec)); c.id = newSection().id; c.blocks = c.blocks.filter((b) => b.type !== 'tab'); for (const b of c.blocks) { b.id = newBlock('notes').id; for (const it of b.items || []) it.id = newChordItem('C').id; } secs.splice(i + 1, 0, c); save(); draw(); } },
-      { section: ' ' },
-      hasTab ? { label: tr("Mit Tab: im ausführlichen Editor löschen"), icon: 'info', onClick: () => {} }
-        : { label: tr("Abschnitt löschen"), icon: 'trash', destructive: true, onClick: async () => { if (await confirmDialog(tr("„{0}“ löschen?", sec.name), '', { ok: tr("Löschen"), destructive: true })) { secs.splice(i, 1); save(); draw(); } } },
-    ]);
-  }
-  async function rename(sec) {
-    const v = await ask(tr("Abschnitt umbenennen"), { value: sec.name, ok: tr("Fertig") });
-    if (v != null && v.trim()) { sec.name = v.trim(); save(); draw(); }
-  }
-  function addSection() {
-    actionSheet(tr("Neuer Abschnitt"), [
-      ...SECTION_PRESETS.map((n) => ({ label: n, quick: n, onClick: () => { const sec = newSection(n); sec.blocks.push(newBlock('chords', { items: [] })); song.sections.push(sec); save(); draw(); chordPad(sec); } })),
-      { label: tr("Eigener Name …"), icon: 'rename', onClick: async () => { const v = await ask(tr("Neuer Abschnitt"), { placeholder: tr("Name"), ok: tr("Hinzufügen") }); if (v?.trim()) { const sec = newSection(v.trim()); sec.blocks.push(newBlock('chords', { items: [] })); song.sections.push(sec); save(); draw(); chordPad(sec); } } },
-    ]);
-  }
-  function chipMenu(b, j) {
+export function padSections(E) {
+  const { song, save, render } = E;
+  const chipMenu = (sec, b, j) => {
     const it = b.items[j];
     actionSheet(it.name, [
-      j > 0 && { label: tr("Nach links"), quick: tr("Links"), icon: 'left', onClick: () => { b.items.splice(j - 1, 0, ...b.items.splice(j, 1)); save(); draw(); } },
-      j < b.items.length - 1 && { label: tr("Nach rechts"), quick: tr("Rechts"), icon: 'right', onClick: () => { b.items.splice(j + 1, 0, ...b.items.splice(j, 1)); save(); draw(); } },
-      { label: tr("Akkord löschen"), icon: 'trash', destructive: true, onClick: () => { b.items.splice(j, 1); save(); draw(); } },
+      { label: tr("Ändern"), quick: tr("Ändern"), icon: 'pencil', onClick: () => openChordPad({ song, block: b, title: sec.name, save, onClose: render, replace: j }) },
+      j > 0 && { label: tr("Nach links"), quick: tr("Links"), icon: 'left', onClick: () => { b.items.splice(j - 1, 0, ...b.items.splice(j, 1)); save(); render(); } },
+      j < b.items.length - 1 && { label: tr("Nach rechts"), quick: tr("Rechts"), icon: 'right', onClick: () => { b.items.splice(j + 1, 0, ...b.items.splice(j, 1)); save(); render(); } },
+      { label: tr("Länge, Griff & mehr …"), icon: 'grid', onClick: () => E.editBlock(b) },
+      { label: tr("Akkord löschen"), icon: 'trash', destructive: true, onClick: () => { b.items.splice(j, 1); save(); render(); } },
     ]);
-  }
-  function draw() {
-    list.replaceChildren(...song.sections.map((sec, i) => {
-      const b = chordBlockOf(sec, false);
-      const others = sec.blocks.filter((x) => x.type !== 'chords').length;
-      const rep = b?.repeat > 1 ? b.repeat : 1;
-      const play = h('input', { class: 'pad-play', placeholder: tr("Anschlag, z. B. D DU UDU"), value: b?.play || '', onInput: () => { chordBlockOf(sec, true).play = play.value; save(); } });
-      return h('div', { class: 'pad-sec', 'data-kind': sectionKind(sec.name) },
-        h('div', { class: 'pad-sec-head' },
-          h('button', { class: 'pad-sec-name', onClick: () => rename(sec) }, sec.name),
-          h('button', { class: 'pad-rep' + (rep > 1 ? ' on' : ''), 'aria-label': tr("Wiederholen"), onClick: () => { const cb = chordBlockOf(sec, true); const n = rep >= 4 ? 1 : rep + 1; if (n > 1) cb.repeat = n; else delete cb.repeat; save(); draw(); } }, '×' + rep),
-          h('button', { class: 'pad-round small', 'aria-label': tr("Abschnitt-Menü"), onClick: () => secMenu(sec, i) }, icon('more', 'small'))),
-        h('div', { class: 'pad-chips' },
-          ...(b?.items || []).map((it, j) => h('button', { class: 'pad-chip', onClick: () => chipMenu(b, j) }, it.name)),
-          h('button', { class: 'pad-chip pad-chip-add', onClick: () => chordPad(sec) }, icon('plus', 'small'), tr("Akkorde"))),
-        play,
-        others > 0 && h('p', { class: 'pad-hint' }, others === 1 ? tr("+ 1 weiteres Element (Tab, Notiz …)") : tr("+ {0} weitere Elemente (Tab, Notiz …)", others)));
-    }));
-    if (!song.sections.length) list.append(h('p', { class: 'pad-hint' }, tr("Noch leer. Leg unten den ersten Abschnitt an, z. B. Verse.")));
-  }
-  draw();
+  };
+  const chordsEl = (sec, b, bi) => {
+    // Ausführliche Akkordeingabe (Längen, Griffe, Text) läuft wie gewohnt im normalen Baustein
+    if (E.editingId() === b.id) return E.blockEl(sec, b, bi);
+    const rep = b.repeat > 1 ? b.repeat : 1;
+    const play = h('input', { class: 'pad-play', placeholder: tr("Anschlag, z. B. D DU UDU"), value: b.play || '', autocapitalize: 'characters', autocomplete: 'off', onInput: () => { b.play = play.value; save(); } });
+    return h('div', { class: 'pad-blk', 'data-block': b.id },
+      b.name && h('div', { class: 'pad-blk-name' }, b.name),
+      h('div', { class: 'pad-chips' },
+        ...b.items.map((it, j) => h('button', { class: 'pad-chip', onClick: () => chipMenu(sec, b, j) }, it.name)),
+        h('button', { class: 'pad-chip pad-chip-add', onClick: () => openChordPad({ song, block: b, title: sec.name, save, onClose: render }) }, icon('plus', 'small'), tr("Akkorde"))),
+      h('div', { class: 'pad-blk-row' }, play,
+        h('button', { class: 'pad-rep' + (rep > 1 ? ' on' : ''), 'aria-label': tr("Wiederholen"), onClick: () => { const n = rep >= 4 ? 1 : rep + 1; if (n > 1) b.repeat = n; else delete b.repeat; save(); render(); } }, '×' + rep),
+        h('button', { class: 'pad-round small', 'aria-label': tr("Akkordfolge: Optionen"), onClick: () => E.blockMenu(sec, b, bi) }, icon('more', 'small'))));
+  };
+  const addMenu = (sec) => actionSheet(tr("Zu „{0}“ hinzufügen", sec.name), [
+    { label: tr("Akkorde"), quick: tr("Akkorde"), icon: 'guitar', onClick: () => { const b = newBlock('chords', { items: [] }); sec.blocks.push(b); save(); render(); openChordPad({ song, block: b, title: sec.name, save, onClose: render }); } },
+    { label: tr("Tab"), quick: tr("Tab"), icon: 'strings', onClick: () => E.addBlock(sec, 'tab') },
+    { label: tr("Notiz"), quick: tr("Notiz"), icon: 'note', onClick: () => E.addBlock(sec, 'notes') },
+    { label: tr("Anschlagmuster"), quick: tr("Anschlag"), icon: 'wave', onClick: () => E.addBlock(sec, 'strum') },
+    E.paste && { label: tr("Kopiertes einfügen"), icon: 'paste', onClick: () => E.paste(sec) },
+  ]);
+  const secs = song.sections.map((sec, i) => {
+    const folded = E.collapsed(sec);
+    return h('section', { class: 'pad-sec' + (folded ? ' collapsed' : ''), 'data-sec': sec.id, 'data-kind': sectionKind(sec.name) },
+      h('div', { class: 'pad-sec-head' },
+        h('button', { class: 'pad-sec-name', onClick: () => E.rename(sec) }, sec.name || tr("Abschnitt")),
+        h('button', { class: 'pad-round small', 'aria-label': tr("Optionen für {0}", sec.name), onClick: () => E.sectionMenu(sec, i) }, icon('more', 'small'))),
+      [
+        ...sec.blocks.map((b, bi) => (b.type === 'chords' ? chordsEl(sec, b, bi) : h('div', { class: 'pad-blk pad-blk-other' }, E.blockEl(sec, b, bi)))),
+        h('button', { class: 'pad-add-el', onClick: () => addMenu(sec) }, icon('plus', 'small'), sec.blocks.length ? tr("Element") : tr("Akkorde, Tab oder Notiz"))]);
+  });
+  return h('div', { class: 'pad-secs' }, secs);
+}
 
-  // Akkord-Tastatur: Grundton tippen fügt ihn an, danach macht m, 7 … daraus Am, A7 …
-  function chordPad(sec) {
-    const b = chordBlockOf(sec, true);
-    const inst = instrumentOf(song);
-    let lastRoot = null;
-    const show = h('div', { class: 'pad-cp-show' });
-    const grip = h('div', { class: 'pad-cp-grip' });
-    const drawShow = () => {
-      show.replaceChildren(...b.items.map((it, j) => h('span', { class: 'pad-chip' + (j === b.items.length - 1 ? ' last' : '') }, it.name)));
-      if (!b.items.length) show.append(h('span', { class: 'pad-hint' }, tr("Tippe Grundtöne, z. B. G, dann D …")));
-      show.scrollLeft = show.scrollWidth;
-      const ch = b.items.length && findChord(b.items[b.items.length - 1].name, null, inst);
-      grip.innerHTML = ch ? diagramSVG(ch) : '';
-    };
-    const add = (r) => { b.items.push(newChordItem(r)); lastRoot = r; save(); drawShow(); };
-    const qual = (q) => {
-      const it = b.items[b.items.length - 1];
-      if (!it) return;
-      const root = lastRoot || (it.name.match(/^[A-G][#b]?/) || [it.name])[0];
-      it.name = root + q; delete it.chordId; lastRoot = root; save(); drawShow();
-    };
-    const key = (l, fn, cls = '') => h('button', { class: 'pad-key ' + cls, onClick: () => { haptic(); fn(); } }, l);
-    const body2 = h('div', { class: 'pad-cp' },
-      h('div', { class: 'pad-cp-top' }, show, grip),
-      h('div', { class: 'pad-keys pad-roots' }, ROOTS.map((r) => key(r, () => add(r), r.length > 1 ? 'acc' : ''))),
-      h('div', { class: 'pad-keys pad-quals' }, QUALS.map(([q, l]) => key(q ? l : tr("Dur"), () => qual(q), 'q'))),
-      h('div', { class: 'pad-keys pad-cp-act' },
-        key('⌫ ' + tr("Löschen"), () => { b.items.pop(); lastRoot = null; save(); drawShow(); }, 'wide'),
-        key(tr("Fertig"), () => cp.close(), 'wide pad-primary')));
-    drawShow();
-    const cp = sheet({ title: sec.name, body: body2, cls: 'pad-sheet pad-cp-sheet', onClose: draw });
-  }
+// Akkord-Tastatur: Grundton tippen fügt ihn an, danach macht m, 7 … daraus Am, A7 …
+// Mit replace: ersetzt genau diesen Akkord und schließt sich danach.
+export function openChordPad({ song, block: b, title, save, onClose, replace = null }) {
+  const inst = instrumentOf(song);
+  let lastRoot = null, cur = replace;
+  const show = h('div', { class: 'pad-cp-show' });
+  const grip = h('div', { class: 'pad-cp-grip' });
+  const curIdx = () => (cur != null ? cur : b.items.length - 1);
+  const drawShow = () => {
+    show.replaceChildren(...b.items.map((it, j) => h('span', { class: 'pad-chip' + (j === curIdx() ? ' last' : '') }, it.name)));
+    if (!b.items.length) show.append(h('span', { class: 'pad-hint' }, tr("Tippe Grundtöne, z. B. G, dann D …")));
+    show.scrollTop = show.scrollHeight;
+    const it = b.items[curIdx()];
+    const ch = it && findChord(it.name, it.chordId, inst);
+    grip.innerHTML = ch ? diagramSVG(ch) : '';
+  };
+  const add = (r) => {
+    if (cur != null) { const it = b.items[cur]; it.name = r; delete it.chordId; }
+    else b.items.push(newChordItem(r));
+    lastRoot = r; save(); drawShow();
+  };
+  const qual = (q) => {
+    const it = b.items[curIdx()];
+    if (!it) return;
+    const root = lastRoot || (it.name.match(/^[A-G][#b]?/) || [it.name])[0];
+    it.name = root + q; delete it.chordId; lastRoot = root; save(); drawShow();
+  };
+  const key = (l, fn, cls = '') => h('button', { class: 'pad-key ' + cls, onClick: () => { haptic(); fn(); } }, l);
+  const body = h('div', { class: 'pad-cp' },
+    h('div', { class: 'pad-cp-top' }, show, grip),
+    h('div', { class: 'pad-keys pad-roots' }, ROOTS.map((r) => key(r, () => add(r), r.length > 1 ? 'acc' : ''))),
+    h('div', { class: 'pad-keys pad-quals' }, QUALS.map(([q, l]) => key(q ? l : tr("Dur"), () => qual(q), 'q'))),
+    h('div', { class: 'pad-keys pad-cp-act' },
+      cur == null && key('⌫ ' + tr("Löschen"), () => { b.items.pop(); lastRoot = null; save(); drawShow(); }, 'wide'),
+      key(tr("Fertig"), () => cp.close(), 'wide pad-primary' + (cur != null ? ' span2' : ''))));
+  drawShow();
+  const cp = sheet({ title: replace != null ? tr("Akkord ändern") : title, body, cls: 'pad-sheet pad-cp-sheet', onClose });
 }

@@ -142,3 +142,28 @@
 :root[data-pad][data-design] .seg { border-radius: 12px; }
 :root[data-pad][data-design] .seg-btn { border-radius: 9px; font-weight: 600; }
 :root[data-pad][data-design] .library-view .banner + .list, :root[data-pad][data-design] .library-view .list { margin-top: 8px; }
+
+/* Editor im Controller-Design (js/pad.js → padSections) */
+.pad-sec.collapsed > :not(.pad-sec-head) { display: none; }
+.pad-sec.collapsed .pad-sec-name::after { content: " ▸"; color: var(--text-2); }
+.pad-blk { display: flex; flex-direction: column; gap: 8px; }
+.pad-blk + .pad-blk { border-top: 1px solid var(--line); padding-top: 10px; }
+.pad-blk-name { font-family: var(--mono); font-size: 12px; font-weight: 600; color: var(--text-2); text-transform: uppercase; letter-spacing: .08em; }
+.pad-blk-row { display: flex; gap: 8px; align-items: center; }
+.pad-blk-row .pad-play { flex: 1; min-width: 0; }
+.pad-blk-other .block { margin: 0; }
+.pad-add-el { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; border: 1px dashed var(--card-line); border-radius: 8px;
+  background: none; color: var(--text-2); font: inherit; font-size: 15px; font-weight: 600; }
+.pad-key.span2 { grid-column: 1 / -1; }
+/* Kopf, Griffe und „+ Abschnitt“ des normalen Editors im selben Look */
+:root[data-pad][data-design] .pad-song:not(.viewing) .song-head .song-title { font-size: 28px; }
+:root[data-pad][data-design] .pad-song:not(.viewing) .add-sec-btn { min-height: 56px; width: 100%; justify-content: center; border-radius: 12px; background: var(--accent); color: var(--bg); font-weight: 700; font-size: 17px; border: 0; }
+:root[data-pad][data-design] .pad-song:not(.viewing) .add-section { display: flex; gap: 8px; align-items: center; margin-top: 12px; }
+:root[data-pad][data-design] .pad-song:not(.viewing) .add-section .add-sec-btn { flex: 1; }
+:root[data-pad][data-design] .pad-song:not(.viewing) .add-section .add-media { width: 56px; height: 56px; border-radius: 12px; background: var(--surface); border: 1px solid var(--card-line); }
+:root[data-pad][data-design] .pad-song:not(.viewing) .meta-chip, :root[data-pad][data-design] .pad-song:not(.viewing) .pill { min-height: 34px; border-radius: 8px; }
+/* Tabs, Notizen, Anschlag: Name und ··· immer sichtbar, kein Suchen nach verstecktem Menü */
+:root[data-pad][data-design] .pad-blk-other .block-more { opacity: 1; pointer-events: auto; }
+:root[data-pad][data-design] .pad-blk-other .block-head { display: flex; align-items: center; justify-content: space-between; }
+:root[data-pad][data-design] .pad-blk-other .block-kind { font-family: var(--mono); font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; color: var(--text-2); }
+:root[data-pad][data-design] .pad-blk-other .block-kind { display: inline-flex; align-items: center; gap: 6px; }
