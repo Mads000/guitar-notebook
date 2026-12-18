@@ -13,7 +13,7 @@ import { openTabEditor } from './tabeditor.js';
 import { findChord, diagramSVG, openDiagramEditor, songChordList, chordLabels, linkChord, sameGrip, saveUserChord, isChordName } from './chords.js';
 import { exportSongsPDF } from './pdf.js';
 import { songView, byKind, wantsBeside, autoBeside } from './songview.js';
-import { pmOn, pmActive, setPmOld } from './playmode.js';
+import { padActive, padSongDock, openPadEditor } from './pad.js';
 import { mediaSection, addPhotoMenu, openRecorder, openLiveRecorder, closeLiveRecorder } from './media.js';
 import { openImporter, compressChords } from './importer.js';
 import { setupPlayAids } from './playaids.js';
@@ -124,7 +124,7 @@ export async function showEditor(song, { mount, goHome, setlist = null, sidebar 
       h('button', { class: 'glass-btn nav-icon nav-grips', 'aria-label': tr("Griffe zeigen"), onClick: () => { view.classList.toggle('show-grips'); haptic(); requestAnimationFrame(layoutCols); } }, icon('grid', 'small')),
       favBtn,
       h('button', { class: 'glass-btn nav-icon nav-more', 'aria-label': tr("Weitere Aktionen"), onClick: moreMenu }, icon('more'))),
-    h('button', { class: 'glass-btn nav-edit s-only', 'aria-label': tr("Bearbeiten"), onClick: () => setMode('edit') }, icon('pencil', 'small'), h('span', null, tr("Bearbeiten"))),
+    h('button', { class: 'glass-btn nav-edit s-only', 'aria-label': tr("Bearbeiten"), onClick: () => (padActive() ? padEdit() : setMode('edit')) }, icon('pencil', 'small'), h('span', null, tr("Bearbeiten"))),
     doneBtn);
   const main = h('main', { class: 'editor' });
   const media = mediaSection(song, { onAnalyze: (photos) => openImporter({ intoSong: song, mode: 'media', photos, onDone: afterImport }) });
@@ -151,7 +151,7 @@ export async function showEditor(song, { mount, goHome, setlist = null, sidebar 
     jumpOffset: () => jumpOffset(),
   });
   // Handy als Fernbedienung (js/remote.js): links Akkorde, rechts Songtext; ohne Songtext wird er eingeblendet
-  setRemoteTarget({
+  const ctl = {
     alive: () => view.isConnected,
     title: () => song.title || '',
     hasLyrics: () => !!song.showLyrics,
@@ -171,7 +171,11 @@ export async function showEditor(song, { mount, goHome, setlist = null, sidebar 
       return { metro: !!m && m.querySelector('.tp-btn.main')?.getAttribute('aria-label') === tr("Metronom anhalten"), bpm: m ? Number(m.querySelector('.mt-bpm')?.textContent) || 0 : song.bpm || 0,
         rec: !!document.querySelector('.live-rec .lr-rec')?.getAttribute('aria-label')?.startsWith(tr("Aufnahme stoppen")), semis: showSemis, lyrics: !!song.showLyrics };
     },
-  });
+  };
+  setRemoteTarget(ctl);
+  // Controller-Design (Test): große Steuerleiste unten und Schnell-Editor (js/pad.js)
+  const padEdit = () => openPadEditor({ song, onClose: () => render(), onFull: () => setMode('edit') });
+  if (padActive()) { view.classList.add('pad-song'); view.append(padSongDock({ song, ctl, edit: padEdit, more: () => moreMenu() })); }
   const jumpOffset = () => {
     const pin = main.querySelector('.sv-chords-wrap.pinned');
     return nav.offsetHeight + (pin && getComputedStyle(pin).position === 'sticky' ? pin.offsetHeight : 0) + 10;
@@ -361,12 +365,10 @@ export async function showEditor(song, { mount, goHome, setlist = null, sidebar 
     main.style.setProperty('--cs', cscale * deviceScale());
     // Plekto rechnet den Gerätezoom wieder heraus und vergrößert nur die Griffbilder gezielt (styles/sorell.css)
     main.style.setProperty('--ds', deviceScale());
-    const pm = mode === 'view' && pmActive();
-    view.classList.toggle('pm-on', pm);
     if (mode === 'view') {
       const shown = shownSong();
       const changed = shown.song !== song;
-      fill(main, songView(shown.song, shown.tabs, { tapScroll: tapNext, media, pinned, onPin: () => setPinned(!pinned), scale, onMissing: changed ? null : addMissingGrip, notice: changed ? shownNotice(shown.song) : null, extra: extras(), playMode: pm }));
+      fill(main, songView(shown.song, shown.tabs, { tapScroll: tapNext, media, pinned, onPin: () => setPinned(!pinned), scale, onMissing: changed ? null : addMissingGrip, notice: changed ? shownNotice(shown.song) : null, extra: extras() }));
     } else if (useInspector()) {
       // Der große Titel steht auch hier oben im Inhalt, an derselben Stelle wie in der Ansicht
       fill(main, h('div', { class: 'insp-head' }, head()), extras(), chordStrip(), editSections(), song.sections.length ? addSectionEl() : quickStart());
@@ -1269,7 +1271,6 @@ export async function showEditor(song, { mount, goHome, setlist = null, sidebar 
         { section: tr("Anzeige") },
         { label: tr("Darstellung & Tonart …"), icon: 'text', onClick: displaySheet },
         // Spielmodus (Test) eingeschaltet: schnell zwischen alter und neuer Ansicht wechseln (nur dieses Gerät)
-        pmOn() && { label: pmActive() ? tr("Alte Ansicht zeigen") : tr("Spielmodus zeigen"), icon: pmActive() ? 'rows' : 'grid', onClick: () => { setPmOld(pmActive()); render(); } },
         { label: song.showLyrics ? tr("Songtext ausblenden") : tr("Songtext einblenden"), icon: 'doc', onClick: () => setLyrics(!song.showLyrics) },
         { label: tr("Handy als Fernbedienung"), icon: 'sync', onClick: openRemoteHost },
         { label: wantWake ? tr("Display darf ausgehen") : tr("Display anlassen"), icon: 'sun', onClick: async () => { await setWake(!wantWake); if (wantWake) toast(sx(tr("Das Display bleibt an, solange der Song geöffnet ist."), tr("Display bleibt an"))); } },

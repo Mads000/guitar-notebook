@@ -20,7 +20,7 @@ import { openSetlists, addToSetlist, setlistSongs, newSetlist } from './setlists
 import { startTour } from './tour.js';
 import { showTheory, detectKey, keyShort } from './theory.js';
 import { haptic, hapticsEnabled, setHaptics, wideMode, setWideMode, wideQuer, setWideQuer, chordLayoutPref, setChordLayoutPref, deviceScale as deviceScaleOf } from './ui.js';
-import { pmOn, setPmOn, pmLabel, pmSub } from './playmode.js';
+import { padOn, setPadOn, padLabel, padSub } from './pad.js';
 import { openNews, showNewsOnce, NEWS } from './news.js';
 import { openTuner } from './tuner.js';
 import { seedSamples, removeSamples } from './samples.js';
@@ -166,9 +166,9 @@ export async function openSettings() {
     label(tr("App-Größe")),
     h('div', { class: 'seg-block' }, segmented(ZOOMS.map((z) => ({ value: z, label: `${Math.round(z * 100)} %` })), zoomLevel(), (v) => applyZoom(v))),
     note(tr("Verkleinert oder vergrößert die ganze App, wie Zoomen im Browser. Falls sich nichts ändert: App einmal neu starten."), tr("Zoomt die ganze App."), { tag: 'p', cls: 'form-foot' })];
-  // Spielmodus (Test): zweite Spielansicht, nur auf diesem Gerät (js/playmode.js)
+  // Controller-Design (Test): große Knöpfe wie die Fernbedienung, nur auf diesem Gerät (js/pad.js)
   const pmRow = () => {
-    const row = formRow(pmLabel(), toggle(pmOn(), (v) => { setPmOn(v); row.querySelector('.lbl').firstChild.textContent = pmLabel(); row.querySelector('.lbl small').textContent = pmSub(); }), pmSub(), 'grid');
+    const row = formRow(padLabel(), toggle(padOn(), (v) => { setPadOn(v); row.querySelector('.lbl').firstChild.textContent = padLabel(); row.querySelector('.lbl small').textContent = padSub(); showLibrary(); }), padSub(), 'grid');
     return row;
   };
   const songPart = () => [

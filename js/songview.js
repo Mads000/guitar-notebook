@@ -10,7 +10,6 @@ import { strumView } from './strumming.js';
 import { tabView, isEmptyTab } from './tabs.js';
 import { openPlayer } from './tabplayer.js';
 import { lyricsPanel } from './lyrics.js';
-import { pmProgression, pmFit } from './playmode.js';
 
 // In der Ansicht stehen die Akkorde oben, darunter Anschlag und Tabs, zuletzt Notizen und Liedtext
 const ORDER = { chords: 0, strum: 1, tab: 2, notes: 3 }; // strum nur noch in alten, nicht umgewandelten Daten
@@ -262,7 +261,7 @@ function fitRail(top) {
 
 // scale: gewählte Textgröße (Tabs wachsen mit). onMissing(name): Griff anlegen. notice: Hinweis über dem Song.
 // extra: Zeile unter dem Kopf (Versionen, Schlagworte)
-export function songView(song, tabs, { tapScroll = false, media, pinned = false, onPin, scale = 1, onMissing = null, notice = null, extra = null, playMode = false } = {}) {
+export function songView(song, tabs, { tapScroll = false, media, pinned = false, onPin, scale = 1, onMissing = null, notice = null, extra = null } = {}) {
   const meta = [song.artist, ...metaParts(song)].filter(Boolean);
   const inst = instrumentOf(song);
   const used = songChordList(song, inst, { unused: false });
@@ -278,8 +277,6 @@ export function songView(song, tabs, { tapScroll = false, media, pinned = false,
   const songPlay = String(song.play || '').trim();
   const withPlay = (b) => (songPlay && !String(b.play || '').trim() ? { ...b, play: songPlay } : b);
   const block = (b, sec) => {
-    // Spielmodus (Test): Raster statt Liste (js/playmode.js)
-    if (b.type === 'chords' && playMode) return b.items.length && !chordsShownInText(sec) ? h('div', { class: 'sv-block' }, pmProgression(withPlay(b), inst, labels, { repInHead: !!headRep(sec) })) : null;
     if (b.type === 'chords') return b.items.length && !chordsShownInText(sec) ? h('div', { class: 'sv-block' }, progressionView(withPlay(b), inst, labels, layout, { viewing: true, repInHead: !!headRep(sec) })) : null;
     if (b.type === 'strum') return b.strokes.length ? h('div', { class: 'sv-block' }, strumView(b)) : null;
     if (b.type === 'tab') {
@@ -337,7 +334,6 @@ export function songView(song, tabs, { tapScroll = false, media, pinned = false,
   // Plekto: rechts im Kopfband steht das Schlagmuster, wenn der Abschnitt genau eine Akkordfolge hat.
   // Es steht dann nicht noch einmal in der Folge (CSS: .play-in-head).
   const headPlay = (sec) => {
-    if (playMode) return ''; // Spielmodus: Anschlag steht groß im Abschnitt
     const progs = sec.blocks.filter((b) => b.type === 'chords' && b.items.length);
     return progs.length === 1 ? String(withPlay(progs[0]).play || '').trim() : '';
   };
@@ -385,7 +381,7 @@ export function songView(song, tabs, { tapScroll = false, media, pinned = false,
     : (bar || notes) && h('div', { class: 'sv-top' }, bar, notesCard);
   if (pcSide && bar && !lyrChords) fitRail(top[0]);
 
-  const root = h('div', { class: 'song-view' + (song.showLyrics ? ' has-lyrics' : '') + (playMode ? ' pm' : ''), onClick: onTap },
+  const root = h('div', { class: 'song-view' + (song.showLyrics ? ' has-lyrics' : ''), onClick: onTap },
     h('header', { class: 'sv-head' },
       h('h1', { class: 'sv-title' }, song.title, song.favorite && h('span', { class: 'sv-fav c-only', 'aria-label': tr("Favorit") }, '★')),
       meta.length > 0 && h('div', { class: 'sv-meta c-only' }, meta.join('  ·  ')),
@@ -403,5 +399,5 @@ export function songView(song, tabs, { tapScroll = false, media, pinned = false,
     // Songtext nur auf Wunsch (Schalter in den Details), immer ganz unten unter allen Abschnitten
     song.showLyrics && (() => { const p = lyricsPanel(song); if (lyrChords) { chordBar.classList.add('lyr-chords'); const cap = p.querySelector('.lyr-cap'); /* fixiert: im klebenden Kopf; sonst scrollen die Griffe mit weg und der Songtext hat den ganzen Platz */ if (pinned) cap.append(chordBar); else cap.after(chordBar); } return p; })(),
     media);
-  return playMode ? pmFit(root) : root;
+  return root;
 }

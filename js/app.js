@@ -19,7 +19,7 @@ import { startTour } from './tour.js';
 import { showTheory, detectKey, keyShort } from './theory.js';
 import { haptic, hapticsEnabled, setHaptics, wideMode, setWideMode, wideQuer, setWideQuer, chordLayoutPref, setChordLayoutPref, deviceScale as deviceScaleOf } from './ui.js';
 import { openNews, showNewsOnce, NEWS } from './news.js';
-import { pmAskIfDue } from './playmode.js';
+import { padActive, showPadHome, initPad } from './pad.js';
 import { openTuner } from './tuner.js';
 import { seedSamples, removeSamples } from './samples.js';
 import { exportSongsPDF } from './pdf.js';
@@ -406,7 +406,7 @@ const PERIODS = { all: { label: tr("Alle"), days: 0 }, 7: { label: tr("7 Tage"),
 const saveFilter = () => db.setSetting('libFilter', filter);
 
 async function showLibrary(dir = null) {
-  setTimeout(pmAskIfDue, 1500); // Spielmodus (Test): nach 7 Tagen einmal fragen, nur hier in der Songliste
+  if (padActive()) return showPadHome(dir); // Controller-Design (Test): eigene Startseite (js/pad.js)
   // Versionen eines Songs erscheinen als ein Eintrag
   const songs = groupedSongs(await db.getAll('songs'));
   let folders = await listFolders();
@@ -1015,6 +1015,15 @@ function pickLanguage() {
     document.body.append(wrap);
   });
 }
+
+// Controller-Design (Test): dieselben App-Funktionen für die eigene Startseite und die einfachen Einstellungen
+initPad({
+  mount: (el, dir) => mount(el, dir), openSong, newSongFlow, importFlow, openSettings, openNews, openSetlists, showLibrary, backupNow,
+  ZOOMS, applyTheme, applyZoom, zoomLevel, theme: () => theme,
+  openTuner: async () => openTuner({ instrument: (await db.getSetting('lastInstrument', 'guitar')) === 'ukulele' ? 'ukulele' : 'guitar' }),
+  openMetronome: (host) => import('./metronome.js').then((m) => m.openMetronome({ host })),
+  openRemote: () => import('./remote.js').then((r) => r.openRemoteHost()),
+});
 
 // Einstellungen bekommen die App-Funktionen und den Zustand, den sie lesen oder setzen
 initSettings({
