@@ -1,37 +1,13 @@
 /* Plekto © 2026 Mads (github.com/Mads000). Alle Rechte vorbehalten, siehe LICENSE. */
 /* Controller-Design (Test), Logik in js/pad.js. Wie die Fernbedienung: große Flächen, 8 px Ecken, feiner Rand,
    Hauptknopf schwarz (Akzent). Gilt nur, wenn :root[data-pad] gesetzt ist bzw. für .pad-* Elemente. */
-:root { --pad-gap: 10px; --pad-dock-h: 150px; }
+:root { --pad-gap: 10px; --pad-dock-h: 118px; }
 
-/* ---------- Startseite ---------- */
-.pad-view { display: flex; flex-direction: column; overflow: hidden; gap: 12px;
-  padding: calc(env(safe-area-inset-top) + 14px) 14px 0; }
-.pad-head { display: flex; align-items: center; justify-content: space-between; }
-.pad-brand { margin: 0; font-family: var(--font-head); font-size: 34px; font-weight: 800; letter-spacing: -0.02em; }
+/* ---------- Bausteine (Mehr, Schnell-Editor) ---------- */
 .pad-round { width: 46px; height: 46px; border-radius: 50%; border: 1px solid var(--card-line); background: var(--surface);
   color: var(--text); display: grid; place-items: center; padding: 0; }
 .pad-round.small { width: 38px; height: 38px; }
-.pad-seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; padding: 3px; border-radius: 12px; background: var(--surface-2); }
-.pad-seg-btn { border: 0; border-radius: 9px; min-height: 44px; font: inherit; font-weight: 600; font-size: 16px; background: none; color: var(--text-2); }
-.pad-seg-btn[aria-pressed="true"] { background: var(--surface); color: var(--text); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
-.pad-body { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; display: flex; flex-direction: column; gap: var(--pad-gap);
-  padding-bottom: calc(env(safe-area-inset-bottom) + 100px); margin: 0 -14px; padding-left: 14px; padding-right: 14px; }
-.pad-search { font: inherit; font-size: 17px; padding: 14px 16px; border-radius: 12px; border: 1px solid var(--card-line); background: var(--surface); color: var(--text); flex: none; }
-.pad-hero { flex: none; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; text-align: left; padding: 18px 18px 20px;
-  border: 0; border-radius: 8px; background: var(--accent); color: var(--bg); font: inherit; touch-action: manipulation; transition: transform .08s; }
-.pad-hero:active, .pad-songrow:active, .pad-tile:active, .pad-big:active, .pad-cta:active, .pad-key:active, .pad-chip:active { transform: scale(0.97); }
-.pad-hero-k { font-family: var(--mono); font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .1em; opacity: .7; }
-.pad-hero-t { font-family: var(--font-head); font-size: 28px; font-weight: 700; line-height: 1.1; }
-.pad-hero-c { font-family: var(--mono); font-size: 15px; opacity: .8; }
-.pad-list { display: flex; flex-direction: column; gap: 8px; }
-.pad-songrow { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 2px 10px; text-align: left; width: 100%;
-  padding: 14px 16px; min-height: 68px; border: 1px solid var(--card-line); border-radius: 8px; background: var(--surface); color: var(--text); font: inherit;
-  touch-action: manipulation; transition: transform .08s; }
-.pad-song-main { display: flex; flex-direction: column; min-width: 0; }
-.pad-song-t { font-family: var(--font-head); font-size: 19px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.pad-song-a { font-size: 14px; color: var(--text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.pad-song-c { grid-column: 1; font-family: var(--mono); font-size: 13px; color: var(--text-2); }
-.pad-star { grid-column: 2; grid-row: 1; color: var(--text-2); }
+.pad-tile:active, .pad-big:active, .pad-cta:active, .pad-key:active, .pad-chip:active { transform: scale(0.97); }
 .pad-hint { color: var(--text-2); font-size: var(--fs-s, 14px); margin: 6px 2px; }
 .pad-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: var(--pad-gap); }
 .pad-tile { display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-end; gap: 2px; min-height: 104px; padding: 14px;
@@ -44,7 +20,7 @@
 .pad-tile.on { background: var(--accent); border-color: var(--accent); color: var(--bg); }
 .pad-tile.on .pad-tile-sub { color: inherit; opacity: .75; }
 .pad-dock { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; display: flex; flex-direction: column; gap: 8px;
-  padding: 12px 14px calc(env(safe-area-inset-bottom) + 12px); background: linear-gradient(to top, var(--bg) 70%, transparent); }
+  padding: 8px 14px calc(env(safe-area-inset-bottom) + 8px); }
 .pad-cta { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 60px; border: 0; border-radius: 12px;
   background: var(--accent); color: var(--bg); font: inherit; font-size: 18px; font-weight: 700; touch-action: manipulation; transition: transform .08s; }
 
@@ -55,15 +31,15 @@
 :root[data-pad] .pad-song .tab-player { bottom: calc(var(--pad-dock-h) + env(safe-area-inset-bottom) + 8px) !important; }
 .pad-song-dock { background: var(--bg); border-top: 1px solid var(--line); padding-top: 10px; }
 .pad-pads { display: grid; grid-template-columns: 1fr 1fr; gap: var(--pad-gap); }
-.pad-big { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 74px;
+.pad-big { display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 8px; min-height: 56px;
   border: 1px solid var(--card-line); border-radius: 8px; background: var(--surface); color: var(--text); font: inherit;
   touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: transform .08s; user-select: none; -webkit-user-select: none; }
-.pad-big-label { font-size: 24px; font-weight: 700; }
-.pad-big-sub { font-size: 13px; opacity: .7; }
+.pad-big-label { font-size: 19px; font-weight: 700; }
+.pad-big-sub { font-size: 12px; opacity: .7; }
 .pad-primary { background: var(--accent) !important; border-color: var(--accent) !important; color: var(--bg) !important; }
 .pad-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-.pad-small { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; border: 1px solid var(--card-line); border-radius: 12px;
-  background: var(--surface-2); color: var(--text); font: inherit; font-size: 15px; font-weight: 600; touch-action: manipulation; }
+.pad-small { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 38px; border: 1px solid var(--card-line); border-radius: 12px;
+  background: var(--surface); color: var(--text); font: inherit; font-size: 14px; font-weight: 600; touch-action: manipulation; }
 /* Handy quer: alles in einer schmalen Reihe, damit der Song Platz behält */
 @media (orientation: landscape) and (max-height: 600px) {
   :root { --pad-dock-h: 64px; }
@@ -73,9 +49,6 @@
   .pad-big { min-height: 50px; flex-direction: row; gap: 8px; }
   .pad-big-label { font-size: 19px; }
   .pad-small { min-height: 50px; flex-direction: column; gap: 0; font-size: 12px; }
-  .pad-view { padding-left: calc(env(safe-area-inset-left) + 14px); padding-right: calc(env(safe-area-inset-right) + 14px); }
-  .pad-home .pad-tiles { grid-template-columns: repeat(4, 1fr); }
-  .pad-home .pad-dock { left: auto; width: 280px; background: none; }
   :root[data-pad] .pad-song.viewing .cols-fixed, :root[data-pad] .pad-song.viewing main.editor { padding-bottom: calc(var(--pad-dock-h) + env(safe-area-inset-bottom) + 6px); }
 }
 
@@ -88,7 +61,7 @@
 .pad-switch > span { flex: 1; display: flex; flex-direction: column; }
 .pad-switch small { color: var(--text-2); font-size: 13px; }
 .pad-more { padding: 4px 16px 20px; }
-.pad-tile.pad-sq { min-height: 84px; justify-content: center; align-items: center; text-align: center; }
+.pad-tile.pad-sq { min-height: 74px; justify-content: center; align-items: center; text-align: center; }
 .pad-tile.pad-sq > .icon { margin: 0 0 2px; }
 .pad-tile.pad-mini .pad-tile-label { font-size: 28px; line-height: 1; }
 .pad-rec .pad-tile-label::before { content: ""; display: inline-block; width: .55em; height: .55em; border-radius: 50%; background: #e5484d; margin-right: 8px; vertical-align: .05em; }
@@ -148,3 +121,24 @@
   .pad-key { min-height: 46px; font-size: 17px; }
   .pad-cp-top { min-height: 60px; }
 }
+
+/* ---------- Durchgehender Look für die normalen Seiten (nur Handy, :root[data-pad]) ----------
+   Alles wird zur Kachel: weiße Fläche, feiner Rand, 8 px Ecken. Umschalter als graue Leiste mit weißem Feld. */
+:root[data-pad][data-design] .library-view .search.glass,
+:root[data-pad][data-design] .set-search, :root[data-pad][data-design] .settings-search { background: var(--surface); border: 1px solid var(--card-line); border-radius: 12px; }
+:root[data-pad][data-design] .library-view .folder-pills.tabs { gap: 4px; padding: 3px; margin-top: 12px; border-radius: 12px; background: var(--surface-2); box-shadow: none; }
+:root[data-pad][data-design] .library-view .folder-pills.tabs .pill,
+:root[data-pad][data-design] .library-view .folder-pills.tabs .pill:not(.on):not(.add) { flex: 1 0 auto; justify-content: center; padding: 8px 10px; border-radius: 9px; font-weight: 600; }
+:root[data-pad][data-design] .library-view .folder-pills.tabs .pill.on { background: var(--surface); color: var(--text); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+:root[data-pad][data-design] .library-view .folder-pills.tabs .sel-indicator { display: none; }
+:root[data-pad][data-design] .library-view .list { display: flex; flex-direction: column; gap: 8px; }
+:root[data-pad][data-design] .library-view .list .row { border: 0; }
+:root[data-pad][data-design] .library-view .list .row-main { padding: 12px 14px; border: 1px solid var(--card-line); border-radius: 8px; background: var(--surface); }
+:root[data-pad][data-design] .library-view .list .row.on .row-main { background: var(--accent); }
+:root[data-pad][data-design] .library-view .list .row-title { font-family: var(--font-head); font-weight: 700; }
+/* Menüs und Einstellungs-Kacheln: Kacheln wie auf der Fernbedienung */
+:root[data-pad][data-design] .as-tile { height: 68px; background: var(--surface); border: 1px solid var(--card-line); border-radius: 8px; font-size: 12px; }
+:root[data-pad][data-design] .as-tile .icon { width: 22px; height: 22px; }
+:root[data-pad][data-design] .seg { border-radius: 12px; }
+:root[data-pad][data-design] .seg-btn { border-radius: 9px; font-weight: 600; }
+:root[data-pad][data-design] .library-view .banner + .list, :root[data-pad][data-design] .library-view .list { margin-top: 8px; }

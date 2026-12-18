@@ -1,18 +1,16 @@
 // Plekto © 2026 Mads (github.com/Mads000). Alle Rechte vorbehalten, siehe LICENSE.
-// Controller-Design (Test): Die Handy-App im Stil der Fernbedienung (js/remote.js) – wenige, große Knöpfe,
-// klar geordnet. Startseite mit Reitern, Song mit Steuerleiste unten, vereinfachte Einstellungen und ein
-// Schnell-Editor mit Akkord-Tastatur. Nur am Handy/Tablet (unter 1000 px), das normale Design bleibt Standard.
+// Controller-Design (Test): Die Handy-App im Stil der Fernbedienung (js/remote.js). Alle Seiten und Funktionen
+// bleiben, sie bekommen nur durchgehend den Kachel-Look (styles/pad.css). Dazu im Song eine Steuerleiste unten
+// und ein Schnell-Editor mit Akkord-Tastatur. Nur am Handy/Tablet (unter 1000 px), das normale Design bleibt Standard.
 // Zustand nur auf diesem Gerät (localStorage „gn-pad“), nicht in Backup, Sync oder Cloud.
 import { tr } from './i18n.js';
-import { h, icon, sheet, dialog, ask, confirmDialog, actionSheet, segmented, toggle, toast, haptic, anyOverlayOpen, chordLayoutPref, setChordLayoutPref, HANDBOOK } from './ui.js';
-import * as db from './storage.js';
-import { groupedSongs, touch, newSection, newBlock, newChordItem, SECTION_PRESETS, sectionKind, instrumentOf, firstProgression } from './songs.js';
+import { h, icon, sheet, dialog, ask, confirmDialog, actionSheet, haptic, anyOverlayOpen } from './ui.js';
+import { touch, newSection, newBlock, newChordItem, SECTION_PRESETS, sectionKind, instrumentOf } from './songs.js';
 import { findChord, diagramSVG } from './chords.js';
 
 const KEY = 'gn-pad';
 const DAY = 864e5;
 const TEST_DAYS = 7;
-const LAST = 'gn-pad-last';
 try { localStorage.removeItem('gn-playmode'); } catch { /* alter Test (Spielmodus) ist vorbei */ }
 
 function load() { try { return JSON.parse(localStorage.getItem(KEY) || 'null') || { on: false }; } catch { return { on: false }; } }
@@ -34,16 +32,16 @@ function daysLeft(now = Date.now()) {
 export const padLabel = () => (load().kept ? tr("Controller-Design") : tr("Controller-Design (Test)"));
 export function padSub() {
   const left = daysLeft();
-  if (!padOn() || left == null) return tr("Große Knöpfe wie die Fernbedienung, nur am Handy");
+  if (!padOn() || left == null) return tr("Look der Fernbedienung, nur am Handy");
   if (left <= 0) return tr("Testzeit vorbei");
   return left === 1 ? tr("Test läuft, noch 1 Tag") : tr("Test läuft, noch {0} Tage", left);
 }
 
 // Nach 7 Tagen einmal fragen, nur auf der Startseite
 let asked = false;
-async function askIfDue() {
+export async function padAskIfDue() {
   if (asked || !padActive() || load().kept || daysLeft() > 0) return;
-  if (!document.querySelector('.pad-home') || anyOverlayOpen()) return;
+  if (/^#\/(song|set)\//.test(location.hash) || !document.querySelector('.library-view') || anyOverlayOpen()) return;
   asked = true;
   const v = await dialog({
     title: tr("Controller-Design behalten?"),
@@ -71,105 +69,9 @@ const tile = (label, sub, onClick, cls = '', ic = null) => {
   b.sub = subEl;
   return b;
 };
-const segBar = (items, cur, onPick) => {
-  const el = h('div', { class: 'pad-seg' });
-  const draw = () => el.replaceChildren(...items.map(([v, label]) => h('button', { class: 'pad-seg-btn', 'aria-pressed': String(v === cur), onClick: () => { if (v === cur) return; haptic(); cur = v; draw(); onPick(v); } }, label)));
-  draw();
-  return el;
-};
-
-// ---------- Startseite ----------
-let homeTab = 'songs', homeQuery = '';
-export async function showPadHome(dir) {
-  setTimeout(askIfDue, 1500);
-  const all = groupedSongs(await db.getAll('songs')).sort((a, b) => String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')));
-  let lastId = null;
-  try { lastId = localStorage.getItem(LAST); } catch { /* egal */ }
-  const last = all.find((s) => s.id === lastId) || all[0];
-  const view = h('div', { class: 'view pad-view pad-home' });
-  const body = h('div', { class: 'pad-body' });
-  const search = h('input', { class: 'pad-search', type: 'search', placeholder: tr("Song suchen"), value: homeQuery, onInput: () => { homeQuery = search.value; drawList(); } });
-  const list = h('div', { class: 'pad-list' });
-  const songRow = (s) => {
-    const meta = [s.artist, instrumentOf(s) === 'ukulele' && tr("Ukulele"), s.capo ? tr("Capo {0}", s.capo) : ''].filter(Boolean).join(' · ');
-    const prog = firstProgression(s, 4);
-    return h('button', { class: 'pad-songrow', onClick: () => H.openSong(s) },
-      h('span', { class: 'pad-song-main' },
-        h('span', { class: 'pad-song-t' }, s.title || tr("Ohne Titel")),
-        meta && h('span', { class: 'pad-song-a' }, meta)),
-      prog && h('span', { class: 'pad-song-c' }, prog),
-      s.favorite && icon('star', 'small pad-star'));
-  };
-  function drawList() {
-    const q = homeQuery.trim().toLowerCase();
-    const src = homeTab === 'fav' ? all.filter((s) => s.favorite) : all;
-    const hit = src.filter((s) => !q || [s.title, s.artist, ...(s.tags || [])].join(' ').toLowerCase().includes(q));
-    list.replaceChildren(...hit.map(songRow));
-    if (!hit.length) list.append(h('p', { class: 'pad-hint' }, q ? tr("Nichts gefunden.") : homeTab === 'fav' ? tr("Noch keine Favoriten. Im Song oben auf den Stern tippen.") : tr("Noch keine Songs. Leg unten deinen ersten an.")));
-  }
-  const tools = () => h('div', { class: 'pad-tiles' },
-    tile(tr("Stimmgerät"), tr("Gitarre & Ukulele"), () => H.openTuner(), '', 'fork'),
-    tile(tr("Metronom"), tr("Takt halten"), () => H.openMetronome(view), '', 'clock'),
-    tile(tr("Setlisten"), tr("Songs für den Auftritt"), () => H.openSetlists(), '', 'list'),
-    tile(tr("Musiktheorie"), tr("Tonarten & Akkorde"), () => { location.hash = '#/theory'; }, '', 'key'),
-    tile(tr("Fernbedienung"), tr("PC vom Handy steuern"), () => H.openRemote(), '', 'sync'),
-    tile(tr("Importieren"), tr("aus Text oder Foto"), () => H.importFlow('text'), '', 'doc'),
-    tile(tr("Einstellungen"), tr("einfach & übersichtlich"), () => openPadSettings(), '', 'settings'),
-    tile(tr("Neuigkeiten"), tr("Was ist neu?"), () => H.openNews(), '', 'info'));
-  function drawBody() {
-    if (homeTab === 'tools') { body.replaceChildren(tools()); return; }
-    const hero = homeTab === 'songs' && last && !homeQuery && h('button', { class: 'pad-hero', onClick: () => H.openSong(last) },
-      h('span', { class: 'pad-hero-k' }, tr("Weiterspielen")),
-      h('span', { class: 'pad-hero-t' }, last.title || tr("Ohne Titel")),
-      h('span', { class: 'pad-hero-c' }, firstProgression(last, 4) || last.artist || ''));
-    body.replaceChildren(search, hero || '', list);
-    drawList();
-  }
-  const seg = segBar([['songs', tr("Songs")], ['fav', tr("Favoriten")], ['tools', tr("Werkzeuge")]], homeTab, (v) => { homeTab = v; drawBody(); body.scrollTop = 0; });
-  view.append(
-    h('div', { class: 'pad-head' },
-      h('h1', { class: 'pad-brand' }, 'Plekto'),
-      h('button', { class: 'pad-round', 'aria-label': tr("Einstellungen"), onClick: () => openPadSettings() }, icon('settings'))),
-    seg, body,
-    h('div', { class: 'pad-dock' }, h('button', { class: 'pad-cta', onClick: newMenu }, icon('plus'), tr("Neuer Song"))));
-  drawBody();
-  H.mount(view, dir);
-}
-
-function newMenu() {
-  actionSheet(tr("Neuer Song"), [
-    { label: tr("Leerer Song"), quick: tr("Leer"), icon: 'compose', onClick: () => H.newSongFlow() },
-    { label: tr("Aus Text oder Datei …"), quick: tr("Aus Text"), icon: 'doc', onClick: () => H.importFlow('text') },
-    { label: tr("Aus Foto, PDF oder Video …"), quick: tr("Aus Foto"), icon: 'camera', onClick: () => H.importFlow('media') },
-    { label: tr("KI-Idee …"), quick: tr("KI-Idee"), icon: 'magic', onClick: () => H.importFlow('ai') },
-  ]);
-}
-
-// ---------- Einstellungen, vereinfacht ----------
-export function openPadSettings() {
-  const lbl = (t) => h('div', { class: 'pad-label' }, t);
-  const body = h('div', { class: 'pad-settings' },
-    lbl(tr("Aussehen")),
-    segmented([{ value: 'system', label: tr("Automatisch") }, { value: 'light', label: tr("Hell") }, { value: 'dark', label: tr("Dunkel") }], H.theme(), (v) => { H.applyTheme(v); db.setSetting('theme', v); }),
-    lbl(tr("Größe der App")),
-    segmented(H.ZOOMS.map((z) => ({ value: z, label: `${Math.round(z * 100)} %` })), H.zoomLevel(), (v) => H.applyZoom(v)),
-    lbl(tr("Akkorde im Song")),
-    segmented([{ value: 'inline', label: tr("Nebeneinander") }, { value: 'rows', label: tr("Untereinander") }], chordLayoutPref(), (v) => setChordLayoutPref(v)),
-    lbl(tr("Mehr")),
-    h('div', { class: 'pad-tiles' },
-      tile(tr("Backup"), tr("jetzt sichern"), () => H.backupNow(), '', 'download'),
-      tile(tr("Handbuch"), tr("alles erklärt"), () => window.open(HANDBOOK, '_blank'), '', 'info'),
-      tile(tr("Alle Einstellungen"), tr("Sync, Cloud, Details"), () => { s.close(); H.openSettings(); }, 'pad-wide', 'settings')),
-    h('label', { class: 'pad-switch' },
-      h('span', null, h('b', null, padLabel()), h('small', null, padSub())),
-      toggle(true, (v) => { if (!v) { s.close(); setPadOn(false); H.showLibrary(); toast(tr("Normales Design ist zurück")); } })));
-  const s = sheet({ title: tr("Einstellungen"), body, full: true, right: { label: tr("Fertig"), bold: true }, cls: 'pad-sheet' });
-}
-
 // ---------- Song: Steuerleiste unten ----------
 // ctl: dieselben Befehle, die auch die Fernbedienung schickt (editor.js → setRemoteTarget)
-export function padSongDock({ song, ctl, edit, more }) {
-  try { localStorage.setItem(LAST, song.id); } catch { /* egal */ }
+export function padSongDock({ song, ctl, quick, edit, more }) {
   const big = (label, sub, fn, cls) => h('button', { class: 'pad-big ' + cls, onClick: () => { haptic(); fn(); setTimeout(sync, 400); } },
     h('span', { class: 'pad-big-label' }, label), h('span', { class: 'pad-big-sub' }, sub));
   const lyr = big(tr("Text"), '', () => ctl.lyrics(), 'pad-lyr');
@@ -179,13 +81,13 @@ export function padSongDock({ song, ctl, edit, more }) {
     h('div', { class: 'pad-row' },
       small('left', tr("Zurück"), () => ctl.chords(-1)),
       small('up', tr("Anfang"), () => ctl.top()),
-      small('more', tr("Mehr"), () => padMore({ ctl, edit, more }))));
+      small('more', tr("Mehr"), () => padMore({ ctl, quick, edit, more }))));
   function sync() { lyr.lastChild.textContent = ctl.hasLyrics() ? tr("weiter") : tr("einblenden"); }
   sync();
   return dock;
 }
 
-function padMore({ ctl, edit, more }) {
+function padMore({ ctl, quick, edit, more }) {
   const metroT = tile(tr("Metronom"), tr("Start"), () => ctl.metro(), 'pad-sq');
   const tapT = tile(tr("Tap"), tr("Tempo antippen"), () => ctl.tap(), 'pad-sq');
   const recT = tile(tr("Aufnahme"), tr("starten"), () => ctl.rec(), 'pad-sq pad-rec');
@@ -198,8 +100,9 @@ function padMore({ ctl, edit, more }) {
     recT, lyrT,
     mini('♭', tr("Halbton tiefer"), () => ctl.semis(-1)), mini('♯', tr("Halbton höher"), () => ctl.semis(1)),
     keyT,
-    tile(tr("Bearbeiten"), tr("einfach"), () => { s.close(); edit(); }, 'pad-sq', 'pencil'),
-    tile(tr("Alles"), tr("weitere Aktionen"), () => { s.close(); more(); }, 'pad-sq', 'more'));
+    tile(tr("Schnell-Editor"), tr("Akkorde tippen"), () => { s.close(); quick(); }, 'pad-sq', 'pencil'),
+    tile(tr("Bearbeiten"), tr("alles"), () => { s.close(); edit(); }, 'pad-sq', 'compose'),
+    tile(tr("Alle Aktionen"), tr("Teilen, Darstellung, Theorie …"), () => { s.close(); more(); }, 'pad-sq pad-wide', 'more'));
   function show() {
     let m = {};
     try { m = ctl.info(); } catch { /* egal */ }

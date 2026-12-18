@@ -2101,4 +2101,11 @@ export default {
   "Noch leer. Leg unten den ersten Abschnitt an, z. B. Verse.": "Still empty. Add the first section below, e.g. Verse.",
   "Tippe Grundtöne, z. B. G, dann D …": "Tap root notes, e.g. G, then D …",
   "Neu zum Testen: das Controller-Design fürs Handy, im Stil der Fernbedienung. Große, klar geordnete Knöpfe: Startseite mit Songs, Favoriten und Werkzeugen, im Song unten zwei große Flächen zum Blättern, einfache Einstellungen und ein Schnell-Editor mit Akkord-Tastatur. Einschalten unter Einstellungen → Darstellung → „Controller-Design (Test)“. Der alte Spielmodus-Test ist dafür raus.": "New to try: the controller design for phones, styled like the remote. Big, clearly arranged buttons: a start page with songs, favorites and tools, two large pads at the bottom of a song for paging, simple settings and a quick editor with a chord keypad. Turn it on under Settings → Display → “Controller design (test)”. The old play mode test is gone.",
+  "Look der Fernbedienung, nur am Handy": "Look of the remote, phone only",
+  "Schnell-Editor": "Quick editor",
+  "Akkorde tippen": "Tap chords",
+  "alles": "everything",
+  "Alle Aktionen": "All actions",
+  "Teilen, Darstellung, Theorie …": "Share, display, theory …",
+  "Controller-Design (Test) überarbeitet: Alle Seiten bleiben wie gewohnt, mit Ordnern, Setlisten und Filtern, bekommen aber durchgehend den Kachel-Look der Fernbedienung. Im Song unten eine feinere Steuerleiste (Akkorde, Text, Zurück, Anfang, Mehr). Unter „Mehr“ gibt es den Schnell-Editor mit Akkord-Tastatur. Einschalten unter Einstellungen → Darstellung → „Controller-Design (Test)“. Der alte Spielmodus-Test ist dafür raus.": "Controller design (test) reworked: every page stays as you know it, with folders, setlists and filters, but gets the tile look of the remote throughout. A finer control bar at the bottom of a song (chords, text, back, top, more). Under “More” you'll find the quick editor with a chord keypad. Turn it on under Settings → Display → “Controller design (test)”. The old play mode test is gone.",
 };

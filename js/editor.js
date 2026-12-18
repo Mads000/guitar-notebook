@@ -124,7 +124,7 @@ export async function showEditor(song, { mount, goHome, setlist = null, sidebar 
       h('button', { class: 'glass-btn nav-icon nav-grips', 'aria-label': tr("Griffe zeigen"), onClick: () => { view.classList.toggle('show-grips'); haptic(); requestAnimationFrame(layoutCols); } }, icon('grid', 'small')),
       favBtn,
       h('button', { class: 'glass-btn nav-icon nav-more', 'aria-label': tr("Weitere Aktionen"), onClick: moreMenu }, icon('more'))),
-    h('button', { class: 'glass-btn nav-edit s-only', 'aria-label': tr("Bearbeiten"), onClick: () => (padActive() ? padEdit() : setMode('edit')) }, icon('pencil', 'small'), h('span', null, tr("Bearbeiten"))),
+    h('button', { class: 'glass-btn nav-edit s-only', 'aria-label': tr("Bearbeiten"), onClick: () => setMode('edit') }, icon('pencil', 'small'), h('span', null, tr("Bearbeiten"))),
     doneBtn);
   const main = h('main', { class: 'editor' });
   const media = mediaSection(song, { onAnalyze: (photos) => openImporter({ intoSong: song, mode: 'media', photos, onDone: afterImport }) });
@@ -175,7 +175,7 @@ export async function showEditor(song, { mount, goHome, setlist = null, sidebar 
   setRemoteTarget(ctl);
   // Controller-Design (Test): große Steuerleiste unten und Schnell-Editor (js/pad.js)
   const padEdit = () => openPadEditor({ song, onClose: () => render(), onFull: () => setMode('edit') });
-  if (padActive()) { view.classList.add('pad-song'); view.append(padSongDock({ song, ctl, edit: padEdit, more: () => moreMenu() })); }
+  if (padActive()) { view.classList.add('pad-song'); view.append(padSongDock({ song, ctl, quick: padEdit, edit: () => setMode('edit'), more: () => moreMenu() })); }
   const jumpOffset = () => {
     const pin = main.querySelector('.sv-chords-wrap.pinned');
     return nav.offsetHeight + (pin && getComputedStyle(pin).position === 'sticky' ? pin.offsetHeight : 0) + 10;
