@@ -2149,4 +2149,9 @@ export default {
   "Aus: bisheriges Design": "Off: previous design",
   "Controller-Design: Der Kasten um die Griffe fällt nur noch am PC (und quer) weg, wenn der Songtext daneben steht. Am Handy bleibt er immer.": "Controller design: the box around chord grips is only removed on the PC (and in landscape) when lyrics are shown beside them. On the phone it always stays.",
   "Controller-Design am PC: Der Ansichten-Umschalter oben ist eine graue Leiste wie Alle/Favoriten, Filter, ···, Suche und „Neuer Song“ sind Kacheln. Seitenleiste, Einstellungen und das Bearbeiten-Feld rechts haben Überschriften in der neuen Schrift und weiche Ecken.": "Controller design on the PC: the view switcher at the top is a grey bar like All/Favourites, and filter, ···, search and “New song” are tiles. Sidebar, settings and the edit panel on the right use headings in the new font and soft corners.",
+  "Aufnahmen auf anderen Geräten: Ist die Cloud verbunden, zeigt ein Song jetzt auch Aufnahmen an, die nur auf deinem anderen Gerät liegen, etwa „Aufnahme 1 · 0:42 · nur auf iPhone“. Der Ton bleibt dort. Willst du ihn hier hören, wähle dort ··· → „In der Cloud sichern“.": "Recordings on other devices: with the cloud connected, a song now also lists recordings that are only on your other device, e.g. “Recording 1 · 0:42 · only on iPhone”. The audio stays there. To hear it here, choose ··· → “Save to cloud” on that device.",
+  "Zum Anhören auf {0} über ··· „In der Cloud sichern“ wählen.": "To listen, choose ··· “Save to cloud” on {0}.",
+  "dem anderen Gerät": "the other device",
+  "{0} · nur auf {1}": "{0} · only on {1}",
+  "einem anderen Gerät": "another device",
 };

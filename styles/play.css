@@ -446,3 +446,6 @@
   .rc-more > :last-child { grid-column: auto; }
   .rc-show-songs .rc-songs-panel { grid-column: 1 / -1; grid-row: 2 / 4; }
 }
+/* Aufnahme liegt nur auf einem anderen Gerät: nur Hinweis, kein Abspielen */
+.audio-row.elsewhere { opacity: 0.6; }
+.audio-row.elsewhere .play-btn.off { display: inline-flex; align-items: center; justify-content: center; background: var(--fill); color: var(--text-2); }

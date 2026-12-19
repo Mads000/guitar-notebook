@@ -6,7 +6,8 @@
 import { tr } from './i18n.js';
 import * as db from './storage.js';
 import { h, fill, icon, sheet, toast, ask, confirmDialog, alertDialog, actionRow, formRow, relDay, relDate, fullDate, actionSheet, toggle } from './ui.js';
-import { exportOneMedia, normMedia } from './media.js';
+import { exportOneMedia, normMedia, REMOTE_LIST } from './media.js';
+import { thisDevice } from './sync.js';
 import { NORM, normalizeExisting, importRaw } from './backup.js';
 import { trashSong } from './songs.js';
 import { loadUserChords } from './chords.js';
@@ -232,12 +233,53 @@ async function readMedia(f) {
     return { ...normMedia(obj.m), cloud: true, cloudAt: f.modifiedTime };
   } catch (e) { if (gd.isAuthError(e)) throw e; console.warn('Cloud-Medium übersprungen', f.name, e); return null; }
 }
+// Liste der Aufnahmen, die nur auf einem Gerät liegen (ohne Ton): Die anderen Geräte zeigen dann
+// im Song „Aufnahme auf iPhone“ an. Je Gerät eine kleine Datei „plekto-medialist-<Geräte-ID>.json“.
+const MLIST = /^plekto-medialist-(.+)\.json$/;
+async function syncMediaList(files, all) {
+  const me = await thisDevice();
+  const items = all.filter((m) => m.kind === 'audio' && !m.cloud).map((m) => ({ id: m.id, songId: m.songId, name: m.name, duration: Math.round(m.duration || 0), createdAt: m.createdAt }));
+  const mine = files.find((f) => f.name === `plekto-medialist-${me.id}.json`);
+  const sig = JSON.stringify([me.name, items]);
+  const st = gd.state();
+  if (sig !== st.mediaListSig || !mine) {
+    if (items.length || mine) {
+      const text = JSON.stringify({ app: 'plekto', kind: 'medialist', device: me.name, items });
+      const k = st.key;
+      await gd.upload(`plekto-medialist-${me.id}.json`, k ? await gd.encrypt(text, k) : text, mine?.id);
+    }
+    gd.setState({ mediaListSig: sig });
+  }
+  // Listen der anderen Geräte nur neu laden, wenn sich ihre Datei geändert hat
+  let cache = {};
+  try { cache = JSON.parse(localStorage.getItem(REMOTE_LIST)) || {}; } catch { /* leer */ }
+  const next = {};
+  let changed = false;
+  for (const f of files) {
+    const x = MLIST.exec(f.name);
+    if (!x || x[1] === me.id) continue;
+    if (cache[x[1]]?.at === f.modifiedTime) { next[x[1]] = cache[x[1]]; continue; }
+    changed = true;
+    try {
+      let obj = JSON.parse(await gd.download(f.id));
+      if (gd.isEncrypted(obj)) { const k = gd.state().key; if (!k || k.salt !== obj.salt) continue; obj = JSON.parse(await gd.decrypt(obj, k)); }
+      if (obj?.kind !== 'medialist' || !Array.isArray(obj.items)) continue;
+      next[x[1]] = { at: f.modifiedTime, device: String(obj.device || '').slice(0, 40), items: obj.items.filter((i) => i && typeof i.id === 'string' && typeof i.songId === 'string').slice(0, 2000) };
+    } catch (e) { if (gd.isAuthError(e)) throw e; }
+  }
+  if (changed || Object.keys(cache).length !== Object.keys(next).length) {
+    try { localStorage.setItem(REMOTE_LIST, JSON.stringify(next)); } catch { /* voll */ }
+    window.dispatchEvent(new Event('plekto-remote-media'));
+  }
+}
+
 async function syncMedia(files, doc) {
   const known = new Set(gd.state().mediaKnown || []);
   const save = () => gd.setState({ mediaKnown: [...known] });
   const remote = new Map();
   for (const f of files) { const x = MEDIA.exec(f.name); if (x) remote.set(x[2], { ...f, songId: x[1] }); }
   const all = await db.getAll('media');
+  await syncMediaList(files, all);
   if (!remote.size && !all.some((m) => m.cloud) && !known.size) return;
   const local = new Map(all.map((m) => [m.id, m]));
   const songIds = new Set([...(await db.getAll('songs')), ...(await db.getAll('trash'))].map((s) => s.id));
@@ -300,6 +342,7 @@ async function disconnect() {
   const token = gd.state().token;
   if (token) fetch('https://oauth2.googleapis.com/revoke?token=' + encodeURIComponent(token), { method: 'POST' }).catch(() => {});
   gd.clearState();
+  try { localStorage.removeItem(REMOTE_LIST); } catch { /* egal */ }
   await db.setSetting('syncDriveBase', null);
   setStatus({ state: 'off', pending: false, error: null });
   return true;

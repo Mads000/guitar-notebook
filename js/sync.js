@@ -73,7 +73,7 @@ function guessDeviceName() {
   return tr("Anderes Gerät");
 }
 
-async function thisDevice() {
+export async function thisDevice() {
   let me = await db.getSetting('syncDevice', null);
   if (!me) {
     me = { id: randomToken(), inbox: randomToken(), name: guessDeviceName() };

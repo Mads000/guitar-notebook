@@ -180,13 +180,20 @@ export function micPicker() {
 
 // Neue Aufnahmen gleich für die Cloud markieren (Einstellung unter Cloud-Backup)
 const autoCloud = () => gd.connected() && !!gd.state().mediaAuto;
+export const REMOTE_LIST = 'plekto-remote-media';
+// Aufnahmen, die nur auf anderen Geräten liegen (aus der Cloud-Liste, ohne Ton)
+function remoteRecordings(songId, localIds) {
+  let all = {};
+  try { all = JSON.parse(localStorage.getItem(REMOTE_LIST)) || {}; } catch { /* leer */ }
+  return Object.values(all).flatMap((d) => (d.items || []).filter((i) => i.songId === songId && !localIds.has(i.id)).map((i) => ({ ...i, device: d.device })));
+}
 const cloudChanged = () => window.dispatchEvent(new Event('plekto-media-cloud'));
 
 async function saveAudio(songId, blob, duration, name) {
   const m = { id: 'm' + uid(), songId, kind: 'audio', type: blob.type, name, data: await toBuffer(blob), duration, createdAt: now() };
   if (autoCloud()) m.cloud = true;
   await db.put('media', m);
-  if (m.cloud) cloudChanged();
+  cloudChanged(); // auch ohne Cloud-Haken: die anderen Geräte sollen sehen, dass es hier eine Aufnahme gibt
   return m;
 }
 const AUDIO_TYPES = ['audio/mp4', 'audio/aac', 'audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus'];
@@ -436,7 +443,7 @@ function audioRow(m, editable, refresh) {
     audio.play().catch(() => { stopPlayback(); toast(tr("Wiedergabe nicht möglich")); });
   });
   const menu = () => actionSheet(m.name, [
-    { label: tr("Umbenennen"), quick: tr("Umbenennen"), sIcon: 'rename', onClick: async () => { const n = await ask(tr("Aufnahme benennen"), { value: m.name, ok: tr("Sichern") }); if (n) { m.name = n; if (m.cloud) m.dirty = true; await db.put('media', m); refresh(); if (m.cloud) cloudChanged(); } } },
+    { label: tr("Umbenennen"), quick: tr("Umbenennen"), sIcon: 'rename', onClick: async () => { const n = await ask(tr("Aufnahme benennen"), { value: m.name, ok: tr("Sichern") }); if (n) { m.name = n; if (m.cloud) m.dirty = true; await db.put('media', m); refresh(); cloudChanged(); } } },
     gd.connected() && { label: m.cloud ? tr("Nicht mehr in der Cloud sichern") : tr("In der Cloud sichern"), quick: tr("Cloud"), sIcon: 'cloud', onClick: async () => {
       m.cloud = !m.cloud;
       if (!m.cloud) delete m.dirty;
@@ -451,6 +458,7 @@ function audioRow(m, editable, refresh) {
       if (playing?.id === m.id) stopPlayback();
       await db.del('media', m.id);
       refresh();
+      cloudChanged();
     } },
   ]);
   return h('div', { class: 'audio-row' }, btn,
@@ -470,7 +478,8 @@ export function mediaSection(song, { onAnalyze } = {}) {
     urls = [];
     const images = items.filter((m) => m.kind === 'image');
     const audios = items.filter((m) => m.kind === 'audio');
-    el.classList.toggle('hidden', !editable && !items.length);
+    const elsewhere = gd.connected() ? remoteRecordings(song.id, new Set(items.map((m) => m.id))) : [];
+    el.classList.toggle('hidden', !editable && !items.length && !elsewhere.length);
     fill(el,
       h('div', { class: 'sec-head' }, h('span', { class: 'media-title' }, tr("Fotos & Aufnahmen")), h('span', { class: 'sec-rule' })),
       images.length ? h('div', { class: 'thumbs' }, images.map((m, i) => {
@@ -479,6 +488,11 @@ export function mediaSection(song, { onAnalyze } = {}) {
         return h('button', { class: 'thumb', 'aria-label': tr("Foto {0} vergrößern", i + 1), onClick: () => openLightbox(images, i, { editable, onChange: refresh, onAnalyze: editable ? onAnalyze : null }) }, h('img', { src: u, alt: '' }));
       })) : null,
       audios.map((m) => audioRow(m, editable, refresh)),
+      // Nur ein Hinweis: der Ton liegt auf dem anderen Gerät. Dort „In der Cloud sichern“, dann kommt er hierher.
+      elsewhere.map((r) => h('div', { class: 'audio-row elsewhere', title: tr("Zum Anhören auf {0} über ··· „In der Cloud sichern“ wählen.", r.device || tr("dem anderen Gerät")) },
+        h('span', { class: 'play-btn off', 'aria-hidden': 'true' }, icon('mic', 'small')),
+        h('div', { class: 'audio-text' }, h('div', { class: 'audio-name' }, r.name || tr("Aufnahme")),
+          h('span', { class: 'audio-time' }, tr("{0} · nur auf {1}", formatTime(r.duration), r.device || tr("einem anderen Gerät")))))),
       editable ? h('div', { class: 'add-row' },
         h('button', { class: 'pill', onClick: () => addPhotoMenu(song.id, refresh) }, icon('camera', 'small'), tr("Foto")),
         h('button', { class: 'pill', onClick: () => openRecorder(song.id, refresh) }, icon('mic', 'small'), tr("Aufnahme")),
@@ -487,7 +501,9 @@ export function mediaSection(song, { onAnalyze } = {}) {
   }
   el.setEditable = (v) => { editable = v; render(); };
   el.refresh = refresh;
-  el.dispose = () => { stopPlayback(); urls.forEach((u) => URL.revokeObjectURL(u)); };
+  const onRemote = () => render();
+  window.addEventListener('plekto-remote-media', onRemote);
+  el.dispose = () => { window.removeEventListener('plekto-remote-media', onRemote); stopPlayback(); urls.forEach((u) => URL.revokeObjectURL(u)); };
   refresh();
   return el;
 }
