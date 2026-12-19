@@ -107,9 +107,10 @@ export function setupPlayAids({ view, main, nav, jump, isViewing, tapNext, jumpO
       const lineTop = firstHiddenLine(sec, pr.bottom - 1);
       const target = pr.top + cap + 8;
       let step = Math.max(80, sec.clientHeight - cap - 40), markY = null;
-      if (lineTop != null && lineTop - target > 40) { step = lineTop - target; markY = lineTop - 5; }
+      let lineEl = null;
+      if (lineTop != null && lineTop - target > 40) { step = lineTop - target; markY = lineTop - 5; lineEl = hiddenEl; }
       haptic();
-      if (markY != null) { if (lyrLine(sec)) markLine(lyrLine(sec)); else showTapMark(markY - pr.top + sec.scrollTop, sec); }
+      if (lineEl) markLine(lineEl); else if (markY != null) showTapMark(markY - pr.top + sec.scrollTop, sec);
       glideRect(sec, step);
       return;
     }
@@ -126,13 +127,13 @@ export function setupPlayAids({ view, main, nav, jump, isViewing, tapNext, jumpO
     // Der Abschnittsname bleibt oben stehen (sticky) und verdeckt dort Platz
     const head = sec.querySelector(':scope > .sv-sec-name, :scope > .lyr-cap')?.offsetHeight || 0;
     const page = Math.max(80, bottom - top - head - 40);
-    let step, markY = null, nextSec = null;
+    let step, markY = null, nextSec = null, lineEl = null;
     if (r.bottom > bottom + 2) {
       // Erste Zeile, die unten nicht mehr ganz zu sehen war (Akkordzeile, Tab-Zeile, Liedzeile).
       // Sie rückt direkt unter den Abschnittsnamen; die Linie „weiter“ steht genau darüber.
       const lineTop = firstHiddenLine(sec, bottom);
       const target = top + head + 8 - (col ? 0 : 0); // nach dem Blättern klebt der Abschnittsname oben
-      if (lineTop != null && lineTop - target > 40) { step = lineTop - target; markY = lineTop - 5; }
+      if (lineTop != null && lineTop - target > 40) { step = lineTop - target; markY = lineTop - 5; lineEl = hiddenEl; }
       else { step = Math.min(r.bottom - bottom, page); markY = bottom; } // sehr hohe Zeile: eine Seite weiter
     } else {
       // Abschnitt ist ganz zu sehen: Der nächste rückt nach oben, damit weiteres Tippen nicht ins Leere geht
@@ -147,7 +148,7 @@ export function setupPlayAids({ view, main, nav, jump, isViewing, tapNext, jumpO
     if (step < 4 || scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 2) { if (col) toNextCol(col); return; }
     haptic();
     if (nextSec) blink(nextSec); // der Abschnitt, mit dem es weitergeht, blinkt kurz auf
-    if (markY != null && lyrLine(sec)) markLine(lyrLine(sec));
+    if (lineEl) markLine(lineEl); // die Zeile, mit der es weitergeht, leuchtet kurz blau wie ein Textmarker
     else if (markY != null) { if (col) showTapMark(markY - cr.top + col.scrollTop, col); else showTapMark(markY - main.getBoundingClientRect().top); }
     glideRect(scroller, step);
   });
@@ -233,17 +234,16 @@ export function setupPlayAids({ view, main, nav, jump, isViewing, tapNext, jumpO
     }
     return best;
   }
-  // Songtext: Die Zeile, mit der es weitergeht, leuchtet kurz blau wie mit einem Textmarker (statt der „weiter“-Linie)
+  // Akkorde, Tabs, Notizen, Songtext: Die Zeile, mit der es weitergeht, leuchtet kurz blau wie mit einem Textmarker (statt der „weiter“-Linie)
   let hiddenEl = null, markedLine = null, lineTimer = 0;
   function markLine(el) {
-    markedLine?.classList.remove('lyr-next', 'gone');
+    markedLine?.classList.remove('tap-next', 'gone');
     clearTimeout(lineTimer);
     markedLine = el;
     el.classList.remove('gone');
-    el.classList.add('lyr-next');
-    lineTimer = setTimeout(() => { el.classList.add('gone'); lineTimer = setTimeout(() => el.classList.remove('lyr-next', 'gone'), 900); }, 3200);
+    el.classList.add('tap-next');
+    lineTimer = setTimeout(() => { el.classList.add('gone'); lineTimer = setTimeout(() => el.classList.remove('tap-next', 'gone'), 900); }, 3200);
   }
-  const lyrLine = (sec) => (sec.classList.contains('sv-lyrics') && hiddenEl?.classList.contains('lyr-line') ? hiddenEl : null);
   // Markierung nach dem Blättern: Bis hier war vorher zu sehen, darunter geht es weiter. Blendet sich nach kurzer Zeit aus.
   let tapMark = null, tapMarkTimer = 0;
   function showTapMark(y, host = main) {
