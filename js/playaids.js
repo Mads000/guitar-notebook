@@ -10,6 +10,32 @@ import { h, haptic } from './ui.js';
 // Fensterhöhe in den Einheiten der Seite (am PC verkleinert CSS-zoom die App)
 const vpH = () => window.innerHeight / (parseFloat(document.documentElement.style.zoom) || 1);
 
+// Blättern per Tipp: ruhiges, sichtbares Scrollen (langsamer als das Browser-„smooth“), damit das Auge folgen kann.
+// Berührt man den Bildschirm oder dreht am Mausrad, hört es sofort auf.
+const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+function glide(el, dy, ms = Math.min(1000, Math.max(650, 450 + Math.abs(dy) * 0.6))) {
+  if (!el || !dy) return;
+  if (reduced()) { el.scrollTop += dy; return; }
+  el._glide?.();
+  const from = el.scrollTop, max = el.scrollHeight - el.clientHeight;
+  const to = Math.max(0, Math.min(max, from + dy));
+  const prev = el.style.scrollBehavior;
+  el.style.scrollBehavior = 'auto';
+  let raf = 0, t0 = 0;
+  const stop = () => { cancelAnimationFrame(raf); el.style.scrollBehavior = prev; el.removeEventListener('touchstart', stop); el.removeEventListener('wheel', stop); el._glide = null; };
+  el.addEventListener('touchstart', stop, { passive: true });
+  el.addEventListener('wheel', stop, { passive: true });
+  el._glide = stop;
+  const ease = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+  const step = (now) => {
+    if (!t0) t0 = now;
+    const k = Math.min(1, (now - t0) / ms);
+    el.scrollTop = from + (to - from) * ease(k);
+    if (k < 1) raf = requestAnimationFrame(step); else stop();
+  };
+  raf = requestAnimationFrame(step);
+}
+
 export function setupPlayAids({ view, main, nav, jump, isViewing, tapNext, jumpOffset }) {
   // Mitten im Abschnitt? Klebt der Abschnittsname oben, bekommt er einen Schatten und darunter einen
   // Fortschrittsbalken, wie weit man im Abschnitt schon ist. Am Anfang des Abschnitts ist beides weg.
@@ -81,7 +107,7 @@ export function setupPlayAids({ view, main, nav, jump, isViewing, tapNext, jumpO
       if (lineTop != null && lineTop - target > 40) { step = lineTop - target; markY = lineTop - 5; }
       haptic();
       if (markY != null) showTapMark(markY - pr.top + sec.scrollTop, sec);
-      sec.scrollBy({ top: step, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      glide(sec, step);
       return;
     }
     // Sichtbarer Bereich: unter Kopfleiste und fixierten Griffen, über der Abschnittsleiste.
@@ -119,7 +145,7 @@ export function setupPlayAids({ view, main, nav, jump, isViewing, tapNext, jumpO
     haptic();
     if (nextSec) blink(nextSec); // der Abschnitt, mit dem es weitergeht, blinkt kurz auf
     if (markY != null) { if (col) showTapMark(markY - cr.top + col.scrollTop, col); else showTapMark(markY - main.getBoundingClientRect().top); }
-    scroller.scrollBy({ top: step, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    glide(scroller, step);
   });
   // Abschnitt kurz aufblinken lassen (gleiche Animation wie beim Sprung über die Abschnittsleiste)
   function blink(el) { el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 1100); }
@@ -159,14 +185,14 @@ export function setupPlayAids({ view, main, nav, jump, isViewing, tapNext, jumpO
     if (!lyr) return false;
     if (lyricsSide(lyr)) { click(lyr); return true; }
     const vr = view.getBoundingClientRect();
-    if (lyr.getBoundingClientRect().top > vr.bottom - 80) { view.scrollTo({ top: view.scrollTop + lyr.getBoundingClientRect().top - vr.top - jumpOffset(), behavior: smooth() }); return true; }
+    if (lyr.getBoundingClientRect().top > vr.bottom - 80) { glide(view, lyr.getBoundingClientRect().top - vr.top - jumpOffset()); return true; }
     click(lyr);
     return true;
   }
   function pageBack() {
     const col = main.querySelector('.sv-colscroll');
     const scroller = view.classList.contains('cols-fixed') && col ? [...main.querySelectorAll('.sv-colscroll')].find((c) => c.scrollTop > 0) || col : view;
-    scroller.scrollBy({ top: -Math.max(80, scroller.clientHeight * 0.6), behavior: smooth() });
+    glide(scroller, -Math.max(80, scroller.clientHeight * 0.6));
   }
   // Fernbedienung: der Abschnitt, der gerade oben steht, mit seinen Griffbildern (fürs Handy)
   function currentGrips() {

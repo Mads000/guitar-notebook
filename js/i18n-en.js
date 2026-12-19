@@ -2154,4 +2154,5 @@ export default {
   "dem anderen Gerät": "the other device",
   "{0} · nur auf {1}": "{0} · only on {1}",
   "einem anderen Gerät": "another device",
+  "Antippen blättert jetzt sichtbar und ruhiger, wie echtes Scrollen, damit man mit den Augen folgen kann – bei Akkorden und beim Songtext. Ein Tipp auf den Bildschirm hält es sofort an.": "Tap to page now scrolls visibly and more calmly, like real scrolling, so your eyes can follow – for chords and lyrics. Touching the screen stops it right away.",
 };
