@@ -450,6 +450,6 @@
 .audio-row.elsewhere { opacity: 0.6; }
 .audio-row.elsewhere .play-btn.off { display: inline-flex; align-items: center; justify-content: center; background: var(--fill); color: var(--text-2); }
 /* Nach dem Tippen: Zeile, mit der es weitergeht (Akkorde, Tabs, Notizen, Songtext) – blau wie ein Textmarker, blendet aus */
-.song-view .tap-next { transition: background-color .9s ease, box-shadow .9s ease; border-radius: 5px;
-  background-color: color-mix(in srgb, #3b82f6 26%, transparent); box-shadow: -4px 0 0 color-mix(in srgb, #3b82f6 26%, transparent), 4px 0 0 color-mix(in srgb, #3b82f6 26%, transparent); }
-.song-view .tap-next.gone { background-color: transparent; box-shadow: none; }
+:root .song-view .tap-next { transition: background-color .9s ease, box-shadow .9s ease; border-radius: 6px;
+  background-color: color-mix(in srgb, #3b82f6 26%, transparent) !important; box-shadow: -6px 0 0 color-mix(in srgb, #3b82f6 26%, transparent), 6px 0 0 color-mix(in srgb, #3b82f6 26%, transparent) !important; }
+:root .song-view .tap-next.gone { background-color: transparent !important; box-shadow: none !important; }

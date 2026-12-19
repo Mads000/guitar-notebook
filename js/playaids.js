@@ -10,6 +10,7 @@ import { h, haptic } from './ui.js';
 // Fensterhöhe in den Einheiten der Seite (am PC verkleinert CSS-zoom die App)
 const vpH = () => window.innerHeight / (parseFloat(document.documentElement.style.zoom) || 1);
 
+const LINES = '.pl-row, .pl-chord, .pl-note, .tab-row, .lyr-line, .cl-line, .cl-gap, .prog-play, .prog-name, .sv-text, .sv-block';
 // Blättern per Tipp: ruhiges, sichtbares Scrollen (langsamer als das Browser-„smooth“), damit das Auge folgen kann.
 // Berührt man den Bildschirm oder dreht am Mausrad, hört es sofort auf.
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -147,7 +148,8 @@ export function setupPlayAids({ view, main, nav, jump, isViewing, tapNext, jumpO
     // Schon ganz unten: in Spalten geht es rechts weiter, sonst nichts zu tun
     if (step < 4 || scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 2) { if (col) toNextCol(col); return; }
     haptic();
-    if (nextSec) blink(nextSec); // der Abschnitt, mit dem es weitergeht, blinkt kurz auf
+    // Der nächste Abschnitt rückt hoch: sein erster Akkord (bzw. seine erste Zeile) leuchtet blau, sonst blinkt der Abschnitt
+    if (nextSec) { const first = firstLine(nextSec); if (first) markLine(first); else blink(nextSec); }
     if (lineEl) markLine(lineEl); // die Zeile, mit der es weitergeht, leuchtet kurz blau wie ein Textmarker
     else if (markY != null) { if (col) showTapMark(markY - cr.top + col.scrollTop, col); else showTapMark(markY - main.getBoundingClientRect().top); }
     glideRect(scroller, step);
@@ -222,7 +224,6 @@ export function setupPlayAids({ view, main, nav, jump, isViewing, tapNext, jumpO
   const lyricsSide = (el) => el.classList.contains('sv-lyrics') && getComputedStyle(el).overflowY === 'auto';
   // Oberkante der ersten Zeile, die über den unteren Rand hinausragt (Zeilen nebeneinander zählen als eine)
   function firstHiddenLine(sec, bottom) {
-    const LINES = '.pl-row, .pl-chord, .pl-note, .tab-row, .lyr-line, .cl-line, .cl-gap, .prog-play, .prog-name, .sv-text, .sv-block';
     let best = null;
     hiddenEl = null;
     for (const el of sec.querySelectorAll(LINES)) {
@@ -236,13 +237,17 @@ export function setupPlayAids({ view, main, nav, jump, isViewing, tapNext, jumpO
   }
   // Akkorde, Tabs, Notizen, Songtext: Die Zeile, mit der es weitergeht, leuchtet kurz blau wie mit einem Textmarker (statt der „weiter“-Linie)
   let hiddenEl = null, markedLine = null, lineTimer = 0;
+  const firstLine = (sec) => [...sec.querySelectorAll(LINES)].find((el) => el.getBoundingClientRect().height && !(el.classList.contains('sv-block') && el.querySelector(LINES)));
   function markLine(el) {
-    markedLine?.classList.remove('tap-next', 'gone');
+    // Akkorde untereinander: die ganze Zeile markieren wie beim Songtext (die Zeile selbst hat kein eigenes Kästchen,
+    // display: contents – dann bekommen Akkord und Notiz daneben die Farbe)
+    el = el.closest('.prog-list:not(.inline) > .pl-row') || el;
+    const els = getComputedStyle(el).display === 'contents' ? [...el.children].filter((c) => c.textContent.trim() || c.classList.contains('pl-chord')) : [el];
+    for (const m of markedLine || []) m.classList.remove('tap-next', 'gone');
     clearTimeout(lineTimer);
-    markedLine = el;
-    el.classList.remove('gone');
-    el.classList.add('tap-next');
-    lineTimer = setTimeout(() => { el.classList.add('gone'); lineTimer = setTimeout(() => el.classList.remove('tap-next', 'gone'), 900); }, 3200);
+    markedLine = els;
+    for (const m of els) { m.classList.remove('gone'); m.classList.add('tap-next'); }
+    lineTimer = setTimeout(() => { for (const m of els) m.classList.add('gone'); lineTimer = setTimeout(() => { for (const m of els) m.classList.remove('tap-next', 'gone'); }, 900); }, 3200);
   }
   // Markierung nach dem Blättern: Bis hier war vorher zu sehen, darunter geht es weiter. Blendet sich nach kurzer Zeit aus.
   let tapMark = null, tapMarkTimer = 0;

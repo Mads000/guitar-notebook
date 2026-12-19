@@ -7,6 +7,7 @@ import { h, sheet, icon } from './ui.js';
 
 export const NEWS = [
   { v: '1.59', date: tr("Dezember 2026"), title: tr("QR-Sync & Handbuch"), items: [
+    tr("Textmarker repariert: Nach dem Tippen leuchtet jetzt wirklich der nächste Akkord blau – auch wenn der nächste Abschnitt nach oben rückt, dann sein erster Akkord."),
     tr("Der blaue Textmarker gilt jetzt überall: Nach dem Tippen leuchtet auch bei Akkorden, Tabs und Notizen kurz die Zeile, mit der es weitergeht."),
     tr("Songtext: Nach dem Antippen leuchtet die Zeile, mit der es weitergeht, kurz blau wie mit einem Textmarker. Am PC landet beim Blättern jetzt genau diese Zeile oben (vorher rutschte es zu kurz). Im Song: Ziehst du oben nach unten, bleibt die Kopfleiste stehen, Griffe und Abschnitte rutschen nach unten und darüber erscheinen Angaben und Schlagworte. Beim Loslassen gleitet alles wieder hoch."),
     tr("Antippen blättert jetzt sichtbar und ruhiger, wie echtes Scrollen, damit man mit den Augen folgen kann – bei Akkorden und beim Songtext. Ein Tipp auf den Bildschirm hält es sofort an."),
