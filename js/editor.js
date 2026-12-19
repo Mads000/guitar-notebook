@@ -142,7 +142,7 @@ export async function showEditor(song, { mount, goHome, setlist = null, sidebar 
   view.append(nav, main, jump, inspector);
   view.addEventListener('scroll', () => nav.classList.toggle('scrolled', view.scrollTop > 10), { passive: true });
   // Controller-Design: Angaben und Schlagworte beim Herunterziehen oben (js/pad.js)
-  if (padActive()) padPeek({ view, nav, isViewing: () => mode === 'view',
+  if (padActive()) padPeek({ view, nav, main, isViewing: () => mode === 'view',
     get: () => ({ info: [INSTRUMENTS[inst()].label, song.artist, ...metaParts(song).filter((p) => p !== INSTRUMENTS[inst()].label)].filter(Boolean), tags: song.tags || [] }) });
   // Nach Song-Reihenfolge (in zwei Spalten weicht die Reihenfolge im Dokument davon ab)
   const secEls = () => [...main.querySelectorAll('.sv-sec')].sort((a, b) => a.dataset.idx - b.dataset.idx);

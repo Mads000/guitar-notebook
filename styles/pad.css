@@ -214,10 +214,8 @@
 .pad-back { align-self: flex-start; display: inline-flex; align-items: center; gap: 4px; height: 32px; padding: 0 10px 0 6px; border: 0; border-radius: var(--pad-r-s);
   background: none; color: var(--text); font-family: var(--font-head); font-size: 15px; font-weight: 700; }
 /* Angaben und Schlagworte beim Herunterziehen oben im Song */
-.pad-peek { position: fixed; z-index: 40; display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 6px; width: max-content; max-width: min(calc(100vw - 24px), 640px);
-  padding: 8px; border-radius: var(--pad-r); background: var(--bg); border: 1px solid var(--card-line); box-shadow: 0 8px 24px rgba(0,0,0,.12);
-  opacity: 0; transform: translateY(-8px) scale(.98); transform-origin: top left; pointer-events: none; transition: opacity .18s ease, transform .22s cubic-bezier(.2,.8,.2,1); }
-.pad-peek.show { opacity: 1; transform: none; }
+.pad-peek { position: absolute; z-index: 0; display: flex; flex-wrap: wrap; gap: 6px; opacity: 0; pointer-events: none; }
+:root[data-pad] .pad-song.viewing > main { position: relative; z-index: 1; }
 /* Songtitel oben immer linksbündig (auch im schmalen Fenster); am PC zeigt Maus über dem Titel die Angaben */
 :root[data-pad][data-design] .pad-song .song-nav .nav-title { text-align: left; justify-content: flex-start; padding-left: 4px; pointer-events: auto; cursor: default; }
 /* Griffe ohne Kasten nur, wenn sie im Songtext daneben stehen (PC/quer); sonst bleibt der Kasten */

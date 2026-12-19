@@ -188,30 +188,47 @@ export function openChordPad({ song, block: b, title, save, onClose, replace = n
   const cp = sheet({ title: replace != null ? tr("Akkord ändern") : title, body, cls: 'pad-sheet pad-cp-sheet', onClose });
 }
 
-// Song ansehen: Angaben und Schlagworte tauchen auf, solange man oben am Anfang nach unten zieht und hält
-// (am PC: Maus über dem Titel). Loslassen – und sie sind wieder weg.
-export function padPeek({ view, nav, isViewing, get }) {
+// Song ansehen: Zieht man oben am Anfang nach unten, bleibt die Kopfleiste stehen, Griffe und Abschnitte rutschen
+// nach unten und darüber erscheinen Angaben und Schlagworte (wie früher unter dem Titel). Loslassen: alles gleitet
+// von selbst wieder hoch. Am PC: Maus über dem Titel.
+export function padPeek({ view, nav, main, isViewing, get }) {
   const peek = h('div', { class: 'pad-peek', 'aria-hidden': 'true' });
   view.append(peek);
-  const atTop = () => [document.scrollingElement, view, ...view.querySelectorAll('main, .editor')].every((el) => !el || el.scrollTop <= 0);
-  const show = () => {
-    if (!isViewing() || peek.classList.contains('show')) return;
+  const atTop = () => view.scrollTop <= 0;
+  let full = 0; // Höhe, die die Angaben brauchen
+  const fill = () => {
     const { info = [], tags = [] } = get() || {};
-    if (!info.length && !tags.length) return;
+    if (!info.length && !tags.length) return false;
     peek.replaceChildren(...info.map((t) => h('span', { class: 'pad-pill' }, t)), ...tags.map((t) => h('span', { class: 'pad-pill tag' }, icon('tag', 'small'), t)));
-    // Links unter dem Titel, wie der Titel selbst linksbündig
-    const tr0 = (nav.querySelector('.nav-title') || nav).getBoundingClientRect();
-    peek.style.top = Math.round(nav.getBoundingClientRect().bottom + 6) + 'px';
-    const left = Math.round(Math.max(8, tr0.left - 8));
-    peek.style.left = left + 'px';
-    peek.style.maxWidth = Math.min(640, window.innerWidth - left - 12) + 'px';
-    peek.classList.add('show');
+    const nb = nav.getBoundingClientRect(), vb = view.getBoundingClientRect();
+    // Linksbündig mit Griffen und Abschnitten, wie früher die Angaben unter dem Titel
+    const cl = (main.querySelector('.sv-chords-wrap, .sv-sec') || main).getBoundingClientRect();
+    const left = Math.round(Math.max(12, cl.left - vb.left));
+    Object.assign(peek.style, { top: Math.round(nb.bottom - vb.top + 10) + 'px', left: left + 'px', maxWidth: Math.min(640, vb.width - left - 12) + 'px' });
+    full = peek.offsetHeight + 16;
+    return true;
   };
-  const hide = () => peek.classList.remove('show');
-  let y0 = null;
-  view.addEventListener('touchstart', (e) => { y0 = isViewing() && atTop() ? e.touches[0].clientY : null; }, { passive: true });
-  view.addEventListener('touchmove', (e) => { if (y0 != null && e.touches[0].clientY - y0 > 50) show(); }, { passive: true });
-  for (const ev of ['touchend', 'touchcancel']) view.addEventListener(ev, () => { y0 = null; hide(); }, { passive: true });
+  const set = (y, anim) => {
+    main.style.transition = peek.style.transition = anim ? 'transform .45s cubic-bezier(.2,.8,.2,1), opacity .3s ease' : 'none';
+    main.style.transform = y ? `translateY(${y}px)` : '';
+    peek.style.opacity = full ? String(Math.min(1, y / full)) : '0';
+    peek.classList.toggle('show', y > 0);
+  };
+  const show = () => { if (isViewing() && atTop() && fill()) set(full, true); };
+  const hide = () => set(0, true);
+  let y0 = null, pulling = false;
+  view.addEventListener('touchstart', (e) => { y0 = isViewing() && atTop() ? e.touches[0].clientY : null; pulling = false; }, { passive: true });
+  view.addEventListener('touchmove', (e) => {
+    if (y0 == null) return;
+    const dy = e.touches[0].clientY - y0;
+    if (dy <= 0 && !pulling) { y0 = null; return; }
+    if (!pulling) { if (!fill()) { y0 = null; return; } pulling = true; }
+    e.preventDefault(); // kein Gummiband der ganzen Seite: die Kopfleiste bleibt stehen
+    // Bis die Angaben ganz zu sehen sind, folgt der Inhalt dem Finger, danach nur noch zäh
+    const y = Math.max(0, dy * 0.6);
+    set(y <= full ? y : full + (y - full) * 0.25, false);
+  }, { passive: false });
+  for (const ev of ['touchend', 'touchcancel']) view.addEventListener(ev, () => { if (pulling) hide(); y0 = null; pulling = false; }, { passive: true });
   const t = nav.querySelector('.nav-title');
   t?.addEventListener('mouseenter', show);
   t?.addEventListener('mouseleave', hide);

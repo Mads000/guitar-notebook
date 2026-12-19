@@ -13,6 +13,9 @@ const vpH = () => window.innerHeight / (parseFloat(document.documentElement.styl
 // Blättern per Tipp: ruhiges, sichtbares Scrollen (langsamer als das Browser-„smooth“), damit das Auge folgen kann.
 // Berührt man den Bildschirm oder dreht am Mausrad, hört es sofort auf.
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+// Am PC verkleinert CSS-zoom die App: Abstände aus getBoundingClientRect sind dann kleiner als scrollTop-Pixel
+const zoomOf = () => parseFloat(document.documentElement.style.zoom) || 1;
+const glideRect = (el, dy) => glide(el, dy / zoomOf());
 function glide(el, dy, ms = Math.min(1000, Math.max(650, 450 + Math.abs(dy) * 0.6))) {
   if (!el || !dy) return;
   if (reduced()) { el.scrollTop += dy; return; }
@@ -106,8 +109,8 @@ export function setupPlayAids({ view, main, nav, jump, isViewing, tapNext, jumpO
       let step = Math.max(80, sec.clientHeight - cap - 40), markY = null;
       if (lineTop != null && lineTop - target > 40) { step = lineTop - target; markY = lineTop - 5; }
       haptic();
-      if (markY != null) showTapMark(markY - pr.top + sec.scrollTop, sec);
-      glide(sec, step);
+      if (markY != null) { if (lyrLine(sec)) markLine(lyrLine(sec)); else showTapMark(markY - pr.top + sec.scrollTop, sec); }
+      glideRect(sec, step);
       return;
     }
     // Sichtbarer Bereich: unter Kopfleiste und fixierten Griffen, über der Abschnittsleiste.
@@ -144,8 +147,9 @@ export function setupPlayAids({ view, main, nav, jump, isViewing, tapNext, jumpO
     if (step < 4 || scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 2) { if (col) toNextCol(col); return; }
     haptic();
     if (nextSec) blink(nextSec); // der Abschnitt, mit dem es weitergeht, blinkt kurz auf
-    if (markY != null) { if (col) showTapMark(markY - cr.top + col.scrollTop, col); else showTapMark(markY - main.getBoundingClientRect().top); }
-    glide(scroller, step);
+    if (markY != null && lyrLine(sec)) markLine(lyrLine(sec));
+    else if (markY != null) { if (col) showTapMark(markY - cr.top + col.scrollTop, col); else showTapMark(markY - main.getBoundingClientRect().top); }
+    glideRect(scroller, step);
   });
   // Abschnitt kurz aufblinken lassen (gleiche Animation wie beim Sprung über die Abschnittsleiste)
   function blink(el) { el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 1100); }
@@ -185,7 +189,7 @@ export function setupPlayAids({ view, main, nav, jump, isViewing, tapNext, jumpO
     if (!lyr) return false;
     if (lyricsSide(lyr)) { click(lyr); return true; }
     const vr = view.getBoundingClientRect();
-    if (lyr.getBoundingClientRect().top > vr.bottom - 80) { glide(view, lyr.getBoundingClientRect().top - vr.top - jumpOffset()); return true; }
+    if (lyr.getBoundingClientRect().top > vr.bottom - 80) { glideRect(view, lyr.getBoundingClientRect().top - vr.top - jumpOffset()); return true; }
     click(lyr);
     return true;
   }
@@ -219,15 +223,27 @@ export function setupPlayAids({ view, main, nav, jump, isViewing, tapNext, jumpO
   function firstHiddenLine(sec, bottom) {
     const LINES = '.pl-row, .pl-chord, .pl-note, .tab-row, .lyr-line, .cl-line, .cl-gap, .prog-play, .prog-name, .sv-text, .sv-block';
     let best = null;
+    hiddenEl = null;
     for (const el of sec.querySelectorAll(LINES)) {
       // Blöcke nur, wenn sie keine eigenen Zeilen haben (z. B. Strumming-Bild)
       if (el.classList.contains('sv-block') && el.querySelector(LINES)) continue;
       const rr = el.getBoundingClientRect();
       if (!rr.height || rr.bottom <= bottom + 1) continue;
-      if (best == null || rr.top < best) best = rr.top;
+      if (best == null || rr.top < best) { best = rr.top; hiddenEl = el; }
     }
     return best;
   }
+  // Songtext: Die Zeile, mit der es weitergeht, leuchtet kurz blau wie mit einem Textmarker (statt der „weiter“-Linie)
+  let hiddenEl = null, markedLine = null, lineTimer = 0;
+  function markLine(el) {
+    markedLine?.classList.remove('lyr-next', 'gone');
+    clearTimeout(lineTimer);
+    markedLine = el;
+    el.classList.remove('gone');
+    el.classList.add('lyr-next');
+    lineTimer = setTimeout(() => { el.classList.add('gone'); lineTimer = setTimeout(() => el.classList.remove('lyr-next', 'gone'), 900); }, 3200);
+  }
+  const lyrLine = (sec) => (sec.classList.contains('sv-lyrics') && hiddenEl?.classList.contains('lyr-line') ? hiddenEl : null);
   // Markierung nach dem Blättern: Bis hier war vorher zu sehen, darunter geht es weiter. Blendet sich nach kurzer Zeit aus.
   let tapMark = null, tapMarkTimer = 0;
   function showTapMark(y, host = main) {
