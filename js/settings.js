@@ -172,8 +172,8 @@ export async function openSettings() {
     const row = formRow(padLabel(), toggle(padOn(), (v) => { setPadOn(v); row.querySelector('.lbl').firstChild.textContent = padLabel(); row.querySelector('.lbl small').textContent = padSub(); showLibrary(); }), padSub(), 'grid');
     return row;
   };
-  // Song-Cover: Titel und Künstler gehen dafür an die Cover-Suche, deshalb ab Werk aus (js/cover.js)
-  const coverRow = () => formRow(tr("Song-Cover"), toggle(coversOn(), (v) => setCoversOn(v)), tr("Albumcover neben dem Songtitel, sucht online nach Titel und Künstler"), 'photo');
+  // Cover-Design: Titel und Künstler gehen dafür an die Cover-Suche, deshalb ab Werk aus (js/cover.js)
+  const coverRow = () => formRow(tr("Cover-Design"), toggle(coversOn(), (v) => setCoversOn(v)), tr("Albumcover und Farben im Song, sucht online nach Titel und Künstler"), 'photo');
   const songPart = () => [
     label(tr("Songs")),
     h('div', { class: 'form-group' },

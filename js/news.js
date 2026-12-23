@@ -7,7 +7,7 @@ import { h, sheet, icon } from './ui.js';
 
 export const NEWS = [
   { v: '1.59', date: tr("Dezember 2026"), title: tr("QR-Sync & Handbuch"), items: [
-    tr("Neu: Fernseh-Ansicht. Im Song über ··· → „Fernseh-Ansicht“ steht jeder Abschnitt riesig auf dem Bildschirm, mit Albumcover und passenden Farben dahinter. Spiegle dein Handy oder den PC auf den Fernseher und dreh das Handy quer. Tippen blättert weiter, links zurück, auch mit der Handy-Fernbedienung. Cover antippen zeigt ein anderes. Das Cover wird online mit Titel und Künstler gesucht, ohne Treffer bekommt der Song ein eigenes Motiv. Für kleine Cover auch im normalen Song: Einstellungen → Darstellung → Song-Cover."),
+    tr("Neu: Cover-Design. Jeder Song bekommt sein Albumcover, und die Farben des Covers liegen weich hinter der normalen Song-Ansicht. Sieht auch gespiegelt auf dem Fernseher gut aus. Einschalten im Song über ··· → „Cover-Design“, es gilt dann für alle Songs. Das Cover antippen zeigt ein anderes. Gesucht wird online mit Titel und Künstler, ohne Treffer bekommt der Song ein eigenes Motiv."),
     tr("Im dunklen Design ist der blaue Textmarker auf Akkorden jetzt deutlich kräftiger."),
     tr("Textmarker repariert: Nach dem Tippen leuchtet jetzt wirklich der nächste Akkord blau – auch wenn der nächste Abschnitt nach oben rückt, dann sein erster Akkord."),
     tr("Der blaue Textmarker gilt jetzt überall: Nach dem Tippen leuchtet auch bei Akkorden, Tabs und Notizen kurz die Zeile, mit der es weitergeht."),

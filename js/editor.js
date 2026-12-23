@@ -30,8 +30,7 @@ import { openTuner } from './tuner.js';
 import { openTextShare } from './textexport.js';
 import { shareSongLink } from './sharelink.js';
 import { openRemoteHost, setRemoteTarget } from './remote.js';
-import { openTv } from './tv.js';
-import { coversOn, mountCover } from './cover.js';
+import { coversOn, setCoversOn, mountCover } from './cover.js';
 
 const BLOCKS = {
   chords: { label: tr("Akkordfolge"), icon: 'guitar' },
@@ -113,16 +112,39 @@ export async function showEditor(song, { mount, goHome, setlist = null, sidebar 
   const navTitle = h('div', { class: 'nav-title' }, song.title);
   const navTitleBox = h('div', { class: 'nav-titlebox' }, navTitle, h('span', { class: 'nav-editing s-only' }, tr("Bearbeiten")));
   const navRight = h('div', { class: 'nav-right' });
-  // Song-Cover (Schalter in Einstellungen → Darstellung): klein neben dem Titel, öffnet die Fernseh-Ansicht
-  const navCover = coversOn() && h('button', { class: 'nav-cover', 'aria-label': tr("Fernseh-Ansicht"), onClick: () => showTv() });
+  // Cover-Design (js/cover.js, styles/cover.css): dieselbe Song-Ansicht, dahinter das Albumcover mit seinen Farben
+  const coverBg = h('div', { class: 'cover-bg-in' }), navCover = h('div', { class: 'nav-cover', 'aria-hidden': 'true' });
+  const coverArt = h('button', { class: 'cover-art', 'aria-label': tr("Anderes Cover zeigen"), onClick: (e) => {
+    e.stopPropagation();
+    const r = coverCtl?.next();
+    toast(!r ? tr("Kein anderes Cover gefunden.") : r.n === r.total ? tr("Eigenes Motiv") : tr("Cover {0} von {1}", r.n, r.total - 1), 1600);
+  } });
+  const coverTitle = h('div', { class: 'cover-title' }), coverArtist = h('div', { class: 'cover-artist' });
+  const coverHero = h('div', { class: 'cover-hero' }, coverArt, h('div', { class: 'cover-names' }, coverTitle, coverArtist));
   let coverKey = '', coverCtl = null;
   function drawCover() {
+    const on = coversOn();
+    view.classList.toggle('cover-look', on);
+    view.classList.remove('hero-top');
+    if (!on) { coverCtl?.stop(); coverCtl = null; coverKey = ''; coverHero.remove(); return; }
+    if (mode !== 'view') return;
+    coverTitle.textContent = song.title || '';
+    coverArtist.textContent = song.artist || '';
+    // PC: groß in der Griffspalte, mit Songtext oben im Songtext; sonst mit dem Titel oben im Song
+    const pc = matchMedia('(min-width: 1100px) and (hover: hover)').matches;
+    const rail = pc && main.querySelector('.song-view > .sv-top'), cap = pc && !rail && main.querySelector('.sv-lyrics > .lyr-cap');
+    coverHero.classList.toggle('tall', !!rail);
+    if (rail) rail.prepend(coverHero); else if (cap) cap.after(coverHero); else { main.querySelector('.song-view')?.prepend(coverHero); view.classList.add('hero-top'); }
     const key = `${song.title}|${song.artist || ''}`;
-    if (!navCover || mode !== 'view' || key === coverKey) return;
+    if (key === coverKey) return;
     coverKey = key;
     coverCtl?.stop();
-    coverCtl = mountCover(song, [navCover]);
+    coverCtl = mountCover(song, [coverBg, navCover, coverArt], (hue) => {
+      view.style.setProperty('--cv-h', hue ?? 220);
+      view.style.setProperty('--cv-s', hue == null ? '5%' : '32%');
+    });
   }
+  function toggleCover() { setCoversOn(!coversOn()); render(); }
   const nav = h('header', { class: 'navbar song-nav' },
     h('div', { class: 'nav-row' },
       h('div', { class: 'nav-left' }, h('button', { class: 'glass-btn nav-back', 'aria-label': tr("Zurück zu den Songs"), onClick: close }, icon('back')),
@@ -152,7 +174,7 @@ export async function showEditor(song, { mount, goHome, setlist = null, sidebar 
   const useInspector = () => isSorell() && wideEdit.matches;
   const onWideEdit = () => { if (mode === 'edit') render(); };
   wideEdit.addEventListener?.('change', onWideEdit);
-  view.append(nav, main, jump, inspector);
+  view.append(h('div', { class: 'cover-bg', 'aria-hidden': 'true' }, coverBg), nav, main, jump, inspector);
   view.addEventListener('scroll', () => nav.classList.toggle('scrolled', view.scrollTop > 10), { passive: true });
   // Controller-Design: Angaben und Schlagworte beim Herunterziehen oben (js/pad.js)
   if (padActive()) padPeek({ view, nav, main, isViewing: () => mode === 'view',
@@ -167,24 +189,15 @@ export async function showEditor(song, { mount, goHome, setlist = null, sidebar 
     jumpOffset: () => jumpOffset(),
   });
   // Handy als Fernbedienung (js/remote.js): links Akkorde, rechts Songtext; ohne Songtext wird er eingeblendet
-  // Fernseh-Ansicht (js/tv.js): solange sie offen ist, gehen die Befehle der Fernbedienung an sie
-  let tvCtl = null;
-  const tv = () => (tvCtl?.alive() ? tvCtl : null);
-  function showTv() {
-    if (mode !== 'view' || tv()) return;
-    // Song steht noch ganz oben: vorne anfangen (bei kurzen Songs gilt sonst der letzte Abschnitt als aktuell)
-    const start = [view, ...main.querySelectorAll('.sv-colscroll')].some((el) => el.scrollTop > 10) ? jumpCur : 0;
-    tvCtl = openTv({ get: shownSong, start, onClose: (i) => { coverKey = ''; drawCover(); if (i !== start && view.isConnected && mode === 'view') jumpTo(i); } });
-  }
   const ctl = {
-    tv: () => showTv(),
+    cover: () => toggleCover(),
     alive: () => view.isConnected,
     title: () => song.title || '',
     hasLyrics: () => !!song.showLyrics,
-    chords: (dir) => { if (tv()) { tv().step(dir); return; } if (mode !== 'view') return; if (dir < 0) pageBack(); else pageChords(); },
-    lyrics: () => { if (mode !== 'view') return; if (!song.showLyrics) setLyrics(true); else if (tv()) tv().lyrics(); else pageLyrics(); },
-    top: () => (tv() ? tv().top() : toTop()),
-    grips: () => (tv() ? tv().grips() : currentGrips()),
+    chords: (dir) => { if (mode !== 'view') return; if (dir < 0) pageBack(); else pageChords(); },
+    lyrics: () => { if (mode !== 'view') return; if (!song.showLyrics) setLyrics(true); else pageLyrics(); },
+    top: () => toTop(),
+    grips: () => currentGrips(),
     // „Mehr“ auf dem Handy: Metronom, Tempo antippen, Aufnahme am PC, Transponieren, Songtext ein/aus
     metro: () => { const bar = document.querySelector('.tab-player.metronome'); if (bar) bar.querySelector('.tp-btn.main')?.click(); else { closePlayer(); openMetronome({ host: view, bpm: song.bpm, timeSig: song.timeSig }); document.querySelector('.tab-player.metronome .tp-btn.main')?.click(); } },
     tempo: (d) => { const b = document.querySelector(`.tab-player.metronome [aria-label="${d > 0 ? tr("Schneller") : tr("Langsamer")}"]`); if (b) b.click(); },
@@ -405,14 +418,13 @@ export async function showEditor(song, { mount, goHome, setlist = null, sidebar 
         : [head(), extras()];
       fill(main, ...top, chordStrip(), pad || editSections(), song.sections.length ? addSectionEl() : quickStart(), media); seenReady = true;
     }
+    drawCover();
     drawInspector();
     setStickyTop();
     view.classList.toggle('no-sec-prog', !secProg);
     view.scrollTop = st;
     drawJump();
     layoutLyrics();
-    drawCover();
-    tv()?.refresh();
   }
 
   // Controller-Design: einfache Abschnitte (js/pad.js)
@@ -1312,7 +1324,7 @@ export async function showEditor(song, { mount, goHome, setlist = null, sidebar 
         { label: tr("Darstellung & Tonart …"), short: tr("Darstellung"), icon: 'text', onClick: displaySheet },
         // Spielmodus (Test) eingeschaltet: schnell zwischen alter und neuer Ansicht wechseln (nur dieses Gerät)
         { label: song.showLyrics ? tr("Songtext ausblenden") : tr("Songtext einblenden"), icon: 'doc', onClick: () => setLyrics(!song.showLyrics) },
-        { label: tr("Fernseh-Ansicht"), icon: 'tv', onClick: showTv },
+        { label: coversOn() ? tr("Cover-Design ausschalten") : tr("Cover-Design einschalten"), icon: 'photo', onClick: toggleCover },
         { label: tr("Handy als Fernbedienung"), short: tr("Fernbedienung"), icon: 'sync', onClick: openRemoteHost },
         { label: wantWake ? tr("Display darf ausgehen") : tr("Display anlassen"), short: wantWake ? tr("Display aus") : tr("Display an"), icon: 'sun', onClick: async () => { await setWake(!wantWake); if (wantWake) toast(sx(tr("Das Display bleibt an, solange der Song geöffnet ist."), tr("Display bleibt an"))); } },
         { section: tr("Werkzeuge") },
@@ -1381,7 +1393,7 @@ export async function showEditor(song, { mount, goHome, setlist = null, sidebar 
   // Beim Öffnen erscheinen die Karten leicht gestaffelt; beim Bearbeiten selbst wird nicht animiert
   main.classList.add('anim');
   setTimeout(() => main.classList.remove('anim'), 1000);
-  mount(view, 'push', () => { tv()?.close(); coverCtl?.stop(); wideEdit.removeEventListener?.('change', onWideEdit); closePlayer(); closeMetronome(); closeLiveRecorder(); status.dispose(); media.dispose(); setWake(false); offTouch(); clearTimeout(recordTimer); document.removeEventListener('visibilitychange', onVisible); });
+  mount(view, 'push', () => { coverCtl?.stop(); wideEdit.removeEventListener?.('change', onWideEdit); closePlayer(); closeMetronome(); closeLiveRecorder(); status.dispose(); media.dispose(); setWake(false); offTouch(); clearTimeout(recordTimer); document.removeEventListener('visibilitychange', onVisible); });
   // Songs starten immer ganz oben (Wunsch des Nutzers) – keine gemerkte Scroll-Position mehr
   if (!song.sections.length && song.title === tr("Neuer Song") && !setlist) main.querySelector('.song-title')?.select();
   if (setlist) { view.classList.add('in-setlist'); setWake(true); }

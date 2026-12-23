@@ -1,7 +1,7 @@
 // Plekto © 2026 Mads (github.com/Mads000). Alle Rechte vorbehalten, siehe LICENSE.
-// Song-Cover: Zu Titel und Künstler wird das Albumcover im Netz gesucht (Apple iTunes-Suche, sonst MusicBrainz /
-// Cover Art Archive, beide ohne Schlüssel). Gesucht wird nur in der Fernseh-Ansicht oder wenn „Song-Cover“
-// eingeschaltet ist. Gemerkt werden nur die Bildadressen und die Wahl, nur auf diesem Gerät (localStorage
+// Song-Cover: Zu Titel und Künstler wird das Albumcover im Netz gesucht (Apple iTunes-Suche, sonst Deezer, sonst
+// MusicBrainz / Cover Art Archive, alle ohne Schlüssel). Gesucht wird nur, wenn das
+// Cover-Design eingeschaltet ist. Gemerkt werden nur die Bildadressen und die Wahl, nur auf diesem Gerät (localStorage
 // „gn-covers“), nie im Song, im Backup oder im Sync. Ohne Treffer oder offline: eigenes Motiv aus dem Songtitel.
 import { h } from './ui.js';
 import { clean } from './lyrics.js';
@@ -31,24 +31,58 @@ async function json(url) {
 export function pickCovers(list, title, artist) {
   const t = clean(title), a = clean(artist);
   if (!t) return [];
+  // Das Album, das unter den Treffern am häufigsten vorkommt (auch als Neuauflage), ist meist das Original
+  const count = new Map();
+  for (const r of list) { const c = clean(r.collectionName); if (c) count.set(c, (count.get(c) || 0) + 1); }
   const rate = (r) => {
     const rt = clean(r.trackName), ra = clean(r.artistName);
     if (!r.artworkUrl100 || !(rt === t || (a && rt.startsWith(t + ' ')))) return -1;
     if (a && !(ra === a || ra.includes(a) || (ra && a.includes(ra)))) return -1;
     return (rt === t ? 20 : 8) + (ra === a ? 10 : 0)
       - (/karaoke|tribute|made famous|cover version/i.test(`${r.trackName} ${r.collectionName} ${r.artistName}`) ? 25 : 0)
-      - (/\blive\b|greatest|best of|hits|collection|now that/i.test(r.collectionName || '') ? 5 : 0);
+      + Math.min(3, count.get(clean(r.collectionName)) || 0) * 2
+      - (/\b(live|unplugged|demo|remix|acoustic|instrumental)\b/i.test(r.trackName) ? 6 : 0)
+      - (/\blive\b|greatest|best of|hits|collection|now that|(19|20)\d\d\s*[-–]\s*(19|20)?\d\d/i.test(r.collectionName || '') ? 7 : 0);
   };
   const hits = list.map((r) => [rate(r), r]).filter(([s]) => s >= 0).sort((x, y) => y[0] - x[0]);
   return [...new Set(hits.map(([, r]) => r.artworkUrl100.replace(/\/\d+x\d+bb/, '/600x600bb')))].slice(0, 6);
 }
 
+// Am iPhone leitet Apple die iTunes-Suche in die Musik-App um (musics://), dort geht sie im Browser nicht
+const isIPhone = () => /iPhone|iPod|iPad/.test(navigator.userAgent);
+
+// Deezer antwortet Webseiten nur als Skript (JSONP). Das läuft abgeschottet in einem unsichtbaren Rahmen ohne
+// Zugriff auf die App und ihre Daten; heraus kommt nur die Trefferliste.
+function deezer(term) {
+  return new Promise((resolve, reject) => {
+    const url = 'https://api.deezer.com/search?' + new URLSearchParams({ q: term, limit: 25, output: 'jsonp', callback: 'cb' });
+    const frame = h('iframe', { sandbox: 'allow-scripts', hidden: true, 'aria-hidden': 'true',
+      srcdoc: `<script>function cb(d){parent.postMessage({deezer:d&&d.data||null},'*')}<\/script><script src="${url.replace(/&/g, '&amp;').replace(/"/g, '%22')}" onerror="cb()"><\/script>` });
+    const done = (fn, v) => { clearTimeout(timer); window.removeEventListener('message', onMsg); frame.remove(); fn(v); };
+    const onMsg = (e) => {
+      if (e.source !== frame.contentWindow) return;
+      const list = e.data?.deezer;
+      if (!Array.isArray(list)) { done(reject, new Error('Deezer')); return; }
+      done(resolve, list.map((x) => ({ trackName: String(x?.title || ''), artistName: String(x?.artist?.name || ''), collectionName: String(x?.album?.title || ''), artworkUrl100: String(x?.album?.cover_big || '') }))
+        .filter((x) => /^https:\/\/[\w.-]+\.(dzcdn\.net|deezer\.com)\//.test(x.artworkUrl100)));
+    };
+    const timer = setTimeout(() => done(reject, new Error('Deezer')), 9000);
+    window.addEventListener('message', onMsg);
+    document.body.append(frame);
+  });
+}
+
 async function search(song) {
   const title = String(song.title || '').trim(), artist = String(song.artist || '').trim();
+  const term = [artist, title].filter(Boolean).join(' ');
   let failed = null;
-  try {
-    const r = await json('https://itunes.apple.com/search?' + new URLSearchParams({ term: [artist, title].filter(Boolean).join(' '), media: 'music', entity: 'song', limit: 25, country: 'DE' }));
+  if (!isIPhone()) try {
+    const r = await json('https://itunes.apple.com/search?' + new URLSearchParams({ term, media: 'music', entity: 'song', limit: 25, country: 'DE' }));
     const urls = pickCovers(r.results || [], title, artist);
+    if (urls.length) return urls;
+  } catch (e) { failed = e; }
+  try {
+    const urls = pickCovers(await deezer(term), title, artist);
     if (urls.length) return urls;
   } catch (e) { failed = e; }
   if (artist) {

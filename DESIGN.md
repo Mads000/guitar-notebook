@@ -58,4 +58,4 @@ Abschnitte auf großen Bildschirmen, App-Größe und Vibration.
 3. Vor dem Veröffentlichen: Handy hochkant, Handy quer, PC ansehen, hell und dunkel.
 
 - **Nebeneinander in Abschnitten:** höchstens zwei Elemente pro Reihe, nur ab PC-Breite bzw. Querformat, getrennt durch eine feine Linie. Hochkant immer untereinander.
-- **Fernseh-Ansicht** (ab 1.59.92, `js/tv.js`, `styles/tv.css`): bewusste Ausnahme. Immer dunkel, Farbe und Hintergrund kommen vom Song-Cover (`js/cover.js`), Größen wachsen mit dem Bildschirm. Der Rest der App bleibt schwarz/weiß.
+- **Cover-Design** (ab 1.59.93, abschaltbar, `styles/cover.css`): bewusste Ausnahme bei Farbe und Verlauf. Aufbau wie die normale Song-Ansicht, dahinter das weichgezeichnete Cover, Karten deckend und leicht getönt. Bedienung bleibt schwarz/weiß.
