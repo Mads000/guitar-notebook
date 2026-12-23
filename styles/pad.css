@@ -248,3 +248,9 @@
   :root[data-pad][data-design] .set-pane .form-group { border-radius: var(--pad-r); border-color: var(--card-line); }
   :root[data-pad][data-design] .set-pane .seg { border-radius: var(--pad-r-s); }
 }
+
+/* PC: Ist der Kopf ausgeblendet (Song ohne Schlagworte, Versionen, Strumming), beginnt die Griffspalte in der ersten Zeile –
+   sonst rutschte sie unter die Abschnitte und war nicht zu sehen */
+@media (min-width: 1100px) and (hover: hover) {
+  :root[data-pad][data-design] .pad-song.viewing.cols-fixed:not(.cols-quer) .song-view > .sv-head:not(:has(.song-extras, .sv-songplay)) ~ .sv-top { grid-row: 1 / span 40 !important; }
+}

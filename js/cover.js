@@ -2,8 +2,11 @@
 // Song-Cover: Zu Titel und Künstler wird das Albumcover im Netz gesucht (Apple iTunes-Suche, sonst Deezer, sonst
 // MusicBrainz / Cover Art Archive, alle ohne Schlüssel). Gesucht wird nur, wenn das
 // Cover-Design eingeschaltet ist. Gemerkt werden nur die Bildadressen und die Wahl, nur auf diesem Gerät (localStorage
-// „gn-covers“), nie im Song, im Backup oder im Sync. Ohne Treffer oder offline: eigenes Motiv aus dem Songtitel.
-import { h } from './ui.js';
+// „gn-covers“), nicht im Song. Ohne Treffer oder offline: gezeichnetes Muster (js/coverart.js).
+// Selbst gewählte Cover (Cover-Editor, openCoverPicker) stehen in song.cover und wandern mit Backup und Sync.
+import { tr } from './i18n.js';
+import { h, fill, icon, sheet, toast } from './ui.js';
+import { patternCover, isPattern, PATTERN_IDS, PALETTES } from './coverart.js';
 import { clean } from './lyrics.js';
 
 const KEY = 'gn-covers', ON = 'gn-cover-on', MAX = 400, RETRY = 7 * 864e5;
@@ -134,25 +137,17 @@ function hueOf(im) {
   return bins[best] > 24 * 24 * 3 ? best * 15 + 7 : null;
 }
 
-const hash = (s) => { let n = 2166136261; for (const ch of String(s)) n = Math.imul(n ^ ch.codePointAt(0), 16777619); return n >>> 0; };
-// Eigenes Motiv: ruhige Kreisbögen, Farbe und Form ergeben sich aus dem Titel (immer gleich für denselben Song)
-export function ownCover(song) {
-  const n = hash(song.title || '?'), hue = n % 360, h2 = (hue + 18 + (n >>> 9) % 24) % 360;
-  const cx = (n >> 4) % 2 ? 100 : 0, cy = (n >> 5) % 2 ? 100 : 0;
-  const rings = [118, 94, 70, 46, 22].map((r, i) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="hsl(${i % 2 ? h2 : hue} ${42 + i * 3}% ${24 + i * 10}%)"/>`).join('');
-  return { hue, svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="hsl(${hue} 45% 18%)"/>${rings}</svg>` };
-}
-
 // Dasselbe Bild winzig, nur um die Farbe zu bestimmen (eigene Adresse, damit es dem großen nicht in die Quere kommt)
 const tiny = (src) => src.replace('/600x600bb', '/60x60bb').replace('/500x500-', '/56x56-').replace(/\/front-500$/, '/front-250');
 
 // Zeigt das Cover in allen angegebenen Kästen (z. B. klein neben dem Titel, weichgezeichnet dahinter). Solange gesucht
 // und geladen wird, bleiben sie leer; das eigene Motiv kommt erst, wenn feststeht, dass es kein Cover gibt.
-// onHue(farbton) meldet die Farbe. next() wechselt zum nächsten Treffer.
+// onHue(farbton) meldet die Farbe.
 export function mountCover(song, boxes, onHue = () => {}) {
-  let cur = null, dead = false, turn = 0;
-  const own = ownCover(song), ownSrc = 'data:image/svg+xml,' + encodeURIComponent(own.svg);
-  const save = () => store(keyOf(song), { urls: cur.urls, i: cur.i, at: Date.now(), hues: cur.hues });
+  let cur = null, dead = false;
+  // Farben nur zu gefundenen Covern merken (Eintrag muss schon da sein)
+  const save = () => { const key = keyOf(song), old = load()[key]; if (old) store(key, { ...old, hues: cur.hues }); };
+  const own = () => { const p = patternCover(song); show(p.src); onHue(p.hue); };
   const show = (src) => {
     for (const box of boxes) {
       const old = [...box.children];
@@ -161,13 +156,12 @@ export function mountCover(song, boxes, onHue = () => {}) {
     }
   };
   async function draw() {
-    const my = ++turn, stale = () => dead || my !== turn;
     while (cur.i < cur.urls.length) {
       const src = cur.urls[cur.i];
       if (src in cur.hues) onHue(cur.hues[src]);
       let ok = true;
       try { await loadImg(src, false); } catch { ok = false; }
-      if (stale()) return;
+      if (dead) return;
       if (ok) {
         show(src);
         if (src in cur.hues) return;
@@ -175,26 +169,20 @@ export function mountCover(song, boxes, onHue = () => {}) {
         try { hue = hueOf(await loadImg(tiny(src), true)); } catch { /* Farbe nicht lesbar: neutral */ }
         cur.hues[src] = hue;
         save();
-        if (!stale()) onHue(hue);
+        if (!dead) onHue(hue);
         return;
       }
       if (!navigator.onLine) break; // offline: Treffer behalten
       cur.urls.splice(cur.i, 1); // Bild fehlt dort: nächster Treffer
     }
-    show(ownSrc); onHue(own.hue);
+    own();
   }
-  lookup(song).then((v) => { if (dead) return; cur = { ...v, urls: [...v.urls], hues: { ...v.hues } }; draw(); });
-  return {
-    // → { n, total } der neuen Wahl, null wenn es nichts zu wechseln gibt
-    next() {
-      if (!cur?.urls.length) return null;
-      cur.i = (cur.i + 1) % (cur.urls.length + 1);
-      save();
-      draw();
-      return { n: cur.i + 1, total: cur.urls.length + 1 };
-    },
-    stop() { dead = true; },
-  };
+  const pick = song.cover || '';
+  if (isPattern(pick)) own();
+  else if (pick.startsWith('data:')) { show(pick); loadImg(pick, false).then((im) => { if (!dead) onHue(hueOf(im)); }).catch(() => {}); }
+  else if (pick) { cur = { urls: [pick], i: 0, hues: { ...load()[keyOf(song)]?.hues } }; draw(); }
+  else lookup(song).then((v) => { if (dead) return; cur = { ...v, urls: [...v.urls], hues: { ...v.hues } }; draw(); });
+  return { stop() { dead = true; } };
 }
 
 // Kleine Cover in der Songliste. Gesucht wird erst, wenn die Zeile zu sehen ist, und immer nur ein Song nach dem
@@ -208,13 +196,60 @@ const seen = typeof IntersectionObserver === 'function' ? new IntersectionObserv
 export function coverThumb(song) {
   const box = h('span', { class: 'row-cover', 'aria-hidden': 'true' });
   const put = (src, onerror) => { const img = h('img', { src, alt: '', draggable: 'false', decoding: 'async' }); if (onerror) img.onerror = onerror; box.replaceChildren(img); };
-  const own = () => put('data:image/svg+xml,' + encodeURIComponent(ownCover(song).svg));
+  const own = () => put(patternCover(song).src);
   const use = (v) => { const src = v.urls[v.i]; if (src) put(small(src), () => put(src, own)); else own(); };
-  const known = load()[keyOf(song)];
+  const pick = song.cover || '', known = isPattern(pick) ? { urls: [], i: 0 } : pick ? { urls: [pick], i: 0 } : load()[keyOf(song)];
   box._load = () => {
     if (known) { use(known); return; }
     queue = queue.then(() => (box.isConnected ? lookup(song).then(use) : null)).catch(() => {});
   };
   if (seen) seen.observe(box); else box._load();
   return box;
+}
+
+// Foto quadratisch zuschneiden und klein speichern, damit Backup und Sync schlank bleiben
+async function photoCover(file) {
+  const url = URL.createObjectURL(file);
+  try {
+    const im = await loadImg(url, false), side = Math.min(im.naturalWidth, im.naturalHeight), c = document.createElement('canvas');
+    c.width = c.height = 420;
+    c.getContext('2d').drawImage(im, (im.naturalWidth - side) / 2, (im.naturalHeight - side) / 2, side, side, 0, 0, 420, 420);
+    for (const q of [0.82, 0.65, 0.45]) { const d = c.toDataURL('image/jpeg', q); if (d.length <= 160000) return d; }
+    throw new Error('zu groß');
+  } finally { URL.revokeObjectURL(url); }
+}
+
+// Cover-Editor: gefundene Albumcover, eigenes Muster mit Farben, eigenes Foto. onChange nach jeder Wahl (song.cover ist gesetzt).
+export function openCoverPicker(song, onChange) {
+  const big = h('div', { class: 'cp-big' }), found = h('div', { class: 'cp-grid' }), pats = h('div', { class: 'cp-grid' }), dots = h('div', { class: 'cp-dots' });
+  const foundBox = h('div', { hidden: true }, h('div', { class: 'cp-cap' }, tr("Gefundene Albumcover")), found);
+  const input = h('input', { type: 'file', accept: 'image/*', hidden: true });
+  const start = patternCover(song).id.split(':');
+  let pat = start[1], pal = Number(start[2]), hits = [], ctl = null;
+  const set = (v) => { if (v) song.cover = v; else delete song.cover; onChange(); draw(); };
+  const tile = (src, on, label, onClick) => h('button', { class: 'cp-tile' + (on ? ' on' : ''), 'aria-label': label, 'aria-pressed': String(on), onClick }, h('img', { src, alt: '', draggable: 'false' }));
+  function draw() {
+    ctl?.stop();
+    ctl = mountCover(song, [big]);
+    const cur = song.cover || '', auto = hits[0];
+    foundBox.hidden = !hits.length;
+    fill(found, hits.map((u, i) => tile(small(u), cur ? cur === u : u === auto, tr("Cover {0}", i + 1), () => set(u))));
+    const own = isPattern(cur) || (!cur && !hits.length);
+    fill(pats, PATTERN_IDS.map((id, i) => tile(patternCover(song, `p:${id}:${pal}`).src, own && id === pat, tr("Muster {0}", i + 1), () => { pat = id; set(`p:${pat}:${pal}`); })));
+    fill(dots, PALETTES.map((c, i) => h('button', { class: 'cp-dot' + (own && i === pal ? ' on' : ''), 'aria-label': tr("Farben {0}", i + 1), 'aria-pressed': String(own && i === pal), style: `background:conic-gradient(${c[1]} 0 33%, ${c[2]} 0 66%, ${c[0]} 0)`, onClick: () => { pal = i; set(`p:${pat}:${pal}`); } })));
+    reset.hidden = !cur;
+  }
+  input.addEventListener('change', async () => {
+    const f = input.files[0];
+    input.value = '';
+    if (!f) return;
+    try { set(await photoCover(f)); } catch { toast(tr("Das Foto konnte nicht geladen werden.")); }
+  });
+  const reset = h('button', { class: 'btn block', onClick: () => set('') }, tr("Wieder automatisch"));
+  draw();
+  sheet({ title: tr("Cover"), cls: 'cover-sheet', right: { label: tr("Fertig"), bold: true }, onClose: () => ctl?.stop(), body: h('div', { class: 'cp' },
+    h('div', { class: 'cp-top' }, big, h('div', { class: 'cp-side' }, h('b', null, song.title), song.artist && h('span', null, song.artist),
+      h('button', { class: 'btn', onClick: () => input.click() }, icon('photo', 'small'), tr("Eigenes Foto")))),
+    foundBox, h('div', { class: 'cp-cap' }, tr("Eigenes Design")), pats, dots, reset, input) });
+  if (coversOn()) lookup(song).then((v) => { hits = v.urls; if (hits.length) draw(); });
 }

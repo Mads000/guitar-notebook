@@ -1,6 +1,6 @@
 // Plekto © 2026 Mads (github.com/Mads000). Alle Rechte vorbehalten, siehe LICENSE.
 // App-Start, Navigation, Startseite „Meine Songs“, Einstellungen und Service-Worker-Updates.
-import { coversOn, coverThumb } from './cover.js';
+import { coversOn, coverThumb, openCoverPicker } from './cover.js';
 import { tr, lang, langChosen, setLang, switchLang } from './i18n.js';
 import * as db from './storage.js';
 import { h, fill, icon, navBtn, sheet, actionSheet, ask, confirmDialog, alertDialog, toast, banner, segmented, actionRow, formRow, offerFile, relDate, relDay, fullDate, toggle, longPress, slideSel, note, sx } from './ui.js';
@@ -282,6 +282,7 @@ function openSongMenu(s, ctx) {
     { section: tr("Song") },
     { label: s.favorite ? tr("Aus Favoriten entfernen") : tr("Zu Favoriten"), quick: tr("Favorit"), icon: 'star', onClick: async () => { s.favorite = !s.favorite; touch(s); await db.flush(); ctx.render(); } },
     { label: tr("Umbenennen"), quick: tr("Umbenennen"), icon: 'rename', onClick: async () => { const n = await ask(tr("Song umbenennen"), { value: s.title, ok: tr("Sichern") }); if (n) { s.title = n; touch(s); await db.flush(); ctx.render(); } } },
+    coversOn() && { label: tr("Cover ändern …"), icon: 'photo', onClick: () => openCoverPicker(s, () => { touch(s); ctx.render(); }) },
     { section: tr("Ordner, Schlagworte & Setlisten") },
     { label: tr("In Ordner verschieben …"), icon: 'folder', more: true, onClick: () => pickFolderFor(s, ctx) },
     { label: tr("Zu Setlist hinzufügen …"), icon: 'list', more: true, onClick: () => addToSetlist([s]) },

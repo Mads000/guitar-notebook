@@ -6,6 +6,7 @@ import { DATA_VERSION, DATA_STORES } from './storage.js';
 import { h, fill, sheet, icon, actionSheet, confirmDialog, alertDialog, toast, sx } from './ui.js';
 import { planMerge, summarize, applyPlan } from './merge.js';
 import { uid, now, BLOCK_TYPES } from './songs.js';
+import { cleanCover } from './coverart.js';
 import { exportMedia, normMedia } from './media.js';
 
 // Kennung im Dateiformat – bleibt trotz neuem App-Namen „Plekto“, damit alte und neue Backups kompatibel sind.
@@ -183,6 +184,7 @@ export function normSong(s) {
     ...(s.simplified === true ? { simplified: true } : {}),
     ...(s.reharmonized === true ? { reharmonized: true } : {}),
     ...(s.showLyrics === true ? { showLyrics: true } : {}),
+    ...(cleanCover(s.cover) ? { cover: s.cover } : {}),
     ...(str(s.play, 120).trim() ? { play: str(s.play, 120).trim() } : {}),
     // Schlagworte und Versionen: nur gespeichert, wenn gesetzt
     ...(normTags(s.tags).length ? { tags: normTags(s.tags) } : {}),

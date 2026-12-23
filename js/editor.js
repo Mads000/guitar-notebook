@@ -30,7 +30,7 @@ import { openTuner } from './tuner.js';
 import { openTextShare } from './textexport.js';
 import { shareSongLink } from './sharelink.js';
 import { openRemoteHost, setRemoteTarget } from './remote.js';
-import { coversOn, setCoversOn, mountCover } from './cover.js';
+import { coversOn, setCoversOn, mountCover, openCoverPicker } from './cover.js';
 
 const BLOCKS = {
   chords: { label: tr("Akkordfolge"), icon: 'guitar' },
@@ -113,13 +113,12 @@ export async function showEditor(song, { mount, goHome, setlist = null, sidebar 
   const navTitleBox = h('div', { class: 'nav-titlebox' }, navTitle, h('span', { class: 'nav-editing s-only' }, tr("Bearbeiten")));
   const navRight = h('div', { class: 'nav-right' });
   // Cover-Design (js/cover.js, styles/cover.css): dieselbe Song-Ansicht, dahinter das Albumcover mit seinen Farben
-  const coverBg = h('div', { class: 'cover-bg-in' }), nextCover = (e) => {
+  const coverBg = h('div', { class: 'cover-bg-in' }), pickCover = (e) => {
     e.stopPropagation();
-    const r = coverCtl?.next();
-    toast(!r ? tr("Kein anderes Cover gefunden.") : r.n === r.total ? tr("Eigenes Motiv") : tr("Cover {0} von {1}", r.n, r.total - 1), 1600);
+    openCoverPicker(song, () => { save(); drawCover(); });
   };
-  const navCover = h('button', { class: 'nav-cover', 'aria-label': tr("Anderes Cover zeigen"), onClick: nextCover });
-  const coverArt = h('button', { class: 'cover-art', 'aria-label': tr("Anderes Cover zeigen"), onClick: nextCover });
+  const navCover = h('button', { class: 'nav-cover', 'aria-label': tr("Cover ändern"), onClick: pickCover });
+  const coverArt = h('button', { class: 'cover-art', 'aria-label': tr("Cover ändern"), onClick: pickCover });
   const coverTitle = h('div', { class: 'cover-title' }), coverArtist = h('div', { class: 'cover-artist' });
   const coverHero = h('div', { class: 'cover-hero' }, coverArt, h('div', { class: 'cover-names' }, coverTitle, coverArtist));
   let coverKey = '', coverCtl = null;
@@ -142,13 +141,15 @@ export async function showEditor(song, { mount, goHome, setlist = null, sidebar 
     const rail = pc && main.querySelector('.song-view > .sv-top'), cap = pc && !rail && main.querySelector('.sv-lyrics > .lyr-cap');
     coverHero.classList.toggle('tall', !!rail);
     if (!wide) coverHero.remove(); else if (rail) rail.prepend(coverHero); else if (cap) cap.after(coverHero); else { main.querySelector('.song-view')?.prepend(coverHero); view.classList.add('hero-top'); }
-    const key = `${song.title}|${song.artist || ''}`;
+    const key = `${song.title}|${song.artist || ''}|${song.cover || ''}`;
     if (key === coverKey) return;
     coverKey = key;
     coverCtl?.stop();
     coverCtl = mountCover(song, [coverBg, navCover, coverArt], (hue) => {
-      view.style.setProperty('--cv-h', hue ?? 220);
-      view.style.setProperty('--cv-s', hue == null ? '5%' : '32%');
+      // Am Wurzelelement: Der Streifen hinter der Uhrzeit (body::before) braucht dieselbe Farbe
+      const root = document.documentElement.style;
+      root.setProperty('--cv-h', hue ?? 220);
+      root.setProperty('--cv-s', hue == null ? '5%' : '32%');
     });
   }
   function toggleCover() { setCoversOn(!coversOn()); render(); }

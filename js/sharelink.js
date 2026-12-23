@@ -28,6 +28,7 @@ const pipe = async (bytes, stream) => new Uint8Array(await new Response(new Blob
 async function linkData(songs) {
   const p = await songsPayload(songs);
   p.songs = p.songs.map((s) => ({ ...s, folderId: null, favorite: false, sample: false }));
+  for (const s of p.songs) if (s.cover?.startsWith('data:')) delete s.cover; // eigenes Foto: zu groß für einen Link
   p.folders = [];
   delete p.settings;
   return p;

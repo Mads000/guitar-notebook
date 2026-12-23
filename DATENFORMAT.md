@@ -30,6 +30,7 @@ Gilt für Backups (`plekto-backup-*.json`, früher `sorell-backup-*.json`, früh
   "reharmonized": true,          // optional: Akkorde per KI-Vorschlag geändert; fehlt = nein
   "play": "D DU UDU",             // optional: Strumming für den ganzen Song; Abschnitte können eigenes haben
   "showLyrics": true,            // optional: Songtext unten einblenden (wird live von lrclib.net geladen, nie gespeichert); fehlt = aus
+  "cover": "p:sonne:0",          // optional: selbst gewähltes Cover: Muster „p:<muster>:<farben>“ (js/coverart.js), Bildadresse (Apple/Deezer/Cover Art Archive) oder kleines JPEG als data:-Adresse; fehlt = automatisch
   "tags": ["Lagerfeuer", "Zupfen"], // optional: Schlagworte (zusätzlich zum Ordner, bis zu 20); fehlt = keine
   "versionOf": "lq2x8k3abc00",   // optional: ID des Songs, von dem dies eine Version ist; fehlt = eigenständiger Song bzw. die erste Fassung
   "versionName": "Capo 2",       // optional: Name der Fassung im Umschalter; fehlt = „Original“ bzw. „Version“
