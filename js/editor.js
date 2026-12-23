@@ -123,14 +123,14 @@ export async function showEditor(song, { mount, goHome, setlist = null, sidebar 
   const coverTitle = h('div', { class: 'cover-title' }), coverArtist = h('div', { class: 'cover-artist' });
   const coverHero = h('div', { class: 'cover-hero' }, coverArt, h('div', { class: 'cover-names' }, coverTitle, coverArtist));
   let coverKey = '', coverCtl = null;
-  // Handy hochkant: normales Design, das Cover steht nur klein neben dem Titel. Quer und am PC mit Cover-Hintergrund.
+  // Handy hochkant: das Cover steht klein neben dem Titel; mit mehr Platz (iPad, PC) groß im Song
   const coverWide = matchMedia('(min-width: 700px)');
   const onCoverWide = () => { if (coversOn()) render(); };
   coverWide.addEventListener?.('change', onCoverWide);
   if (typeof ResizeObserver === 'function') new ResizeObserver(() => view.style.setProperty('--cv-bgh', `${view.clientHeight}px`)).observe(view);
   function drawCover() {
     const on = coversOn(), wide = coverWide.matches;
-    view.classList.toggle('cover-look', on && wide);
+    view.classList.toggle('cover-look', on);
     view.classList.toggle('cover-nav', on && !wide);
     view.classList.remove('hero-top');
     if (!on) { coverCtl?.stop(); coverCtl = null; coverKey = ''; coverHero.remove(); return; }

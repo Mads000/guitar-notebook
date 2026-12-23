@@ -143,43 +143,78 @@ export function ownCover(song) {
   return { hue, svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="hsl(${hue} 45% 18%)"/>${rings}</svg>` };
 }
 
-// Zeigt das Cover in allen angegebenen Kästen (z. B. scharf vorne, weichgezeichnet dahinter): erst das eigene
-// Motiv, sobald geladen das echte Bild. onHue(farbton) meldet die Farbe. next() wechselt zum nächsten Treffer.
+// Dasselbe Bild winzig, nur um die Farbe zu bestimmen (eigene Adresse, damit es dem großen nicht in die Quere kommt)
+const tiny = (src) => src.replace('/600x600bb', '/60x60bb').replace('/500x500-', '/56x56-').replace(/\/front-500$/, '/front-250');
+
+// Zeigt das Cover in allen angegebenen Kästen (z. B. klein neben dem Titel, weichgezeichnet dahinter). Solange gesucht
+// und geladen wird, bleiben sie leer; das eigene Motiv kommt erst, wenn feststeht, dass es kein Cover gibt.
+// onHue(farbton) meldet die Farbe. next() wechselt zum nächsten Treffer.
 export function mountCover(song, boxes, onHue = () => {}) {
   let cur = null, dead = false, turn = 0;
   const own = ownCover(song), ownSrc = 'data:image/svg+xml,' + encodeURIComponent(own.svg);
+  const save = () => store(keyOf(song), { urls: cur.urls, i: cur.i, at: Date.now(), hues: cur.hues });
   const show = (src) => {
     for (const box of boxes) {
-      const img = h('img', { src, alt: '', draggable: 'false' });
       const old = [...box.children];
-      box.append(img);
-      if (old.length) { img.classList.add('cv-in'); setTimeout(() => old.forEach((o) => o.remove()), 700); }
+      box.append(h('img', { src, alt: '', draggable: 'false', class: 'cv-in' }));
+      if (old.length) setTimeout(() => old.forEach((o) => o.remove()), 700);
     }
   };
   async function draw() {
-    const my = ++turn;
+    const my = ++turn, stale = () => dead || my !== turn;
     while (cur.i < cur.urls.length) {
       const src = cur.urls[cur.i];
-      let im = null, hue = null;
-      try { im = await loadImg(src, true); hue = hueOf(im); } catch { try { im = await loadImg(src, false); } catch { /* gibt es nicht */ } }
-      if (dead || my !== turn) return;
-      if (im) { show(src); onHue(hue, true); return; }
+      if (src in cur.hues) onHue(cur.hues[src]);
+      let ok = true;
+      try { await loadImg(src, false); } catch { ok = false; }
+      if (stale()) return;
+      if (ok) {
+        show(src);
+        if (src in cur.hues) return;
+        let hue = null;
+        try { hue = hueOf(await loadImg(tiny(src), true)); } catch { /* Farbe nicht lesbar: neutral */ }
+        cur.hues[src] = hue;
+        save();
+        if (!stale()) onHue(hue);
+        return;
+      }
       if (!navigator.onLine) break; // offline: Treffer behalten
       cur.urls.splice(cur.i, 1); // Bild fehlt dort: nächster Treffer
     }
-    show(ownSrc); onHue(own.hue, false);
+    show(ownSrc); onHue(own.hue);
   }
-  show(ownSrc); onHue(own.hue, false);
-  lookup(song).then((v) => { if (dead) return; cur = { ...v, urls: [...v.urls] }; if (cur.urls.length) draw(); });
+  lookup(song).then((v) => { if (dead) return; cur = { ...v, urls: [...v.urls], hues: { ...v.hues } }; draw(); });
   return {
     // → { n, total } der neuen Wahl, null wenn es nichts zu wechseln gibt
     next() {
       if (!cur?.urls.length) return null;
       cur.i = (cur.i + 1) % (cur.urls.length + 1);
-      store(keyOf(song), { urls: cur.urls, i: cur.i, at: Date.now() });
+      save();
       draw();
       return { n: cur.i + 1, total: cur.urls.length + 1 };
     },
     stop() { dead = true; },
   };
+}
+
+// Kleine Cover in der Songliste. Gesucht wird erst, wenn die Zeile zu sehen ist, und immer nur ein Song nach dem
+// anderen, damit die Dienste nicht mit Anfragen überrannt werden. Schon bekannte Cover stehen sofort da.
+const small = (src) => src.replace('/600x600bb', '/120x120bb').replace('/500x500-', '/120x120-').replace(/\/front-500$/, '/front-250');
+let queue = Promise.resolve();
+const seen = typeof IntersectionObserver === 'function' ? new IntersectionObserver((list) => {
+  for (const e of list) if (e.isIntersecting) { seen.unobserve(e.target); e.target._load?.(); }
+}, { rootMargin: '200px' }) : null;
+
+export function coverThumb(song) {
+  const box = h('span', { class: 'row-cover', 'aria-hidden': 'true' });
+  const put = (src, onerror) => { const img = h('img', { src, alt: '', draggable: 'false', decoding: 'async' }); if (onerror) img.onerror = onerror; box.replaceChildren(img); };
+  const own = () => put('data:image/svg+xml,' + encodeURIComponent(ownCover(song).svg));
+  const use = (v) => { const src = v.urls[v.i]; if (src) put(small(src), () => put(src, own)); else own(); };
+  const known = load()[keyOf(song)];
+  box._load = () => {
+    if (known) { use(known); return; }
+    queue = queue.then(() => (box.isConnected ? lookup(song).then(use) : null)).catch(() => {});
+  };
+  if (seen) seen.observe(box); else box._load();
+  return box;
 }

@@ -173,7 +173,7 @@ export async function openSettings() {
     return row;
   };
   // Cover-Design: Titel und Künstler gehen dafür an die Cover-Suche, deshalb ab Werk aus (js/cover.js)
-  const coverRow = () => formRow(tr("Cover-Design"), toggle(coversOn(), (v) => setCoversOn(v)), tr("Albumcover und Farben im Song, sucht online nach Titel und Künstler"), 'photo');
+  const coverRow = () => formRow(tr("Cover-Design"), toggle(coversOn(), (v) => { setCoversOn(v); showLibrary(); }), tr("Albumcover in Liste und Song, sucht online nach Titel und Künstler"), 'photo');
   const songPart = () => [
     label(tr("Songs")),
     h('div', { class: 'form-group' },

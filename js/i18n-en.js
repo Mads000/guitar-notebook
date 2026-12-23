@@ -2169,6 +2169,7 @@ export default {
   "Cover-Design ausschalten": "Turn off cover design",
   "an für alle Songs, tippen zum Ausschalten": "on for all songs, tap to turn off",
   "Albumcover und Farben für alle Songs": "Album cover and colours for all songs",
-  "Albumcover und Farben im Song, sucht online nach Titel und Künstler": "Album cover and colours in the song, searches online by title and artist",
+  "Albumcover in Liste und Song, sucht online nach Titel und Künstler": "Album covers in list and song, searches online by title and artist",
   "Cover-Design am Handy: Hochkant sieht der Song wieder aus wie gewohnt, das Cover steht klein neben dem Titel. Quer und am PC liegen die Farben des Covers dahinter, die grauen Streifen am Rand sind weg.": "Cover design on the phone: upright, the song looks as usual again, with the small cover next to the title. Sideways and on the PC the cover’s colours sit behind it, and the grey strips at the edges are gone.",
+  "Cover-Design: Der farbige Cover-Hintergrund ist jetzt auch hochkant am Handy da, bis ganz an den Rand. Beim Laden erscheint kein falsches Cover mehr, das richtige blendet weich ein und ist beim nächsten Öffnen schneller da. Neu: Die Songliste zeigt vor jedem Titel das Cover.": "Cover design: the colourful cover background now also shows upright on the phone, right to the edges. No wrong cover appears while loading any more; the right one fades in and is there faster next time. New: the song list shows the cover in front of each title.",
 };

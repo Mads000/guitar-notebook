@@ -1,5 +1,6 @@
 // Plekto © 2026 Mads (github.com/Mads000). Alle Rechte vorbehalten, siehe LICENSE.
 // App-Start, Navigation, Startseite „Meine Songs“, Einstellungen und Service-Worker-Updates.
+import { coversOn, coverThumb } from './cover.js';
 import { tr, lang, langChosen, setLang, switchLang } from './i18n.js';
 import * as db from './storage.js';
 import { h, fill, icon, navBtn, sheet, actionSheet, ask, confirmDialog, alertDialog, toast, banner, segmented, actionRow, formRow, offerFile, relDate, relDay, fullDate, toggle, longPress, slideSel, note, sx } from './ui.js';
@@ -538,6 +539,7 @@ async function showLibrary(dir = null) {
   vv?.addEventListener('scroll', lift);
 
   const folderName = (id) => folders.find((f) => f.id === id)?.name;
+  const covers = coversOn(); // Cover-Design an: kleine Cover vor den Titeln
   const row = (s, i = 0) => {
     if (selecting) {
       const on = sel.has(s.id);
@@ -547,6 +549,7 @@ async function showLibrary(dir = null) {
           h('div', { class: 'row-text' }, h('div', { class: 'row-title' }, s.title), h('div', { class: 'row-sub' }, [s.artist, instrumentOf(s) === 'ukulele' && tr("Ukulele"), folderName(s.folderId)].filter(Boolean).join('  ·  ')))));
     }
     const main = h('button', { class: 'row-main', onClick: () => openSong(s) },
+      covers && coverThumb(s),
       h('div', { class: 'row-text' },
         h('div', { class: 'row-title' }, s.title, s.sample && h('span', { class: 'badge' }, tr("Beispiel"))),
         h('div', { class: 'row-sub c-only' }, [songKeyLabel(s), s.capo && tr("Capo {0}", s.capo), instrumentOf(s) === 'ukulele' && tr("Ukulele"), s.artist, versionsText(s), filter.area === 'all' && folderName(s.folderId)].filter(Boolean).join(' · ')),
