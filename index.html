@@ -74,6 +74,50 @@
 </head>
 <body>
   <div id="app"></div>
+  <script>
+    // Notfall-Hinweis: Bricht der Start ab (Datei fehlt, Fehler im Code), bleibt die Seite nicht leer.
+    // Bewusst ohne Module, eigene CSS-Dateien und tr(), weil genau die gefehlt haben können. Songs (IndexedDB) werden nie angefasst.
+    (function () {
+      var app = document.getElementById('app'), box = null, wait = 0;
+      var en = false; try { en = localStorage.getItem('gn-lang') === 'en'; } catch (e) {}
+      // Leer = weder App noch Sprachwahl noch ein anderes Fenster zu sehen
+      function blank() {
+        return !app.children.length && ![].some.call(document.body.children, function (el) { return el !== app && el !== box && !/^(SCRIPT|NOSCRIPT)$/.test(el.tagName); });
+      }
+      function show() {
+        if (box || !blank()) return;
+        var set = document.documentElement.dataset.theme;
+        var dark = set ? set === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+        var fg = dark ? '#fff' : '#111', bg = dark ? '#000' : '#f2f2f7';
+        box = document.createElement('div');
+        box.id = 'start-help';
+        box.setAttribute('role', 'alert');
+        box.style.cssText = 'position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center;font:16px/1.45 system-ui,sans-serif;color:' + fg + ';background:' + bg;
+        var add = function (tag, text, css) { var el = document.createElement(tag); el.textContent = text; el.style.cssText = css; box.appendChild(el); return el; };
+        var btn = 'width:100%;max-width:300px;min-height:48px;padding:0 18px;border-radius:12px;font:600 16px system-ui,sans-serif;cursor:pointer;';
+        add('h1', en ? 'Plekto could not start' : 'Plekto konnte nicht starten', 'margin:0;font-size:22px');
+        var msg = add('p', en ? 'Your songs are still stored on this device. Reloading usually helps.' : 'Deine Songs sind weiter auf diesem Gerät gespeichert. Meist hilft neu laden.', 'margin:0 0 8px;max-width:320px');
+        add('button', en ? 'Reload' : 'Neu laden', btn + 'border:0;color:' + bg + ';background:' + fg).onclick = function () { location.reload(); };
+        add('button', en ? 'Download app files again' : 'App-Dateien neu holen', btn + 'border:1px solid ' + (dark ? '#555' : '#c4c4cc') + ';color:' + fg + ';background:transparent').onclick = function () {
+          // Erst prüfen, ob der Server erreichbar ist: Ohne Netz wäre die App nach dem Leeren ganz weg
+          fetch('sw.js?start=' + Date.now(), { cache: 'no-store' }).then(function (r) {
+            if (!r.ok) throw new Error('offline');
+            return Promise.all([
+              window.caches ? caches.keys().then(function (ks) { return Promise.all(ks.filter(function (k) { return k.indexOf('gn-app-') === 0; }).map(function (k) { return caches.delete(k); })); }) : 0,
+              navigator.serviceWorker ? navigator.serviceWorker.getRegistration().then(function (g) { return g && g.unregister(); }) : 0
+            ]);
+          }).then(function () { location.reload(); }, function () { msg.textContent = en ? 'This needs an internet connection. Your songs are safe.' : 'Dafür brauchst du Internet. Deine Songs sind sicher.'; });
+        };
+        document.body.appendChild(box);
+        // Kommt die App doch noch, verschwindet der Hinweis
+        new MutationObserver(function (_, o) { if (!blank()) { o.disconnect(); if (box) box.remove(); box = null; } }).observe(document.body, { childList: true, subtree: true });
+      }
+      function soon() { clearTimeout(wait); wait = setTimeout(show, 1200); }
+      window.addEventListener('error', function (e) { if (e.target === window || (e.target && e.target.tagName === 'SCRIPT')) soon(); }, true);
+      window.addEventListener('unhandledrejection', soon);
+      setTimeout(show, 20000);
+    })();
+  </script>
   <noscript>Plekto benötigt JavaScript. · Plekto needs JavaScript.</noscript>
   <script type="module" src="js/app.js"></script>
 </body>
