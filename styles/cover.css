@@ -3,32 +3,33 @@
    Leisten leicht in der Farbe des Covers getönt. Aufbau und Bedienung bleiben gleich, hell und dunkel wie eingestellt.
    Karten bleiben deckend, damit unter klebenden Abschnittsköpfen nichts durchscheint. */
 .cover-bg { position: sticky; top: 0; height: 0; z-index: 0; display: none; pointer-events: none; }
-.cover-bg-in { position: absolute; top: 0; left: 0; right: 0; height: calc(100vh / var(--app-zoom, 1)); height: calc(100dvh / var(--app-zoom, 1)); overflow: hidden; }
-.cover-bg-in img { position: absolute; inset: -12%; width: 124%; height: 124%; object-fit: cover; filter: blur(44px) saturate(1.3); }
+.cover-bg-in { position: absolute; top: 0; left: 0; right: 0; height: var(--cv-bgh, 100vh); overflow: hidden; isolation: isolate; background: #d2d2d2; }
+.cover-bg-in img { position: absolute; inset: -25%; width: 150%; height: 150%; object-fit: cover; filter: blur(44px) saturate(var(--cv-sat, 1.1)); mix-blend-mode: var(--cv-blend, color); }
 .cover-bg-in::after { content: ""; position: absolute; inset: 0; background: var(--cv-veil); }
 .cv-in { animation: cv-in .6s ease; }
 @keyframes cv-in { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .cv-in { animation: none; } }
 
 :root[data-design] .view.cover-look.viewing { --cv-h: 220; --cv-s: 30%;
-  --cv-veil: hsl(var(--cv-h) var(--cv-s) 94% / .5); --surface: hsl(var(--cv-h) var(--cv-s) 98%); --surface-2: hsl(var(--cv-h) var(--cv-s) 91%);
+  --cv-veil: hsl(var(--cv-h) var(--cv-s) 95% / .3); --surface: hsl(var(--cv-h) var(--cv-s) 98%); --surface-2: hsl(var(--cv-h) var(--cv-s) 91%);
   --card-line: hsl(var(--cv-h) var(--cv-s) 40% / .16); --line: hsl(var(--cv-h) var(--cv-s) 88%); --bar: hsl(var(--cv-h) var(--cv-s) 94% / .55); --bar-paper: var(--bar);
   background: hsl(var(--cv-h) var(--cv-s) 92%); }
 :root[data-design][data-theme="dark"] .view.cover-look.viewing {
-  --cv-veil: hsl(var(--cv-h) var(--cv-s) 6% / .6); --surface: hsl(var(--cv-h) var(--cv-s) 13%); --surface-2: hsl(var(--cv-h) var(--cv-s) 22%);
+  --cv-blend: normal; --cv-sat: 1.4; --cv-veil: hsl(var(--cv-h) var(--cv-s) 6% / .6); --surface: hsl(var(--cv-h) var(--cv-s) 13%); --surface-2: hsl(var(--cv-h) var(--cv-s) 22%);
   --card-line: rgba(255,255,255,.1); --line: hsl(var(--cv-h) var(--cv-s) 22%); --bar: hsl(var(--cv-h) var(--cv-s) 8% / .55); --muted: #C2C2CA; --chord-grid: rgba(255,255,255,.34);
   background: hsl(var(--cv-h) var(--cv-s) 8%); }
 @media (prefers-color-scheme: dark) {
   :root[data-design]:not([data-theme="light"]) .view.cover-look.viewing {
-    --cv-veil: hsl(var(--cv-h) var(--cv-s) 6% / .6); --surface: hsl(var(--cv-h) var(--cv-s) 13%); --surface-2: hsl(var(--cv-h) var(--cv-s) 22%);
+    --cv-blend: normal; --cv-sat: 1.4; --cv-veil: hsl(var(--cv-h) var(--cv-s) 6% / .6); --surface: hsl(var(--cv-h) var(--cv-s) 13%); --surface-2: hsl(var(--cv-h) var(--cv-s) 22%);
     --card-line: rgba(255,255,255,.1); --line: hsl(var(--cv-h) var(--cv-s) 22%); --bar: hsl(var(--cv-h) var(--cv-s) 8% / .55); --muted: #C2C2CA; --chord-grid: rgba(255,255,255,.34);
     background: hsl(var(--cv-h) var(--cv-s) 8%); }
 }
-:root[data-design][data-design][data-design] .view.cover-look.viewing > .navbar.song-nav { background: var(--bar) !important; }
+:root[data-design][data-design][data-design] .view.cover-look.viewing > .navbar.song-nav { background: transparent !important; }
 :root[data-design][data-design][data-design] .view.cover-look.viewing > .navbar.song-nav.scrolled { background: color-mix(in srgb, var(--surface) 95%, transparent) !important; }
 .view.cover-look.viewing > .cover-bg { display: block; }
 .view.cover-look.viewing > main { position: relative; z-index: 1; background: none; }
 
+/* Hell: Vom Cover kommt nur der Farbton (Mischmodus „color“), die Helligkeit bleibt – sonst machen schwarze Cover alles grau */
 /* Cover oben im Song (Handy), in der Griffspalte bzw. im Songtext (PC); Antippen zeigt ein anderes */
 .cover-hero { display: flex; align-items: center; gap: 14px; margin: 2px 0 12px; min-width: 0; }
 .cover-art { position: relative; flex: none; width: 84px; aspect-ratio: 1; padding: 0; border: 0; border-radius: 10px; overflow: hidden; background: var(--surface-2); box-shadow: 0 6px 18px rgba(0,0,0,.25); }
@@ -41,9 +42,11 @@
 .sv-lyrics .cover-hero { margin: 4px 0 18px; }
 .sv-lyrics .cover-art { width: 120px; }
 .view.cols-quer .song-view > .cover-hero { display: none; }
-/* Klein neben dem Titel: nur quer, wo oben kein Platz für das große Cover ist */
-.nav-cover { position: relative; display: none; flex: none; width: 34px; height: 34px; margin-left: 6px; border-radius: 8px; overflow: hidden; }
-.view.cover-look.viewing.cols-quer .nav-cover { display: block; }
+/* Klein neben dem Titel: hochkant (sonst bleibt dort alles wie im normalen Design) und quer */
+.nav-cover { position: relative; display: none; flex: none; padding: 0; border: 0; background: var(--surface-2); width: 34px; height: 34px; margin-left: 6px; border-radius: 8px; overflow: hidden; }
+.view.cover-look.viewing.cols-quer .nav-cover, .view.cover-nav.viewing .nav-cover { display: block; }
+/* Der Streifen hinter Uhrzeit und Akku (sorell.css) gibt den Cover-Hintergrund frei */
+body:has(.view.cover-look.viewing):not(:has(.sheet-backdrop.open, .chord-zoom:not(.closing), .dlg-wrap))::before { background: transparent !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
 /* Steht das große Cover mit Titel im Bild, braucht die Leiste den Titel nicht noch einmal */
 :root[data-pad][data-design] .view.cover-look.viewing.hero-top:not(.cols-quer) .song-nav:not(.scrolled) .nav-title { opacity: 0 !important; }
 .pad-tile.pad-cover { display: grid; grid-template-columns: auto 1fr; column-gap: 12px; align-items: center; margin-bottom: var(--pad-gap); }

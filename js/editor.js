@@ -113,18 +113,25 @@ export async function showEditor(song, { mount, goHome, setlist = null, sidebar 
   const navTitleBox = h('div', { class: 'nav-titlebox' }, navTitle, h('span', { class: 'nav-editing s-only' }, tr("Bearbeiten")));
   const navRight = h('div', { class: 'nav-right' });
   // Cover-Design (js/cover.js, styles/cover.css): dieselbe Song-Ansicht, dahinter das Albumcover mit seinen Farben
-  const coverBg = h('div', { class: 'cover-bg-in' }), navCover = h('div', { class: 'nav-cover', 'aria-hidden': 'true' });
-  const coverArt = h('button', { class: 'cover-art', 'aria-label': tr("Anderes Cover zeigen"), onClick: (e) => {
+  const coverBg = h('div', { class: 'cover-bg-in' }), nextCover = (e) => {
     e.stopPropagation();
     const r = coverCtl?.next();
     toast(!r ? tr("Kein anderes Cover gefunden.") : r.n === r.total ? tr("Eigenes Motiv") : tr("Cover {0} von {1}", r.n, r.total - 1), 1600);
-  } });
+  };
+  const navCover = h('button', { class: 'nav-cover', 'aria-label': tr("Anderes Cover zeigen"), onClick: nextCover });
+  const coverArt = h('button', { class: 'cover-art', 'aria-label': tr("Anderes Cover zeigen"), onClick: nextCover });
   const coverTitle = h('div', { class: 'cover-title' }), coverArtist = h('div', { class: 'cover-artist' });
   const coverHero = h('div', { class: 'cover-hero' }, coverArt, h('div', { class: 'cover-names' }, coverTitle, coverArtist));
   let coverKey = '', coverCtl = null;
+  // Handy hochkant: normales Design, das Cover steht nur klein neben dem Titel. Quer und am PC mit Cover-Hintergrund.
+  const coverWide = matchMedia('(min-width: 700px)');
+  const onCoverWide = () => { if (coversOn()) render(); };
+  coverWide.addEventListener?.('change', onCoverWide);
+  if (typeof ResizeObserver === 'function') new ResizeObserver(() => view.style.setProperty('--cv-bgh', `${view.clientHeight}px`)).observe(view);
   function drawCover() {
-    const on = coversOn();
-    view.classList.toggle('cover-look', on);
+    const on = coversOn(), wide = coverWide.matches;
+    view.classList.toggle('cover-look', on && wide);
+    view.classList.toggle('cover-nav', on && !wide);
     view.classList.remove('hero-top');
     if (!on) { coverCtl?.stop(); coverCtl = null; coverKey = ''; coverHero.remove(); return; }
     if (mode !== 'view') return;
@@ -134,7 +141,7 @@ export async function showEditor(song, { mount, goHome, setlist = null, sidebar 
     const pc = matchMedia('(min-width: 1100px) and (hover: hover)').matches;
     const rail = pc && main.querySelector('.song-view > .sv-top'), cap = pc && !rail && main.querySelector('.sv-lyrics > .lyr-cap');
     coverHero.classList.toggle('tall', !!rail);
-    if (rail) rail.prepend(coverHero); else if (cap) cap.after(coverHero); else { main.querySelector('.song-view')?.prepend(coverHero); view.classList.add('hero-top'); }
+    if (!wide) coverHero.remove(); else if (rail) rail.prepend(coverHero); else if (cap) cap.after(coverHero); else { main.querySelector('.song-view')?.prepend(coverHero); view.classList.add('hero-top'); }
     const key = `${song.title}|${song.artist || ''}`;
     if (key === coverKey) return;
     coverKey = key;
@@ -1393,7 +1400,7 @@ export async function showEditor(song, { mount, goHome, setlist = null, sidebar 
   // Beim Öffnen erscheinen die Karten leicht gestaffelt; beim Bearbeiten selbst wird nicht animiert
   main.classList.add('anim');
   setTimeout(() => main.classList.remove('anim'), 1000);
-  mount(view, 'push', () => { coverCtl?.stop(); wideEdit.removeEventListener?.('change', onWideEdit); closePlayer(); closeMetronome(); closeLiveRecorder(); status.dispose(); media.dispose(); setWake(false); offTouch(); clearTimeout(recordTimer); document.removeEventListener('visibilitychange', onVisible); });
+  mount(view, 'push', () => { coverCtl?.stop(); coverWide.removeEventListener?.('change', onCoverWide); wideEdit.removeEventListener?.('change', onWideEdit); closePlayer(); closeMetronome(); closeLiveRecorder(); status.dispose(); media.dispose(); setWake(false); offTouch(); clearTimeout(recordTimer); document.removeEventListener('visibilitychange', onVisible); });
   // Songs starten immer ganz oben (Wunsch des Nutzers) – keine gemerkte Scroll-Position mehr
   if (!song.sections.length && song.title === tr("Neuer Song") && !setlist) main.querySelector('.song-title')?.select();
   if (setlist) { view.classList.add('in-setlist'); setWake(true); }

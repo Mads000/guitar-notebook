@@ -7,6 +7,7 @@ import { h, sheet, icon } from './ui.js';
 
 export const NEWS = [
   { v: '1.59', date: tr("Dezember 2026"), title: tr("QR-Sync & Handbuch"), items: [
+    tr("Cover-Design am Handy: Hochkant sieht der Song wieder aus wie gewohnt, das Cover steht klein neben dem Titel. Quer und am PC liegen die Farben des Covers dahinter, die grauen Streifen am Rand sind weg."),
     tr("Neu: Cover-Design. Jeder Song bekommt sein Albumcover, und die Farben des Covers liegen weich hinter der normalen Song-Ansicht. Sieht auch gespiegelt auf dem Fernseher gut aus. Einschalten im Song über ··· → „Cover-Design“, es gilt dann für alle Songs. Das Cover antippen zeigt ein anderes. Gesucht wird online mit Titel und Künstler, ohne Treffer bekommt der Song ein eigenes Motiv."),
     tr("Im dunklen Design ist der blaue Textmarker auf Akkorden jetzt deutlich kräftiger."),
     tr("Textmarker repariert: Nach dem Tippen leuchtet jetzt wirklich der nächste Akkord blau – auch wenn der nächste Abschnitt nach oben rückt, dann sein erster Akkord."),

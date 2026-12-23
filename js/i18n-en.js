@@ -2170,4 +2170,5 @@ export default {
   "an für alle Songs, tippen zum Ausschalten": "on for all songs, tap to turn off",
   "Albumcover und Farben für alle Songs": "Album cover and colours for all songs",
   "Albumcover und Farben im Song, sucht online nach Titel und Künstler": "Album cover and colours in the song, searches online by title and artist",
+  "Cover-Design am Handy: Hochkant sieht der Song wieder aus wie gewohnt, das Cover steht klein neben dem Titel. Quer und am PC liegen die Farben des Covers dahinter, die grauen Streifen am Rand sind weg.": "Cover design on the phone: upright, the song looks as usual again, with the small cover next to the title. Sideways and on the PC the cover’s colours sit behind it, and the grey strips at the edges are gone.",
 };
