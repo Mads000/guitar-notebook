@@ -458,7 +458,8 @@
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .song-view .tap-next { background-color: color-mix(in srgb, #4f8ff7 55%, transparent) !important; box-shadow: -6px 0 0 color-mix(in srgb, #4f8ff7 55%, transparent), 6px 0 0 color-mix(in srgb, #4f8ff7 55%, transparent) !important; color: #fff; } }
 :root .song-view .tap-next.gone { background-color: transparent !important; box-shadow: none !important; color: inherit; }
 
-/* Akkorde nebeneinander: Grundton in voller Größe, Rest (m, maj7, sus2 …) kleiner – wie Kapitälchen */
-.song-view .prog-list.inline .ch-suf { font-size: 0.7em; letter-spacing: -0.02em; }
+/* Akkorde nebeneinander: abwechselnd kleiner und größer (immer der ganze Akkord), damit man sie in langen Reihen auseinanderhält */
+.song-view .prog-list.inline .pl-row:nth-child(odd) .pl-chord b { font-size: 0.95em; }
+.song-view .prog-list.inline .pl-row:nth-child(even) .pl-chord b { font-size: 1.2em; }
 /* Anschlag im Kopf: Unterlängen (g, p, [ ]) nicht abschneiden */
 :root[data-design="sorell"][data-design] .song-view .sv-sec-name .sec-info { line-height: 1.35; }

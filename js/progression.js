@@ -14,12 +14,6 @@ export function durLabel(d) {
   return d.n === 1 ? tr("1 Schlag") : tr("{0} Schläge", d.n);
 }
 
-// Akkorde nebeneinander: Grundton groß, der Rest kleiner (wie Kapitälchen), so sieht man sofort, wo ein Akkord anfängt
-function rootBig(name) {
-  const m = /^([A-H](?:#|b|♯|♭)?)(.+)$/.exec(name);
-  return m ? [m[1], h('span', { class: 'ch-suf' }, m[2])] : name;
-}
-
 // Eine Zeile je Akkord: Name links, daneben die Spielweise und ggf. „×2“ (Wiederholung dieses Akkords).
 // Über der Liste steht die Spielweise für die ganze Folge (block.play), z. B. das Anschlagmuster.
 // labels: optional Map(Griff-ID → „C#m (2)“), damit mehrere Varianten unterscheidbar sind
@@ -40,7 +34,7 @@ export function progressionView(block, inst = 'guitar', labels = null, layout = 
     const m = label.match(/^(.*) \((\d+)\)$/);
     return h('div', { class: 'pl-row' },
       h('span', { class: 'prog-chord pl-chord' + (ch ? '' : ' nodiagram'), 'data-name': it.name, 'data-chord': ch?.id || null },
-        h('b', null, layout === 'inline' ? rootBig(m ? m[1] : label) : m ? m[1] : label, m && h('sup', { class: 'prog-var', 'aria-label': tr("Variante {0}", m[2]) }, m[2]))),
+        h('b', null, m ? m[1] : label, m && h('sup', { class: 'prog-var', 'aria-label': tr("Variante {0}", m[2]) }, m[2]))),
       h('span', { class: 'pl-note' }, it.note || '', it.note && durLabel(it.dur) && ' · ', durLabel(it.dur) && h('span', { class: 'pl-dur' }, durLabel(it.dur)), it.rep > 1 && h('span', { class: 'pl-rep' }, '×' + it.rep), inRow && i === block.items.length - 1 && badge()));
   }));
   if (near && !top) list.append(badge());
