@@ -8,7 +8,7 @@ import { h, sheet, icon } from './ui.js';
 export const NEWS = [
   { v: '1.59', date: tr("Dezember 2026"), title: tr("QR-Sync & Handbuch"), items: [
     tr("Cover-Editor: Tippe im Song auf das Cover oder halte einen Song in der Liste gedrückt → „Cover ändern“. Du wählst ein gefundenes Albumcover, ein eigenes Design aus acht Mustern und zehn Farbreihen oder ein eigenes Foto. Songs ohne Albumcover haben schönere Muster. Oben am iPhone ist die Leiste jetzt deckend statt verschwommen, und die Cover in der Liste sind kleiner."),
-    tr("Akkorde nebeneinander stehen jetzt abwechselnd etwas kleiner und etwas größer, damit man lange Reihen schneller überblickt."),
+    tr("Akkorde nebeneinander: Jeder zweite Akkord steht jetzt etwas größer, damit man lange Reihen schneller überblickt."),
     tr("Am PC sind Griffe und Cover jetzt auch bei Songs ohne Schlagworte rechts zu sehen."),
     tr("Cover-Design: Der farbige Cover-Hintergrund ist jetzt auch hochkant am Handy da, bis ganz an den Rand. Beim Laden erscheint kein falsches Cover mehr, das richtige blendet weich ein und ist beim nächsten Öffnen schneller da. Neu: Die Songliste zeigt vor jedem Titel das Cover."),
     tr("Cover-Design am Handy: Hochkant sieht der Song wieder aus wie gewohnt, das Cover steht klein neben dem Titel. Quer und am PC liegen die Farben des Covers dahinter, die grauen Streifen am Rand sind weg."),
