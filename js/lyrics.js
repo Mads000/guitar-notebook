@@ -9,7 +9,7 @@ import { h, fill, icon } from './ui.js';
 const API = 'https://lrclib.net/api/search';
 const cache = new Map(); // Schlüssel → Promise<{ text, track, artist } | null>
 
-const clean = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
+export const clean = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
   .replace(/\(.*?\)|\[.*?\]/g, ' ').replace(/\b(feat|ft)\.?\b.*$/, ' ').replace(/[^a-z0-9]+/g, ' ').trim();
 
 // Besten Treffer wählen: Titel gleich, Künstler gleich, Text vorhanden, kein Instrumental

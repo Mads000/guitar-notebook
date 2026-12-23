@@ -30,6 +30,8 @@ import { openTuner } from './tuner.js';
 import { openTextShare } from './textexport.js';
 import { shareSongLink } from './sharelink.js';
 import { openRemoteHost, setRemoteTarget } from './remote.js';
+import { openTv } from './tv.js';
+import { coversOn, mountCover } from './cover.js';
 
 const BLOCKS = {
   chords: { label: tr("Akkordfolge"), icon: 'guitar' },
@@ -111,11 +113,22 @@ export async function showEditor(song, { mount, goHome, setlist = null, sidebar 
   const navTitle = h('div', { class: 'nav-title' }, song.title);
   const navTitleBox = h('div', { class: 'nav-titlebox' }, navTitle, h('span', { class: 'nav-editing s-only' }, tr("Bearbeiten")));
   const navRight = h('div', { class: 'nav-right' });
+  // Song-Cover (Schalter in Einstellungen → Darstellung): klein neben dem Titel, öffnet die Fernseh-Ansicht
+  const navCover = coversOn() && h('button', { class: 'nav-cover', 'aria-label': tr("Fernseh-Ansicht"), onClick: () => showTv() });
+  let coverKey = '', coverCtl = null;
+  function drawCover() {
+    const key = `${song.title}|${song.artist || ''}`;
+    if (!navCover || mode !== 'view' || key === coverKey) return;
+    coverKey = key;
+    coverCtl?.stop();
+    coverCtl = mountCover(song, [navCover]);
+  }
   const nav = h('header', { class: 'navbar song-nav' },
     h('div', { class: 'nav-row' },
       h('div', { class: 'nav-left' }, h('button', { class: 'glass-btn nav-back', 'aria-label': tr("Zurück zu den Songs"), onClick: close }, icon('back')),
         // iPad quer / PC: Songliste daneben ein- und ausblenden
-        sidebar && h('button', { class: 'glass-btn nav-icon nav-side', 'aria-label': tr("Songliste ein- oder ausblenden"), onClick: () => sidebar.toggle() }, icon('list', 'small'))),
+        sidebar && h('button', { class: 'glass-btn nav-icon nav-side', 'aria-label': tr("Songliste ein- oder ausblenden"), onClick: () => sidebar.toggle() }, icon('list', 'small')),
+        navCover),
       navTitleBox,
       navRight));
   fill(navRight, status.el,
@@ -154,14 +167,24 @@ export async function showEditor(song, { mount, goHome, setlist = null, sidebar 
     jumpOffset: () => jumpOffset(),
   });
   // Handy als Fernbedienung (js/remote.js): links Akkorde, rechts Songtext; ohne Songtext wird er eingeblendet
+  // Fernseh-Ansicht (js/tv.js): solange sie offen ist, gehen die Befehle der Fernbedienung an sie
+  let tvCtl = null;
+  const tv = () => (tvCtl?.alive() ? tvCtl : null);
+  function showTv() {
+    if (mode !== 'view' || tv()) return;
+    // Song steht noch ganz oben: vorne anfangen (bei kurzen Songs gilt sonst der letzte Abschnitt als aktuell)
+    const start = [view, ...main.querySelectorAll('.sv-colscroll')].some((el) => el.scrollTop > 10) ? jumpCur : 0;
+    tvCtl = openTv({ get: shownSong, start, onClose: (i) => { coverKey = ''; drawCover(); if (i !== start && view.isConnected && mode === 'view') jumpTo(i); } });
+  }
   const ctl = {
+    tv: () => showTv(),
     alive: () => view.isConnected,
     title: () => song.title || '',
     hasLyrics: () => !!song.showLyrics,
-    chords: (dir) => { if (mode !== 'view') return; if (dir < 0) pageBack(); else pageChords(); },
-    lyrics: () => { if (mode !== 'view') return; if (!song.showLyrics) setLyrics(true); else pageLyrics(); },
-    top: () => toTop(),
-    grips: () => currentGrips(),
+    chords: (dir) => { if (tv()) { tv().step(dir); return; } if (mode !== 'view') return; if (dir < 0) pageBack(); else pageChords(); },
+    lyrics: () => { if (mode !== 'view') return; if (!song.showLyrics) setLyrics(true); else if (tv()) tv().lyrics(); else pageLyrics(); },
+    top: () => (tv() ? tv().top() : toTop()),
+    grips: () => (tv() ? tv().grips() : currentGrips()),
     // „Mehr“ auf dem Handy: Metronom, Tempo antippen, Aufnahme am PC, Transponieren, Songtext ein/aus
     metro: () => { const bar = document.querySelector('.tab-player.metronome'); if (bar) bar.querySelector('.tp-btn.main')?.click(); else { closePlayer(); openMetronome({ host: view, bpm: song.bpm, timeSig: song.timeSig }); document.querySelector('.tab-player.metronome .tp-btn.main')?.click(); } },
     tempo: (d) => { const b = document.querySelector(`.tab-player.metronome [aria-label="${d > 0 ? tr("Schneller") : tr("Langsamer")}"]`); if (b) b.click(); },
@@ -388,6 +411,8 @@ export async function showEditor(song, { mount, goHome, setlist = null, sidebar 
     view.scrollTop = st;
     drawJump();
     layoutLyrics();
+    drawCover();
+    tv()?.refresh();
   }
 
   // Controller-Design: einfache Abschnitte (js/pad.js)
@@ -1287,6 +1312,7 @@ export async function showEditor(song, { mount, goHome, setlist = null, sidebar 
         { label: tr("Darstellung & Tonart …"), short: tr("Darstellung"), icon: 'text', onClick: displaySheet },
         // Spielmodus (Test) eingeschaltet: schnell zwischen alter und neuer Ansicht wechseln (nur dieses Gerät)
         { label: song.showLyrics ? tr("Songtext ausblenden") : tr("Songtext einblenden"), icon: 'doc', onClick: () => setLyrics(!song.showLyrics) },
+        { label: tr("Fernseh-Ansicht"), icon: 'tv', onClick: showTv },
         { label: tr("Handy als Fernbedienung"), short: tr("Fernbedienung"), icon: 'sync', onClick: openRemoteHost },
         { label: wantWake ? tr("Display darf ausgehen") : tr("Display anlassen"), short: wantWake ? tr("Display aus") : tr("Display an"), icon: 'sun', onClick: async () => { await setWake(!wantWake); if (wantWake) toast(sx(tr("Das Display bleibt an, solange der Song geöffnet ist."), tr("Display bleibt an"))); } },
         { section: tr("Werkzeuge") },
@@ -1355,7 +1381,7 @@ export async function showEditor(song, { mount, goHome, setlist = null, sidebar 
   // Beim Öffnen erscheinen die Karten leicht gestaffelt; beim Bearbeiten selbst wird nicht animiert
   main.classList.add('anim');
   setTimeout(() => main.classList.remove('anim'), 1000);
-  mount(view, 'push', () => { wideEdit.removeEventListener?.('change', onWideEdit); closePlayer(); closeMetronome(); closeLiveRecorder(); status.dispose(); media.dispose(); setWake(false); offTouch(); clearTimeout(recordTimer); document.removeEventListener('visibilitychange', onVisible); });
+  mount(view, 'push', () => { tv()?.close(); coverCtl?.stop(); wideEdit.removeEventListener?.('change', onWideEdit); closePlayer(); closeMetronome(); closeLiveRecorder(); status.dispose(); media.dispose(); setWake(false); offTouch(); clearTimeout(recordTimer); document.removeEventListener('visibilitychange', onVisible); });
   // Songs starten immer ganz oben (Wunsch des Nutzers) – keine gemerkte Scroll-Position mehr
   if (!song.sections.length && song.title === tr("Neuer Song") && !setlist) main.querySelector('.song-title')?.select();
   if (setlist) { view.classList.add('in-setlist'); setWake(true); }

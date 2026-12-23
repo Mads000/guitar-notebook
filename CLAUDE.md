@@ -19,6 +19,7 @@ Antworten an den Nutzer auf Deutsch, kurz und direkt. Nutzer: Mads.
 | Song bearbeiten/ansehen (Rahmen, Menüs, Darstellung & Tonart) | `js/editor.js` |
 | Spiel-Ansicht (Abschnitte, Spalten, Griffleiste) | `js/songview.js` |
 | Spiel-Hilfen (Antippen blättert, weiter-Linie, klebende Köpfe, Songtext-Spalte, Spalten-Höhe) | `js/playaids.js` |
+| Fernseh-Ansicht / Song-Cover | `js/tv.js`, `js/cover.js`, `styles/tv.css` |
 | Akkordfolgen-Anzeige (×n, Strumming) | `js/progression.js` |
 | Tab-Editor / Tabs / Abspielen | `js/tabeditor.js`, `js/tabs.js`, `js/tabplayer.js` |
 | Import (Text/Foto/KI) | `js/importer.js` |

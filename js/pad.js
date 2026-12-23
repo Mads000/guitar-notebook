@@ -36,7 +36,7 @@ const tile = (label, sub, onClick, cls = '', ic = null) => {
   return b;
 };
 // Das eine „Mehr“ im Song: oben die Steuerung wie auf der Fernbedienung, darunter alle Aktionen des Songs als Kacheln
-const DUP = () => [tr("Metronom"), tr("Aufnehmen beim Spielen"), tr("Songtext einblenden"), tr("Songtext ausblenden")];
+const DUP = () => [tr("Metronom"), tr("Aufnehmen beim Spielen"), tr("Songtext einblenden"), tr("Songtext ausblenden"), tr("Fernseh-Ansicht")];
 export function padMore({ ctl, title, items }) {
   const metroT = tile(tr("Metronom"), tr("Start"), () => ctl.metro(), 'pad-sq', 'clock');
   const tapT = tile(tr("Tap"), tr("Tempo"), () => ctl.tap(), 'pad-sq', 'music');
@@ -54,7 +54,8 @@ export function padMore({ ctl, title, items }) {
   const front = FRONT.map((ic) => all.find((it) => it.icon === ic)).filter(Boolean).map(act);
   const rest = all.filter((it) => !FRONT.includes(it.icon)).map(act);
   const toolsT = tile(tr("Werkzeuge"), tr("Tempo, Tonart"), () => flip(true), 'pad-sq', 'grid');
-  const main = h('div', { class: 'pad-page' },
+  const tvT = tile(tr("Fernseh-Ansicht"), tr("groß mit Cover, zum Spiegeln auf den Fernseher"), () => { s.close(); ctl.tv(); }, 'pad-wide pad-tv', 'tv');
+  const main = h('div', { class: 'pad-page' }, tvT,
     grid(lyrT, recT, front[0], front[1], front[2], front[3], front[4], toolsT));
   const tools = h('div', { class: 'pad-page', hidden: true },
     h('button', { class: 'pad-back', onClick: () => flip(false) }, icon('back', 'small'), tr("Werkzeuge")),

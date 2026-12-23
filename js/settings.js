@@ -20,6 +20,7 @@ import { openSetlists, addToSetlist, setlistSongs, newSetlist } from './setlists
 import { startTour } from './tour.js';
 import { showTheory, detectKey, keyShort } from './theory.js';
 import { haptic, hapticsEnabled, setHaptics, wideMode, setWideMode, wideQuer, setWideQuer, chordLayoutPref, setChordLayoutPref, deviceScale as deviceScaleOf } from './ui.js';
+import { coversOn, setCoversOn } from './cover.js';
 import { padOn, setPadOn, padLabel, padSub } from './pad.js';
 import { openNews, showNewsOnce, NEWS } from './news.js';
 import { openTuner } from './tuner.js';
@@ -171,6 +172,8 @@ export async function openSettings() {
     const row = formRow(padLabel(), toggle(padOn(), (v) => { setPadOn(v); row.querySelector('.lbl').firstChild.textContent = padLabel(); row.querySelector('.lbl small').textContent = padSub(); showLibrary(); }), padSub(), 'grid');
     return row;
   };
+  // Song-Cover: Titel und Künstler gehen dafür an die Cover-Suche, deshalb ab Werk aus (js/cover.js)
+  const coverRow = () => formRow(tr("Song-Cover"), toggle(coversOn(), (v) => setCoversOn(v)), tr("Albumcover neben dem Songtitel, sucht online nach Titel und Künstler"), 'photo');
   const songPart = () => [
     label(tr("Songs")),
     h('div', { class: 'form-group' },
@@ -182,7 +185,7 @@ export async function openSettings() {
       formRow(tr("Abschnitte unten"), toggle(play.jumpBar, (v) => { play.jumpBar = v; db.setSetting('jumpBar', v); }), tr("zum Springen beim Spielen"), 'list'),
       formRow(tr("Antippen blättert weiter"), toggle(play.tapNext, (v) => { play.tapNext = v; db.setSetting('tapNext', v); }), tr("auch auf Tabs und Akkorden"), 'down'),
       formRow(tr("Fortschrittsbalken"), toggle(play.secProgress, (v) => { play.secProgress = v; db.setSetting('secProgress', v); }), tr("zeigt, wie weit du im Abschnitt bist"), 'bars'),
-      pmRow()),
+      coverRow(), pmRow()),
     note(tr("Auch im Song unter ••• → Darstellung & Tonart."), tr("Auch im Song unter •••."), { tag: 'p', cls: 'form-foot' }),
     label(tr("PC und Querformat")),
     h('div', { class: 'form-group' },
@@ -220,7 +223,7 @@ export async function openSettings() {
         formRow(tr("Abschnitte unten"), toggle(play.jumpBar, (v) => { play.jumpBar = v; db.setSetting('jumpBar', v); }), tr("zum Springen beim Spielen"), 'list'),
         formRow(tr("Antippen blättert weiter"), toggle(play.tapNext, (v) => { play.tapNext = v; db.setSetting('tapNext', v); }), tr("mit „weiter“-Linie"), 'down'),
         formRow(tr("Fortschrittsbalken"), toggle(play.secProgress, (v) => { play.secProgress = v; db.setSetting('secProgress', v); }), tr("wie weit du im Abschnitt bist"), 'bars'),
-        pmRow()),
+        coverRow(), pmRow()),
       h('div', { class: 'form-group' }, subRow(tr("Bildschirm & App"), 'app', '', PAGES.look, () => [
         label(tr("PC und Querformat")),
       h('div', { class: 'form-group' },
