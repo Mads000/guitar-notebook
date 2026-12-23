@@ -7,6 +7,8 @@ import { h, sheet, icon } from './ui.js';
 
 export const NEWS = [
   { v: '1.59', date: tr("Dezember 2026"), title: tr("QR-Sync & Handbuch"), items: [
+    tr("Startet Plekto einmal nicht, bleibt der Bildschirm nicht mehr weiß: Du siehst einen Hinweis und kannst neu laden oder die App-Dateien neu holen. Deine Songs bleiben dabei unberührt."),
+    tr("Neuigkeiten: Nach einem Update siehst du nur noch die neuen Punkte, höchstens fünf. Alles Ältere steht hinter „Alle Neuigkeiten“."),
     tr("Cover-Editor: Tippe im Song auf das Cover oder halte einen Song in der Liste gedrückt → „Cover ändern“. Du wählst ein gefundenes Albumcover, ein eigenes Design aus acht Mustern und zehn Farbreihen oder ein eigenes Foto. Songs ohne Albumcover haben schönere Muster. Oben am iPhone ist die Leiste jetzt deckend statt verschwommen, und die Cover in der Liste sind kleiner."),
     tr("Akkorde nebeneinander: Jeder zweite Akkord steht jetzt etwas größer, damit man lange Reihen schneller überblickt."),
     tr("Am PC sind Griffe und Cover jetzt auch bei Songs ohne Schlagworte rechts zu sehen."),
@@ -384,18 +386,37 @@ export const NEWS = [
 // Auf Englisch nur die neueren Einträge (ab 1.38) – die ältere Versionsgeschichte gibt es nur auf Deutsch
 const shownNews = () => (lang === 'en' ? NEWS.filter((n) => parseFloat(n.v) >= 1.38) : NEWS);
 
+const newsItem = (n, items, latest) => h('section', { class: 'news-item' + (latest ? ' latest' : '') },
+  h('div', { class: 'news-head' }, h('span', { class: 'news-v' }, tr("Version ") + n.v), h('span', { class: 'news-date' }, n.date)),
+  h('h3', { class: 'news-title' }, n.title),
+  h('ul', { class: 'news-list' }, items.map((t) => h('li', null, icon('check', 'small'), h('span', null, t)))));
+
+const newsSheet = (body) => sheet({ title: tr("Neuigkeiten"), body, full: true, right: { label: tr("Fertig"), bold: true } });
+
 export function openNews() {
-  const body = h('div', { class: 'news' }, shownNews().map((n, i) => h('section', { class: 'news-item' + (i === 0 ? ' latest' : '') },
-    h('div', { class: 'news-head' }, h('span', { class: 'news-v' }, tr("Version ") + n.v), h('span', { class: 'news-date' }, n.date)),
-    h('h3', { class: 'news-title' }, n.title),
-    h('ul', { class: 'news-list' }, n.items.map((t) => h('li', null, icon('check', 'small'), h('span', null, t)))))));
-  return sheet({ title: tr("Neuigkeiten"), body, full: true, right: { label: tr("Fertig"), bold: true } });
+  return newsSheet(h('div', { class: 'news' }, shownNews().map((n, i) => newsItem(n, n.items, i === 0))));
 }
 
-// Einmal nach einem Update zeigen; bei der ersten Installation nur merken
+// Nach einem Update höchstens so viele Punkte zeigen, der Rest steht hinter „Alle Neuigkeiten“
+const MAX_NEW = 5;
+
+// Nur die neuen Punkte der aktuellen Version (die neuesten stehen vorn)
+function openFreshNews(count) {
+  const body = h('div', { class: 'news' }, newsItem(NEWS[0], NEWS[0].items.slice(0, count), true));
+  const all = h('button', { class: 'btn', onClick: () => { all.remove(); body.replaceChildren(...shownNews().map((n, i) => newsItem(n, n.items, i === 0))); } }, tr("Alle Neuigkeiten"));
+  body.append(all);
+  return newsSheet(body);
+}
+
+// Einmal nach einem Update zeigen; bei der ersten Installation nur merken.
+// Gemerkt wird auch die Zahl der gesehenen Punkte, damit sich spätere 1.59.x wieder melden.
 export async function showNewsOnce(isFirstRun) {
+  const { v, items } = NEWS[0];
   const seen = await db.getSetting('newsSeen', null);
-  if (seen === NEWS[0].v) return;
-  await db.setSetting('newsSeen', NEWS[0].v);
-  if (seen || !isFirstRun) openNews();
+  const count = seen === v ? await db.getSetting('newsCount', null) : 0;
+  const fresh = count == null ? items.length : items.length - count; // ohne gemerkte Zahl: die neuesten zeigen
+  if (seen === v && count === items.length) return;
+  await db.setSetting('newsSeen', v);
+  await db.setSetting('newsCount', items.length);
+  if (fresh > 0 && (seen || !isFirstRun)) openFreshNews(Math.min(fresh, MAX_NEW));
 }

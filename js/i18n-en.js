@@ -2182,4 +2182,7 @@ export default {
   "Wieder automatisch": "Back to automatic",
   "Das Foto konnte nicht geladen werden.": "The photo could not be loaded.",
   "Am PC sind Griffe und Cover jetzt auch bei Songs ohne Schlagworte rechts zu sehen.": "On a computer, chord diagrams and cover now also show on the right for songs without tags.",
+  "Startet Plekto einmal nicht, bleibt der Bildschirm nicht mehr weiß: Du siehst einen Hinweis und kannst neu laden oder die App-Dateien neu holen. Deine Songs bleiben dabei unberührt.": "If Plekto ever fails to start, the screen no longer stays white: you see a message and can reload or download the app files again. Your songs are not touched.",
+  "Neuigkeiten: Nach einem Update siehst du nur noch die neuen Punkte, höchstens fünf. Alles Ältere steht hinter „Alle Neuigkeiten“.": "What's new: after an update you only see the new points, five at most. Everything older is behind “All news”.",
+  "Alle Neuigkeiten": "All news",
 };
