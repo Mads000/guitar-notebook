@@ -30,7 +30,7 @@ import { openTuner } from './tuner.js';
 import { openTextShare } from './textexport.js';
 import { shareSongLink } from './sharelink.js';
 import { openRemoteHost, setRemoteTarget } from './remote.js';
-import { coversOn, setCoversOn, mountCover, cornerColor, openCoverPicker } from './cover.js';
+import { coversOn, coverLookOn, setCoverLookOn, mountCover, cornerColor, openCoverPicker } from './cover.js';
 
 const BLOCKS = {
   chords: { label: tr("Akkordfolge"), icon: 'guitar' },
@@ -119,7 +119,7 @@ export async function showEditor(song, { mount, goHome, setlist = null, sidebar 
   const navTitle = h('div', { class: 'nav-title' }, song.title);
   const navTitleBox = h('div', { class: 'nav-titlebox' }, navTitle, h('span', { class: 'nav-editing s-only' }, tr("Bearbeiten")));
   const navRight = h('div', { class: 'nav-right' });
-  // Cover-Design (js/cover.js, styles/cover.css): dieselbe Song-Ansicht, dahinter das Albumcover mit seinen Farben
+  // Cover neben dem Titel; mit Cover-Design dahinter ein Farbverlauf aus dem Cover (js/cover.js, styles/cover.css)
   const coverBg = h('div', { class: 'cover-bg-in' }), backBox = coverBackBox(), pickCover = (e) => {
     e.stopPropagation();
     openCoverPicker(song, () => { save(); drawCover(); listCovers(); });
@@ -135,7 +135,7 @@ export async function showEditor(song, { mount, goHome, setlist = null, sidebar 
   const frameColor = async () => {
     if (!coverSrc || !matchMedia('(display-mode: window-controls-overlay)').matches) return;
     const dark = getComputedStyle(view).getPropertyValue('--cv-blend').trim() === 'normal';
-    try { const color = await cornerColor(coverSrc, backBox, dark); if (view.isConnected && view.classList.contains('viewing') && coversOn()) window.dispatchEvent(new CustomEvent('covercolor', { detail: color })); } catch { /* Bild nicht lesbar: einfarbig */ }
+    try { const color = await cornerColor(coverSrc, backBox, dark); if (view.isConnected && view.classList.contains('viewing') && coverLookOn()) window.dispatchEvent(new CustomEvent('covercolor', { detail: color })); } catch { /* Bild nicht lesbar: einfarbig */ }
   };
   // Handy hochkant: das Cover steht klein neben dem Titel; mit mehr Platz (iPad) groß im Song
   const coverWide = matchMedia('(min-width: 700px)');
@@ -149,15 +149,15 @@ export async function showEditor(song, { mount, goHome, setlist = null, sidebar 
     view.style.setProperty('--cv-w', `${document.body.clientWidth}px`);
   }).observe(view);
   function drawCover() {
-    const on = coversOn(), wide = coverWide.matches;
-    view.classList.toggle('cover-look', on);
+    const on = coversOn(), look = coverLookOn(), wide = coverWide.matches;
+    view.classList.toggle('cover-look', look);
     view.classList.remove('hero-top', 'cover-nav');
     if (!on) { coverCtl?.stop(); coverCtl = null; coverKey = ''; coverHero.remove(); return; }
     if (mode !== 'view') return;
     coverTitle.textContent = song.title || '';
     coverArtist.textContent = song.artist || '';
-    // Handy und PC: klein neben dem Titel; iPad: groß mit dem Titel oben im Song
-    const small = !wide || matchMedia('(min-width: 1000px) and (hover: hover)').matches;
+    // Klein neben dem Titel; iPad mit Cover-Design: groß mit dem Titel oben im Song
+    const small = !look || !wide || matchMedia('(min-width: 1000px) and (hover: hover)').matches;
     view.classList.toggle('cover-nav', small);
     view.classList.toggle('hero-top', !small);
     if (small) coverHero.remove(); else main.querySelector('.song-view')?.prepend(coverHero);
@@ -174,7 +174,7 @@ export async function showEditor(song, { mount, goHome, setlist = null, sidebar 
       frameColor();
     }, (src) => { coverSrc = src; frameColor(); });
   }
-  function toggleCover() { setCoversOn(!coversOn()); render(); listCovers(); }
+  function toggleCover() { setCoverLookOn(!coverLookOn()); render(); listCovers(); }
   const nav = h('header', { class: 'navbar song-nav' },
     h('div', { class: 'nav-row' },
       h('div', { class: 'nav-left' }, h('button', { class: 'glass-btn nav-back', 'aria-label': tr("Zurück zu den Songs"), onClick: close }, icon('back')),
@@ -1354,7 +1354,7 @@ export async function showEditor(song, { mount, goHome, setlist = null, sidebar 
         { label: tr("Darstellung & Tonart …"), short: tr("Darstellung"), icon: 'text', onClick: displaySheet },
         // Spielmodus (Test) eingeschaltet: schnell zwischen alter und neuer Ansicht wechseln (nur dieses Gerät)
         { label: song.showLyrics ? tr("Songtext ausblenden") : tr("Songtext einblenden"), icon: 'doc', onClick: () => setLyrics(!song.showLyrics) },
-        { label: coversOn() ? tr("Cover-Design ausschalten") : tr("Cover-Design einschalten"), icon: 'photo', onClick: toggleCover },
+        { label: coverLookOn() ? tr("Cover-Design ausschalten") : tr("Cover-Design einschalten"), icon: 'photo', onClick: toggleCover },
         { label: tr("Handy als Fernbedienung"), short: tr("Fernbedienung"), icon: 'sync', onClick: openRemoteHost },
         { label: wantWake ? tr("Display darf ausgehen") : tr("Display anlassen"), short: wantWake ? tr("Display aus") : tr("Display an"), icon: 'sun', onClick: async () => { await setWake(!wantWake); if (wantWake) toast(sx(tr("Das Display bleibt an, solange der Song geöffnet ist."), tr("Display bleibt an"))); } },
         { section: tr("Werkzeuge") },

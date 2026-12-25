@@ -1,6 +1,6 @@
 // Plekto © 2026 Mads (github.com/Mads000). Alle Rechte vorbehalten, siehe LICENSE.
 // App-Start, Navigation, Startseite „Meine Songs“, Einstellungen und Service-Worker-Updates.
-import { coversOn, setCoversOn, coverThumb, openCoverPicker } from './cover.js';
+import { coversOn, coverThumb, openCoverPicker } from './cover.js';
 import { tr, lang, langChosen, setLang, switchLang } from './i18n.js';
 import * as db from './storage.js';
 import { h, fill, icon, navBtn, sheet, actionSheet, ask, confirmDialog, alertDialog, toast, banner, segmented, actionRow, formRow, offerFile, relDate, relDay, fullDate, toggle, longPress, slideSel, note, sx } from './ui.js';
@@ -515,7 +515,6 @@ async function showLibrary(dir = null) {
       { label: tr("Sortieren & Filtern …"), quick: tr("Sortieren"), icon: 'sort', onClick: () => sortMenu() },
       { label: tr("Setlisten"), quick: tr("Setlisten"), icon: 'list', onClick: () => openSetlists() },
       { label: tr("Musiktheorie"), quick: tr("Theorie"), icon: 'key', onClick: () => openTheoryPage() },
-      { label: coversOn() ? tr("Cover-Design ausschalten") : tr("Cover-Design einschalten"), icon: 'photo', onClick: () => { setCoversOn(!coversOn()); showLibrary(); } },
       // Controller-Design: Fernbedienung steht in den Einstellungen, Backup ist ein Punkt
       !padActive() && { label: tr("Handy als Fernbedienung"), icon: 'sync', onClick: () => import('./remote.js').then((r) => r.openRemoteHost()) },
       { section: tr("Sicherung") },
@@ -550,7 +549,7 @@ async function showLibrary(dir = null) {
   vv?.addEventListener('scroll', lift);
 
   const folderName = (id) => folders.find((f) => f.id === id)?.name;
-  const covers = coversOn(); // Cover-Design an: kleine Cover vor den Titeln
+  const covers = coversOn(); // kleine Cover vor den Titeln
   const row = (s, i = 0) => {
     if (selecting) {
       const on = sel.has(s.id);

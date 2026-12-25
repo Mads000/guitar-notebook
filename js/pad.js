@@ -6,7 +6,7 @@
 import { tr } from './i18n.js';
 import { h, icon, sheet, actionSheet, haptic } from './ui.js';
 import { newBlock, newChordItem, sectionKind, instrumentOf, metaParts } from './songs.js';
-import { coversOn } from './cover.js';
+import { coverLookOn } from './cover.js';
 import { findChord, diagramSVG } from './chords.js';
 
 const KEY = 'gn-pad';
@@ -55,8 +55,8 @@ export function padMore({ ctl, title, items }) {
   const front = FRONT.map((ic) => all.find((it) => it.icon === ic)).filter(Boolean).map(act);
   const rest = all.filter((it) => !FRONT.includes(it.icon)).map(act);
   const toolsT = tile(tr("Werkzeuge"), tr("Tempo, Tonart"), () => flip(true), 'pad-sq', 'grid');
-  const covT = tile(tr("Cover-Design"), '', () => { s.close(); ctl.cover(); }, 'pad-wide pad-cover' + (coversOn() ? ' on' : ''), 'photo');
-  covT.sub.textContent = coversOn() ? tr("an für alle Songs, tippen zum Ausschalten") : tr("Albumcover und Farben für alle Songs");
+  const covT = tile(tr("Cover-Design"), '', () => { s.close(); ctl.cover(); }, 'pad-wide pad-cover' + (coverLookOn() ? ' on' : ''), 'photo');
+  covT.sub.textContent = coverLookOn() ? tr("an für alle Songs, tippen zum Ausschalten") : tr("Farbverlauf aus dem Cover für alle Songs");
   const main = h('div', { class: 'pad-page' }, covT,
     grid(lyrT, recT, front[0], front[1], front[2], front[3], front[4], toolsT));
   const tools = h('div', { class: 'pad-page', hidden: true },

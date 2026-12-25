@@ -20,7 +20,7 @@ import { openSetlists, addToSetlist, setlistSongs, newSetlist } from './setlists
 import { startTour } from './tour.js';
 import { showTheory, detectKey, keyShort } from './theory.js';
 import { haptic, hapticsEnabled, setHaptics, wideMode, setWideMode, wideQuer, setWideQuer, chordLayoutPref, setChordLayoutPref, deviceScale as deviceScaleOf } from './ui.js';
-import { coversOn, setCoversOn } from './cover.js';
+import { coversOn, setCoversOn, coverLookOn, setCoverLookOn } from './cover.js';
 import { padOn, setPadOn, padLabel, padSub } from './pad.js';
 import { openNews, showNewsOnce, NEWS } from './news.js';
 import { openTuner } from './tuner.js';
@@ -172,8 +172,17 @@ export async function openSettings() {
     const row = formRow(padLabel(), toggle(padOn(), (v) => { setPadOn(v); row.querySelector('.lbl').firstChild.textContent = padLabel(); row.querySelector('.lbl small').textContent = padSub(); showLibrary(); }), padSub(), 'grid');
     return row;
   };
-  // Cover-Design: Titel und Künstler gehen dafür an die Cover-Suche, deshalb ab Werk aus (js/cover.js)
-  const coverRow = () => formRow(tr("Cover-Design"), toggle(coversOn(), (v) => { setCoversOn(v); showLibrary(); }), tr("Albumcover in Liste und Song, sucht online nach Titel und Künstler"), 'photo');
+  // Coverbilder: Titel und Künstler gehen dafür an die Cover-Suche, deshalb abschaltbar (js/cover.js).
+  // Das Cover-Design (Farbverlauf) braucht die Bilder: Die beiden Schalter ziehen sich gegenseitig nach
+  const coverRows = () => {
+    const make = () => [
+      formRow(tr("Coverbilder"), toggle(coversOn(), (v) => { setCoversOn(v); after(); }), tr("in Liste und Song, sucht online nach Titel und Künstler"), 'photo'),
+      formRow(tr("Cover-Design"), toggle(coverLookOn(), (v) => { setCoverLookOn(v); after(); }), tr("Farbverlauf aus dem Cover hinter dem Song"), 'magic')];
+    const rows = make();
+    // Nach der Schalter-Animation beide Schalter auf den echten Stand bringen
+    const after = () => { showLibrary(); setTimeout(() => { rows[0].querySelector('.switch').checked = coversOn(); rows[1].querySelector('.switch').checked = coverLookOn(); }, 200); };
+    return rows;
+  };
   const songPart = () => [
     label(tr("Songs")),
     h('div', { class: 'form-group' },
@@ -185,7 +194,7 @@ export async function openSettings() {
       formRow(tr("Abschnitte unten"), toggle(play.jumpBar, (v) => { play.jumpBar = v; db.setSetting('jumpBar', v); }), tr("zum Springen beim Spielen"), 'list'),
       formRow(tr("Antippen blättert weiter"), toggle(play.tapNext, (v) => { play.tapNext = v; db.setSetting('tapNext', v); }), tr("auch auf Tabs und Akkorden"), 'down'),
       formRow(tr("Fortschrittsbalken"), toggle(play.secProgress, (v) => { play.secProgress = v; db.setSetting('secProgress', v); }), tr("zeigt, wie weit du im Abschnitt bist"), 'bars'),
-      coverRow(), pmRow()),
+      ...coverRows(), pmRow()),
     note(tr("Auch im Song unter ••• → Darstellung & Tonart."), tr("Auch im Song unter •••."), { tag: 'p', cls: 'form-foot' }),
     label(tr("PC und Querformat")),
     h('div', { class: 'form-group' },
@@ -223,7 +232,7 @@ export async function openSettings() {
         formRow(tr("Abschnitte unten"), toggle(play.jumpBar, (v) => { play.jumpBar = v; db.setSetting('jumpBar', v); }), tr("zum Springen beim Spielen"), 'list'),
         formRow(tr("Antippen blättert weiter"), toggle(play.tapNext, (v) => { play.tapNext = v; db.setSetting('tapNext', v); }), tr("mit „weiter“-Linie"), 'down'),
         formRow(tr("Fortschrittsbalken"), toggle(play.secProgress, (v) => { play.secProgress = v; db.setSetting('secProgress', v); }), tr("wie weit du im Abschnitt bist"), 'bars'),
-        coverRow(), pmRow()),
+        ...coverRows(), pmRow()),
       h('div', { class: 'form-group' }, subRow(tr("Bildschirm & App"), 'app', '', PAGES.look, () => [
         label(tr("PC und Querformat")),
       h('div', { class: 'form-group' },
@@ -301,7 +310,7 @@ export async function openSettings() {
     ] },
     cloud: cloudReady() && { title: tr("Cloud-Backup"), icon: 'sync', keys: tr("google drive cloud online automatisch abgleichen geräte passwort"), sub: cloudSub(), warn: cloudWarn(), build: () => [cloudPage()] },
     ai: { title: tr('KI-Funktionen'), icon: 'magic', keys: tr("gemini schlüssel modell"), sub: aiConfig().key ? (sorell ? tr("An") : tr("Aktiv")) : tr("Aus"), build: () => [aiSettings()] },
-    info: { title: tr("Über Plekto"), icon: 'info', keys: tr("version neuigkeiten handbuch anleitung hilfe beispiel offline datenformat website"), sub: version, build: () => [
+    info: { title: tr("Über Plekto"), icon: 'info', keys: tr("version neuigkeiten handbuch anleitung hilfe beispiel offline datenformat website") + ' datenschutz privacy', sub: version, build: () => [
       tileRow([
         [tr("Neuigkeiten"), 'star', openNews, tr("Neuigkeiten (Version {0})", NEWS[0].v)],
         [tr("QR App"), 'app', () => openQr(tr("Plekto-App"), appUrl(), sx(tr("Mit der Kamera scannen – Plekto öffnet sich direkt im Browser. Auf dem iPhone dann „Teilen → Zum Home-Bildschirm“ wählen."), tr("Scannen, Plekto öffnet sich. Dann „Zum Home-Bildschirm“."))), tr("QR-Code zur App")],
@@ -309,6 +318,7 @@ export async function openSettings() {
         [tr("Website"), 'open', () => window.open(SITE_URL, '_blank', 'noopener'), tr("Website öffnen")],
       ]),
       h('div', { class: 'form-group' },
+        actionRow(tr("Datenschutz"), openPrivacy, { iconName: 'info' }),
         actionRow(tr("QR-Code zur Website"), () => openQr(tr("Plekto-Website"), SITE_URL, sx(tr("Mit der Kamera scannen, um die Plekto-Website zu öffnen."), tr("Scannen, die Website öffnet sich."))), { iconName: 'globe' })),
       h('div', { class: 'form-group' },
         formRow(tr("Entwickelt von"), h('span', { class: 'muted' }, 'Mads · © 2026'), null, 'info'),
@@ -323,7 +333,7 @@ export async function openSettings() {
             refresh();
           }, { danger: true, iconName: 'trash' })
           : actionRow(tr("Beispiel-Songs hinzufügen"), async () => { await seedSamples(); toast(tr("Beispiel-Songs hinzugefügt")); refresh(); }, { iconName: 'music' })),
-      note(tr("Keine Konten, keine Cloud. Alle Songs liegen ausschließlich in der lokalen Datenbank dieses Geräts. Nur wenn du eine KI-Funktion benutzt, wird der jeweils abgeschickte Text an Google Gemini gesendet."), tr("Alles lokal. KI-Texte gehen an Google."), { tag: 'p', cls: 'form-foot' }),
+      note(tr("Kein Plekto-Konto. Alle Songs liegen in der lokalen Datenbank dieses Geräts. Was für einzelne Funktionen ins Internet geht, steht unter „Datenschutz“."), tr("Songs liegen auf deinem Gerät. Mehr unter „Datenschutz“."), { tag: 'p', cls: 'form-foot' }),
     ] },
   };
   // Ordner und Ordner-Zuordnungen aus der neuesten passenden Sicherung zurückholen (ändert sonst nichts)
@@ -519,6 +529,20 @@ function aiSettings() {
       h('div', { class: 'disclosure-text' },
         h('p', null, tr("Der Schlüssel wird nur auf diesem Gerät gespeichert und nie in Backups exportiert.")),
         h('p', null, tr("Anfragen gehen direkt an Google, und nur, wenn du „Mit KI analysieren“, „KI-Idee“, „Alternativen vorschlagen“ oder „Mit KI bearbeiten“ antippst. Im kostenlosen Tarif darf Google Eingaben zur Verbesserung seiner Dienste verwenden.")))));
+}
+
+// ---------- Datenschutz: was wohin geht. Neue Dienste hier und im Handbuch (Repo plekto, #datenschutz) ergänzen ----------
+function openPrivacy() {
+  const item = (title, text) => [h('dt', null, title), h('dd', null, text)];
+  sheet({ title: tr("Datenschutz"), right: { label: tr("Fertig"), bold: true }, body: h('div', { class: 'privacy' },
+    h('p', null, tr("Deine Songs liegen auf deinem Gerät. Plekto hat kein eigenes Konto, keine Werbung und keine Auswertung. Einige Funktionen brauchen aber das Internet. Der jeweilige Dienst sieht dann wie bei jeder Internetseite auch deine IP-Adresse:")),
+    h('dl', null,
+      item(tr("Coverbilder (von Anfang an ein)"), tr("Titel und Künstler deiner Songs gehen an die Apple-iTunes-Suche. Findet sie nichts, und am iPhone und iPad von Anfang an, an Deezer, zuletzt an MusicBrainz. Die Bilder kommen direkt von Apple, Deezer oder dem Cover Art Archive. Akkorde, Notizen und eigene Fotos werden dabei nicht gesendet. Ausschalten: Einstellungen → Darstellung → Coverbilder.")),
+      item(tr("Songtext (nur wenn eingeschaltet)"), tr("Titel und Künstler gehen an LRCLIB. Der Text wird nicht gespeichert.")),
+      item(tr("KI-Funktionen (nur mit eigenem Schlüssel)"), tr("Was du abschickst, also Text, Fotos oder Video-Links, geht an Google Gemini.")),
+      item(tr("Cloud-Backup (nur wenn verbunden)"), tr("Deine Daten liegen in deinem eigenen Google Drive, auf Wunsch mit Passwort verschlüsselt.")),
+      item(tr("Sync und Fernbedienung (nur wenn benutzt)"), tr("Ein Vermittlungsserver (PeerJS) bringt die Geräte zusammen, die Daten gehen verschlüsselt von Gerät zu Gerät.")),
+      item(tr("App und Updates"), tr("Plekto wird über GitHub Pages geladen.")))) });
 }
 
 // ---------- Service Worker (Offline-Betrieb & Updates) ----------

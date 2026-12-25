@@ -1,7 +1,7 @@
 // Plekto © 2026 Mads (github.com/Mads000). Alle Rechte vorbehalten, siehe LICENSE.
 // Song-Cover: Zu Titel und Künstler wird das Albumcover im Netz gesucht (Apple iTunes-Suche, sonst Deezer, sonst
-// MusicBrainz / Cover Art Archive, alle ohne Schlüssel). Gesucht wird nur, wenn das
-// Cover-Design eingeschaltet ist. Gemerkt werden nur die Bildadressen und die Wahl, nur auf diesem Gerät (localStorage
+// MusicBrainz / Cover Art Archive, alle ohne Schlüssel). Coverbilder sind ab Werk an
+// (abschaltbar in den Einstellungen, dann wird nichts gesucht). Das „Cover-Design“ ist nur der Farbverlauf hinter dem Song. Gemerkt werden nur die Bildadressen und die Wahl, nur auf diesem Gerät (localStorage
 // „gn-covers“), nicht im Song. Ohne Treffer oder offline: gezeichnetes Muster (js/coverart.js).
 // Selbst gewählte Cover (Cover-Editor, openCoverPicker) stehen in song.cover und wandern mit Backup und Sync.
 import { tr } from './i18n.js';
@@ -9,9 +9,13 @@ import { h, fill, icon, sheet, toast } from './ui.js';
 import { patternCover, isPattern, PATTERN_IDS, PALETTES } from './coverart.js';
 import { clean } from './lyrics.js';
 
-const KEY = 'gn-covers', ON = 'gn-cover-on', MAX = 400, RETRY = 7 * 864e5;
-export const coversOn = () => { try { return localStorage.getItem(ON) === '1'; } catch { return false; } };
-export const setCoversOn = (on) => { try { if (on) localStorage.setItem(ON, '1'); else localStorage.removeItem(ON); } catch { /* egal */ } };
+const KEY = 'gn-covers', IMG = 'gn-cover-img', ON = 'gn-cover-on', MAX = 400, RETRY = 7 * 864e5;
+// Coverbilder in Liste und Kopfleiste
+export const coversOn = () => { try { return localStorage.getItem(IMG) !== '0'; } catch { return true; } };
+export const setCoversOn = (on) => { try { if (on) localStorage.removeItem(IMG); else localStorage.setItem(IMG, '0'); } catch { /* egal */ } };
+// Cover-Design: Farbverlauf aus dem Cover, braucht die Coverbilder
+export const coverLookOn = () => { try { return coversOn() && localStorage.getItem(ON) === '1'; } catch { return false; } };
+export const setCoverLookOn = (on) => { try { if (on) { localStorage.setItem(ON, '1'); setCoversOn(true); } else localStorage.removeItem(ON); } catch { /* egal */ } };
 
 const load = () => { try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch { return {}; } };
 function store(key, val) {

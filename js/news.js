@@ -7,10 +7,11 @@ import { h, sheet, icon } from './ui.js';
 
 export const NEWS = [
   { v: '1.59', date: tr("Dezember 2026"), title: tr("QR-Sync & Handbuch"), items: [
+    tr("Coverbilder sind jetzt von Anfang an da, in der Songliste und neben dem Titel. Plekto sucht dafür online nach Titel und Künstler. Abschalten geht unter Einstellungen → Darstellung. Was dabei wohin geht, steht unter Über Plekto → Datenschutz. „Cover-Design“ schaltet nur noch den Farbverlauf hinter dem Song."),
     tr("Plekto als App am PC: Der Farbverlauf läuft jetzt auch hinter der linken Leiste und geht oben weich in die Fensterleiste über statt hart abgeschnitten. Blendest du die Titelleiste mit dem kleinen Pfeil neben den Fensterknöpfen aus, läuft er bis ganz nach oben."),
     tr("Am PC gibt es im Song keinen Scrollbalken mehr, wenn ohnehin alles ins Bild passt. Die Angaben beim Zeigen auf den Titel stehen direkt darunter."),
     tr("Cover-Design am PC aufgeräumt: Das Cover steht klein oben neben dem Titel wie am Handy. Seine Farben laufen weich über den ganzen Hintergrund, auch hinter der Kopfleiste. Scrollbalken sind schmal und erscheinen im Song nur, wenn du mit der Maus darüber bist."),
-    tr("Cover am PC: Die Albumcover stehen jetzt auch in der Ansicht mit Liste und Song nebeneinander. Einschalten kannst du sie direkt auf der Startseite unter ···, an jedem Gerät einmal."),
+    tr("Cover am PC: Die Albumcover stehen jetzt auch in der Ansicht mit Liste und Song nebeneinander."),
     tr("Startet Plekto einmal nicht, bleibt der Bildschirm nicht mehr weiß: Du siehst einen Hinweis und kannst neu laden oder die App-Dateien neu holen. Deine Songs bleiben dabei unberührt."),
     tr("Neuigkeiten: Nach einem Update siehst du nur noch die neuen Punkte, höchstens fünf. Alles Ältere steht hinter „Alle Neuigkeiten“."),
     tr("Cover-Editor: Tippe im Song auf das Cover oder halte einen Song in der Liste gedrückt → „Cover ändern“. Du wählst ein gefundenes Albumcover, ein eigenes Design aus acht Mustern und zehn Farbreihen oder ein eigenes Foto. Songs ohne Albumcover haben schönere Muster. Oben am iPhone ist die Leiste jetzt deckend statt verschwommen, und die Cover in der Liste sind kleiner."),

@@ -481,3 +481,10 @@
     .song-view :is(.sv-colscroll, .sv-top, .sv-lyrics)::-webkit-scrollbar-thumb { background: var(--sb) padding-box; }
   }
 }
+
+/* Datenschutz-Übersicht (Einstellungen → Über Plekto) */
+.privacy { font-size: 15px; line-height: 1.5; }
+.privacy p { margin: 0 0 14px; }
+.privacy dl { margin: 0; }
+.privacy dt { margin-top: 14px; font-family: var(--font-head); font-weight: 700; }
+.privacy dd { margin: 2px 0 0; color: var(--text-2); }
