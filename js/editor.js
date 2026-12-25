@@ -115,8 +115,10 @@ export async function showEditor(song, { mount, goHome, setlist = null, sidebar 
   // Cover-Design (js/cover.js, styles/cover.css): dieselbe Song-Ansicht, dahinter das Albumcover mit seinen Farben
   const coverBg = h('div', { class: 'cover-bg-in' }), pickCover = (e) => {
     e.stopPropagation();
-    openCoverPicker(song, () => { save(); drawCover(); });
+    openCoverPicker(song, () => { save(); drawCover(); listCovers(); });
   };
+  // PC: Die Songliste daneben zeigt dieselben Cover (js/app.js)
+  const listCovers = () => db.flush().then(() => window.dispatchEvent(new Event('covers')));
   const navCover = h('button', { class: 'nav-cover', 'aria-label': tr("Cover ändern"), onClick: pickCover });
   const coverArt = h('button', { class: 'cover-art', 'aria-label': tr("Cover ändern"), onClick: pickCover });
   const coverTitle = h('div', { class: 'cover-title' }), coverArtist = h('div', { class: 'cover-artist' });
@@ -152,7 +154,7 @@ export async function showEditor(song, { mount, goHome, setlist = null, sidebar 
       root.setProperty('--cv-s', hue == null ? '5%' : '32%');
     });
   }
-  function toggleCover() { setCoversOn(!coversOn()); render(); }
+  function toggleCover() { setCoversOn(!coversOn()); render(); listCovers(); }
   const nav = h('header', { class: 'navbar song-nav' },
     h('div', { class: 'nav-row' },
       h('div', { class: 'nav-left' }, h('button', { class: 'glass-btn nav-back', 'aria-label': tr("Zurück zu den Songs"), onClick: close }, icon('back')),

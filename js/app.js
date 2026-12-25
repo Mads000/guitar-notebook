@@ -1,6 +1,6 @@
 // Plekto © 2026 Mads (github.com/Mads000). Alle Rechte vorbehalten, siehe LICENSE.
 // App-Start, Navigation, Startseite „Meine Songs“, Einstellungen und Service-Worker-Updates.
-import { coversOn, coverThumb, openCoverPicker } from './cover.js';
+import { coversOn, setCoversOn, coverThumb, openCoverPicker } from './cover.js';
 import { tr, lang, langChosen, setLang, switchLang } from './i18n.js';
 import * as db from './storage.js';
 import { h, fill, icon, navBtn, sheet, actionSheet, ask, confirmDialog, alertDialog, toast, banner, segmented, actionRow, formRow, offerFile, relDate, relDay, fullDate, toggle, longPress, slideSel, note, sx } from './ui.js';
@@ -227,9 +227,11 @@ async function drawSongCol() {
   const inArea = (s) => filter.area === 'all' || (isTagArea(filter.area) ? hasTag(s, tagOf(filter.area)) : filter.area === 'fav' ? s.favorite : filter.area === 'none' ? !s.folderId || !folders.some((f) => f.id === s.folderId) : s.folderId === filter.area);
   const base = all.filter((s) => (filter.inst === 'all' || instrumentOf(s) === filter.inst) && (!since || Date.parse(s.updatedAt) >= since));
   const items = q ? searchSongs(base, q, searchCtx(all, folders), SORTS[sortKey].fn).hits : base.filter(inArea).sort(SORTS[sortKey].fn);
+  const covers = coversOn();
   const keep = songCol.querySelector('.side-list')?.scrollTop || 0;
   const list = h('ul', { class: 'side-list' }, items.map((s) => {
     const li = h('li', null, h('button', { class: 'side-item' + (s.id === sideSong ? ' on' : ''), onClick: () => { if (s.id !== sideSong) openSong(s); } },
+      covers && coverThumb(s),
       h('span', { class: 'side-title' }, s.title),
       h('span', { class: 'side-sub' }, [s.artist, INSTRUMENTS[instrumentOf(s)].label, s.capo && tr("Capo {0}", s.capo)].filter(Boolean).join(' · '))));
     longPress(li, () => colSongMenu(s));
@@ -241,6 +243,7 @@ async function drawSongCol() {
   list.scrollTop = keep;
   if (sideSong && !keep) list.querySelector('.on')?.scrollIntoView({ block: 'nearest' });
 }
+window.addEventListener('covers', drawSongCol); // Cover im offenen Song geändert (js/editor.js)
 // Rechtsklick in der Spalte, während ein Song offen ist: erst alles speichern, danach den Song neu laden
 async function colSongMenu(s) {
   if (!sideSong && libSongMenu) { libSongMenu(s.id); return; }
@@ -506,6 +509,7 @@ async function showLibrary(dir = null) {
       { label: tr("Sortieren & Filtern …"), quick: tr("Sortieren"), icon: 'sort', onClick: () => sortMenu() },
       { label: tr("Setlisten"), quick: tr("Setlisten"), icon: 'list', onClick: () => openSetlists() },
       { label: tr("Musiktheorie"), quick: tr("Theorie"), icon: 'key', onClick: () => openTheoryPage() },
+      { label: coversOn() ? tr("Cover-Design ausschalten") : tr("Cover-Design einschalten"), icon: 'photo', onClick: () => { setCoversOn(!coversOn()); showLibrary(); } },
       // Controller-Design: Fernbedienung steht in den Einstellungen, Backup ist ein Punkt
       !padActive() && { label: tr("Handy als Fernbedienung"), icon: 'sync', onClick: () => import('./remote.js').then((r) => r.openRemoteHost()) },
       { section: tr("Sicherung") },

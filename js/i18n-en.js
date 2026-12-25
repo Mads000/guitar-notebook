@@ -2185,4 +2185,5 @@ export default {
   "Startet Plekto einmal nicht, bleibt der Bildschirm nicht mehr weiß: Du siehst einen Hinweis und kannst neu laden oder die App-Dateien neu holen. Deine Songs bleiben dabei unberührt.": "If Plekto ever fails to start, the screen no longer stays white: you see a message and can reload or download the app files again. Your songs are not touched.",
   "Neuigkeiten: Nach einem Update siehst du nur noch die neuen Punkte, höchstens fünf. Alles Ältere steht hinter „Alle Neuigkeiten“.": "What's new: after an update you only see the new points, five at most. Everything older is behind “All news”.",
   "Alle Neuigkeiten": "All news",
+  "Cover am PC: Die Albumcover stehen jetzt auch in der Ansicht mit Liste und Song nebeneinander und sind in der Songliste größer. Einschalten kannst du sie direkt auf der Startseite unter ···, an jedem Gerät einmal.": "Covers on a computer: album covers now also show in the view with list and song side by side, and they are larger in the song list. Turn them on right on the home screen under ···, once per device.",
 };
