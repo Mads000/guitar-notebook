@@ -204,10 +204,11 @@ export function padPeek({ view, nav, main, isViewing, get }) {
     if (!info.length && !tags.length) return false;
     peek.replaceChildren(...info.map((t) => h('span', { class: 'pad-pill' }, t)), ...tags.map((t) => h('span', { class: 'pad-pill tag' }, icon('tag', 'small'), t)));
     const nb = nav.getBoundingClientRect(), vb = view.getBoundingClientRect();
-    // Linksbündig mit Griffen und Abschnitten, wie früher die Angaben unter dem Titel
-    const cl = (main.querySelector('.sv-secs.cols') || main.querySelector('.sv-chords-wrap, .sv-sec') || main).getBoundingClientRect();
-    const left = Math.round(Math.max(12, cl.left - vb.left));
-    Object.assign(peek.style, { top: Math.round(nb.bottom - vb.top + 10) + 'px', left: left + 'px', maxWidth: Math.min(640, vb.width - left - 12) + 'px' });
+    // Am PC direkt unter dem Titel, sonst linksbündig mit Griffen und Abschnitten
+    const cl = (view.matches('.cols-fixed') && nav.querySelector('.nav-title') || main.querySelector('.sv-chords-wrap, .sv-sec') || main).getBoundingClientRect();
+    const z = vb.width / view.offsetWidth || 1; // App-Größe (CSS-zoom): gemessene Werte zurückrechnen
+    const left = Math.round(Math.max(12, (cl.left - vb.left) / z));
+    Object.assign(peek.style, { top: Math.round((nb.bottom - vb.top) / z + 4) + 'px', left: left + 'px', maxWidth: Math.min(640, vb.width / z - left - 12) + 'px' });
     full = peek.offsetHeight + 16;
     return true;
   };

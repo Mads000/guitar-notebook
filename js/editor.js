@@ -124,7 +124,7 @@ export async function showEditor(song, { mount, goHome, setlist = null, sidebar 
   const coverTitle = h('div', { class: 'cover-title' }), coverArtist = h('div', { class: 'cover-artist' });
   const coverHero = h('div', { class: 'cover-hero' }, coverArt, h('div', { class: 'cover-names' }, coverTitle, coverArtist));
   let coverKey = '', coverCtl = null;
-  // Handy hochkant: das Cover steht klein neben dem Titel; mit mehr Platz (iPad, PC) groß im Song
+  // Handy hochkant: das Cover steht klein neben dem Titel; mit mehr Platz (iPad) groß im Song
   const coverWide = matchMedia('(min-width: 700px)');
   const onCoverWide = () => { if (coversOn()) render(); };
   coverWide.addEventListener?.('change', onCoverWide);
@@ -137,12 +137,11 @@ export async function showEditor(song, { mount, goHome, setlist = null, sidebar 
     if (mode !== 'view') return;
     coverTitle.textContent = song.title || '';
     coverArtist.textContent = song.artist || '';
-    // Handy und PC mit Songtext: klein neben dem Titel. PC ohne Songtext: groß in der Griffspalte; sonst mit dem Titel oben im Song
-    const pc = matchMedia('(min-width: 1100px) and (hover: hover)').matches;
-    const rail = pc && main.querySelector('.song-view > .sv-top'), small = !wide || (pc && !rail);
+    // Handy und PC: klein neben dem Titel; iPad: groß mit dem Titel oben im Song
+    const small = !wide || matchMedia('(min-width: 1000px) and (hover: hover)').matches;
     view.classList.toggle('cover-nav', small);
-    coverHero.classList.toggle('tall', !!rail);
-    if (small) coverHero.remove(); else if (rail) rail.prepend(coverHero); else { main.querySelector('.song-view')?.prepend(coverHero); view.classList.add('hero-top'); }
+    view.classList.toggle('hero-top', !small);
+    if (small) coverHero.remove(); else main.querySelector('.song-view')?.prepend(coverHero);
     const key = `${song.title}|${song.artist || ''}|${song.cover || ''}`;
     if (key === coverKey) return;
     coverKey = key;
