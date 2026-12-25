@@ -7,6 +7,7 @@ import { h, sheet, icon } from './ui.js';
 
 export const NEWS = [
   { v: '1.59', date: tr("Dezember 2026"), title: tr("QR-Sync & Handbuch"), items: [
+    tr("Am PC gibt es im Song keinen Scrollbalken mehr, wenn ohnehin alles ins Bild passt. Die Angaben beim Zeigen auf den Titel stehen wieder links."),
     tr("Cover-Design am PC aufgeräumt: Mit Songtext steht das Cover klein oben neben dem Titel wie am Handy. Der Hintergrund ist eine ruhige Fläche in der Farbe des Covers, ohne Flecken und ohne Kante zur Kopfleiste. Scrollbalken sind schmal und erscheinen im Song nur, wenn du mit der Maus darüber bist."),
     tr("Cover am PC: Die Albumcover stehen jetzt auch in der Ansicht mit Liste und Song nebeneinander. Einschalten kannst du sie direkt auf der Startseite unter ···, an jedem Gerät einmal."),
     tr("Startet Plekto einmal nicht, bleibt der Bildschirm nicht mehr weiß: Du siehst einen Hinweis und kannst neu laden oder die App-Dateien neu holen. Deine Songs bleiben dabei unberührt."),

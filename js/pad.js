@@ -205,7 +205,7 @@ export function padPeek({ view, nav, main, isViewing, get }) {
     peek.replaceChildren(...info.map((t) => h('span', { class: 'pad-pill' }, t)), ...tags.map((t) => h('span', { class: 'pad-pill tag' }, icon('tag', 'small'), t)));
     const nb = nav.getBoundingClientRect(), vb = view.getBoundingClientRect();
     // Linksbündig mit Griffen und Abschnitten, wie früher die Angaben unter dem Titel
-    const cl = (main.querySelector('.sv-chords-wrap, .sv-sec') || main).getBoundingClientRect();
+    const cl = (main.querySelector('.sv-secs.cols') || main.querySelector('.sv-chords-wrap, .sv-sec') || main).getBoundingClientRect();
     const left = Math.round(Math.max(12, cl.left - vb.left));
     Object.assign(peek.style, { top: Math.round(nb.bottom - vb.top + 10) + 'px', left: left + 'px', maxWidth: Math.min(640, vb.width - left - 12) + 'px' });
     full = peek.offsetHeight + 16;

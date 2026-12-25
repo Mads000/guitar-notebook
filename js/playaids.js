@@ -270,6 +270,19 @@ export function setupPlayAids({ view, main, nav, jump, isViewing, tapNext, jumpO
     const t = colsTarget(box);
     if (view.scrollTop < t - 2) view.scrollTo({ top: t, behavior: 'smooth' });
   }
+  // Passt eine Spalte ganz ins Bild, fällt das Polster am Ende weg – sonst ließe sie sich ins Leere scrollen (mit Scrollbalken)
+  function fitCols() {
+    const box = colsBox();
+    if (!box) return;
+    const quer = view.classList.contains('cols-quer');
+    const room = quer ? 0 : view.classList.contains('has-jump') ? jump.offsetHeight + 24 : 12; // unten schwebt die Abschnittsleiste
+    for (const col of box.children) {
+      const end = col.lastElementChild;
+      col.classList.toggle('fits', !!end && end.offsetTop + end.offsetHeight + room <= col.clientHeight);
+    }
+  }
+  // Auf- und Zuklappen ändert die Höhe der Abschnitte
+  const fitObs = typeof ResizeObserver === 'function' ? new ResizeObserver(() => fitCols()) : null;
   function layoutCols() {
     const box = colsBox();
     // Handy quer: Spalten gleich bildschirmfüllend, Titel und Griffe aus (Griffe über den Knopf oben)
@@ -302,6 +315,7 @@ export function setupPlayAids({ view, main, nav, jump, isViewing, tapNext, jumpO
         view.style.setProperty('--lyr-bottom', `${Math.max(12, Math.round(vpH() - t - h))}px`);
       }
     }
+    fitCols();
     if (box.dataset.wired) return;
     box.dataset.wired = '1';
     box.addEventListener('scroll', (e) => {
@@ -328,7 +342,11 @@ export function setupPlayAids({ view, main, nav, jump, isViewing, tapNext, jumpO
       view.dispatchEvent(new Event('scroll')); // Abschnittsleiste unten aktualisieren
     }, { capture: true, passive: true });
   }
-  main.addEventListener('cols', () => requestAnimationFrame(layoutCols));
+  main.addEventListener('cols', () => {
+    fitObs?.disconnect();
+    main.querySelectorAll('.sv-colscroll > *').forEach((x) => fitObs?.observe(x));
+    requestAnimationFrame(layoutCols);
+  });
   const setStickyTop = () => { view.style.setProperty('--sec-sticky', `${jumpOffset() - 10}px`); layoutLyrics(); layoutCols(); markGrips(); requestAnimationFrame(markStuck); };
   if (typeof ResizeObserver === 'function') new ResizeObserver(setStickyTop).observe(nav);
   // Songtext daneben: Ist genug Platz (PC ab 860 px Inhaltsbreite, Handy quer ab 520 px), steht er als feste
