@@ -134,7 +134,7 @@ function hueOf(im) {
     bins[Math.floor(hue * 4) % 24] += df;
   }
   const best = bins.indexOf(Math.max(...bins));
-  return bins[best] > 24 * 24 * 3 ? best * 15 + 7 : null;
+  return bins[best] > 24 * 24 * 1.2 ? best * 15 + 7 : null;
 }
 
 // Dasselbe Bild winzig, nur um die Farbe zu bestimmen (eigene Adresse, damit es dem großen nicht in die Quere kommt)
@@ -158,13 +158,14 @@ export function mountCover(song, boxes, onHue = () => {}) {
   async function draw() {
     while (cur.i < cur.urls.length) {
       const src = cur.urls[cur.i];
-      if (src in cur.hues) onHue(cur.hues[src]);
+      const known = cur.hues[src] != null; // „keine Farbe“ jedes Mal neu bestimmen, kostet nur ein winziges Bild
+      if (known) onHue(cur.hues[src]);
       let ok = true;
       try { await loadImg(src, false); } catch { ok = false; }
       if (dead) return;
       if (ok) {
         show(src);
-        if (src in cur.hues) return;
+        if (known) return;
         let hue = null;
         try { hue = hueOf(await loadImg(tiny(src), true)); } catch { /* Farbe nicht lesbar: neutral */ }
         cur.hues[src] = hue;

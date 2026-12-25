@@ -84,6 +84,7 @@ function updateThemeColor() {
   document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute('content', bg));
 }
 matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => setTimeout(updateThemeColor, 50));
+window.addEventListener('covercolor', () => { if (wide.matches) updateThemeColor(); });
 
 // ---------- Navigation ----------
 let routeToken = 0;

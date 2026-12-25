@@ -132,17 +132,17 @@ export async function showEditor(song, { mount, goHome, setlist = null, sidebar 
   function drawCover() {
     const on = coversOn(), wide = coverWide.matches;
     view.classList.toggle('cover-look', on);
-    view.classList.toggle('cover-nav', on && !wide);
-    view.classList.remove('hero-top');
+    view.classList.remove('hero-top', 'cover-nav');
     if (!on) { coverCtl?.stop(); coverCtl = null; coverKey = ''; coverHero.remove(); return; }
     if (mode !== 'view') return;
     coverTitle.textContent = song.title || '';
     coverArtist.textContent = song.artist || '';
-    // PC: groß in der Griffspalte, mit Songtext oben im Songtext; sonst mit dem Titel oben im Song
+    // Handy und PC mit Songtext: klein neben dem Titel. PC ohne Songtext: groß in der Griffspalte; sonst mit dem Titel oben im Song
     const pc = matchMedia('(min-width: 1100px) and (hover: hover)').matches;
-    const rail = pc && main.querySelector('.song-view > .sv-top'), cap = pc && !rail && main.querySelector('.sv-lyrics > .lyr-cap');
+    const rail = pc && main.querySelector('.song-view > .sv-top'), small = !wide || (pc && !rail);
+    view.classList.toggle('cover-nav', small);
     coverHero.classList.toggle('tall', !!rail);
-    if (!wide) coverHero.remove(); else if (rail) rail.prepend(coverHero); else if (cap) cap.after(coverHero); else { main.querySelector('.song-view')?.prepend(coverHero); view.classList.add('hero-top'); }
+    if (small) coverHero.remove(); else if (rail) rail.prepend(coverHero); else { main.querySelector('.song-view')?.prepend(coverHero); view.classList.add('hero-top'); }
     const key = `${song.title}|${song.artist || ''}|${song.cover || ''}`;
     if (key === coverKey) return;
     coverKey = key;
@@ -152,6 +152,7 @@ export async function showEditor(song, { mount, goHome, setlist = null, sidebar 
       const root = document.documentElement.style;
       root.setProperty('--cv-h', hue ?? 220);
       root.setProperty('--cv-s', hue == null ? '5%' : '32%');
+      window.dispatchEvent(new Event('covercolor')); // Fensterleiste der installierten App (js/app.js)
     });
   }
   function toggleCover() { setCoversOn(!coversOn()); render(); listCovers(); }
