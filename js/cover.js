@@ -140,15 +140,35 @@ function hueOf(im) {
 // Dasselbe Bild winzig, nur um die Farbe zu bestimmen (eigene Adresse, damit es dem großen nicht in die Quere kommt)
 const tiny = (src) => src.replace('/600x600bb', '/60x60bb').replace('/500x500-', '/56x56-').replace(/\/front-500$/, '/front-250');
 
+// Farbe, die der Hintergrund (styles/cover.css, PC) oben rechts hat, dort wo die Fensterknöpfe von Windows liegen.
+// Rechnet nach, was CSS dort zeichnet: Ausschnitt 220 %, weichgezeichnet, hell mit Mischmodus „color“, darüber der Schleier.
+export async function cornerColor(src, el, dark) {
+  const im = await loadImg(src.startsWith('data:') ? src : tiny(src), !src.startsWith('data:'));
+  const N = 48, W = el.clientWidth, H = el.clientHeight, side = 2.2 * Math.max(W, H), cs = getComputedStyle(el);
+  const c = document.createElement('canvas'); c.width = c.height = N;
+  const x = c.getContext('2d', { willReadFrequently: true });
+  x.drawImage(im, 0, 0, N, N);
+  const r = Math.max(1, Math.round((130 / side) * N)), px = Math.round((0.5 + (W / 2 - 70) / side) * N), py = Math.round((0.5 - H / 2 / side) * N);
+  const d = x.getImageData(px - r, py - r, 2 * r + 1, 2 * r + 1).data, sum = [0, 0, 0];
+  for (let i = 0; i < d.length; i++) if (i % 4 < 3) sum[i % 4] += d[i];
+  const paint = (color, mode = 'source-over') => { x.globalCompositeOperation = mode; x.fillStyle = color; x.fillRect(0, 0, N, N); };
+  const avg = `rgb(${sum.map((v) => Math.round(v / (d.length / 4))).join(',')})`;
+  if (dark) paint(avg); else { paint('#d2d2d2'); paint(avg, 'color'); }
+  paint(`hsl(${cs.getPropertyValue('--cv-h')} ${cs.getPropertyValue('--cv-s')} ${dark ? '6% / .6' : '95% / .3'})`);
+  const o = x.getImageData(0, 0, 1, 1).data;
+  return `rgb(${o[0]}, ${o[1]}, ${o[2]})`;
+}
+
 // Zeigt das Cover in allen angegebenen Kästen (z. B. klein neben dem Titel, weichgezeichnet dahinter). Solange gesucht
 // und geladen wird, bleiben sie leer; das eigene Motiv kommt erst, wenn feststeht, dass es kein Cover gibt.
 // onHue(farbton) meldet die Farbe.
-export function mountCover(song, boxes, onHue = () => {}) {
+export function mountCover(song, boxes, onHue = () => {}, onShow = () => {}) {
   let cur = null, dead = false;
   // Farben nur zu gefundenen Covern merken (Eintrag muss schon da sein)
   const save = () => { const key = keyOf(song), old = load()[key]; if (old) store(key, { ...old, hues: cur.hues }); };
   const own = () => { const p = patternCover(song); show(p.src); onHue(p.hue); };
   const show = (src) => {
+    onShow(src);
     for (const box of boxes) {
       const old = [...box.children];
       box.append(h('img', { src, alt: '', draggable: 'false', class: 'cv-in' }));

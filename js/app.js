@@ -84,7 +84,12 @@ function updateThemeColor() {
   document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute('content', bg));
 }
 matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => setTimeout(updateThemeColor, 50));
-window.addEventListener('covercolor', () => { if (wide.matches) updateThemeColor(); });
+window.addEventListener('covercolor', (e) => {
+  if (e.detail) document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute('content', e.detail));
+  else if (wide.matches) { updateThemeColor(); if (!matchMedia('(display-mode: window-controls-overlay)').matches) setTimeout(updateThemeColor, 650); } // Farbe blendet weich über
+});
+// PC-App ohne Titelleiste (Window Controls Overlay): Am oberen Streifen lässt sich das Fenster ziehen
+document.body.append(h('div', { class: 'win-drag', 'aria-hidden': 'true' }));
 
 // ---------- Navigation ----------
 let routeToken = 0;

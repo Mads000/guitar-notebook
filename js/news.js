@@ -7,6 +7,7 @@ import { h, sheet, icon } from './ui.js';
 
 export const NEWS = [
   { v: '1.59', date: tr("Dezember 2026"), title: tr("QR-Sync & Handbuch"), items: [
+    tr("Plekto als App am PC: Der Farbverlauf läuft jetzt auch hinter der linken Leiste und geht oben weich in die Fensterleiste über statt hart abgeschnitten. Blendest du die Titelleiste mit dem kleinen Pfeil neben den Fensterknöpfen aus, läuft er bis ganz nach oben."),
     tr("Am PC gibt es im Song keinen Scrollbalken mehr, wenn ohnehin alles ins Bild passt. Die Angaben beim Zeigen auf den Titel stehen direkt darunter."),
     tr("Cover-Design am PC aufgeräumt: Das Cover steht klein oben neben dem Titel wie am Handy. Seine Farben laufen weich über den ganzen Hintergrund, auch hinter der Kopfleiste. Scrollbalken sind schmal und erscheinen im Song nur, wenn du mit der Maus darüber bist."),
     tr("Cover am PC: Die Albumcover stehen jetzt auch in der Ansicht mit Liste und Song nebeneinander. Einschalten kannst du sie direkt auf der Startseite unter ···, an jedem Gerät einmal."),

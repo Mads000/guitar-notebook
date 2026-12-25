@@ -30,7 +30,7 @@ import { openTuner } from './tuner.js';
 import { openTextShare } from './textexport.js';
 import { shareSongLink } from './sharelink.js';
 import { openRemoteHost, setRemoteTarget } from './remote.js';
-import { coversOn, setCoversOn, mountCover, openCoverPicker } from './cover.js';
+import { coversOn, setCoversOn, mountCover, cornerColor, openCoverPicker } from './cover.js';
 
 const BLOCKS = {
   chords: { label: tr("Akkordfolge"), icon: 'guitar' },
@@ -87,6 +87,13 @@ function edgeSwipeBack(view, back) {
 try { localStorage.removeItem('gn-song-pos'); } catch { /* egal */ }
 
 // setlist: { name, pos, total, prev, next } – Song wird als Teil einer Setlist geöffnet (unten ‹ › zum Blättern)
+// Cover-Hintergrund hinter Seitenleiste und Fensterrand (PC), einmal für die ganze App
+let coverBack = null;
+function coverBackBox() {
+  if (!coverBack) { coverBack = h('div', { class: 'cover-back', 'aria-hidden': 'true' }, h('div', { class: 'cover-bg-in' })); document.body.prepend(coverBack); }
+  return coverBack.firstChild;
+}
+
 export async function showEditor(song, { mount, goHome, setlist = null, sidebar = null, openTag = null }) {
   const tabs = new Map((await loadTabsOf(song.id)).map((t) => [t.id, t]));
   // Alle Fassungen dieses Songs (Original, Capo 2, vereinfacht …)
@@ -113,7 +120,7 @@ export async function showEditor(song, { mount, goHome, setlist = null, sidebar 
   const navTitleBox = h('div', { class: 'nav-titlebox' }, navTitle, h('span', { class: 'nav-editing s-only' }, tr("Bearbeiten")));
   const navRight = h('div', { class: 'nav-right' });
   // Cover-Design (js/cover.js, styles/cover.css): dieselbe Song-Ansicht, dahinter das Albumcover mit seinen Farben
-  const coverBg = h('div', { class: 'cover-bg-in' }), pickCover = (e) => {
+  const coverBg = h('div', { class: 'cover-bg-in' }), backBox = coverBackBox(), pickCover = (e) => {
     e.stopPropagation();
     openCoverPicker(song, () => { save(); drawCover(); listCovers(); });
   };
@@ -123,12 +130,24 @@ export async function showEditor(song, { mount, goHome, setlist = null, sidebar 
   const coverArt = h('button', { class: 'cover-art', 'aria-label': tr("Cover ändern"), onClick: pickCover });
   const coverTitle = h('div', { class: 'cover-title' }), coverArtist = h('div', { class: 'cover-artist' });
   const coverHero = h('div', { class: 'cover-hero' }, coverArt, h('div', { class: 'cover-names' }, coverTitle, coverArtist));
-  let coverKey = '', coverCtl = null;
+  let coverKey = '', coverCtl = null, coverSrc = '';
+  // Läuft der Hintergrund bis hinter die Fensterknöpfe, bekommen sie die Farbe, die er dort hat (sonst ein Kasten in der Ecke)
+  const frameColor = async () => {
+    if (!coverSrc || !matchMedia('(display-mode: window-controls-overlay)').matches) return;
+    const dark = getComputedStyle(view).getPropertyValue('--cv-blend').trim() === 'normal';
+    try { const color = await cornerColor(coverSrc, backBox, dark); if (view.isConnected && view.classList.contains('viewing') && coversOn()) window.dispatchEvent(new CustomEvent('covercolor', { detail: color })); } catch { /* Bild nicht lesbar: einfarbig */ }
+  };
   // Handy hochkant: das Cover steht klein neben dem Titel; mit mehr Platz (iPad) groß im Song
   const coverWide = matchMedia('(min-width: 700px)');
   const onCoverWide = () => { if (coversOn()) render(); };
   coverWide.addEventListener?.('change', onCoverWide);
-  if (typeof ResizeObserver === 'function') new ResizeObserver(() => view.style.setProperty('--cv-bgh', `${view.clientHeight}px`)).observe(view);
+  if (typeof ResizeObserver === 'function') new ResizeObserver(() => {
+    view.style.setProperty('--cv-bgh', `${view.clientHeight}px`);
+    // PC: Der Verlauf geht über das ganze Fenster; im Song liegt der passende Ausschnitt, links läuft er in .cover-back weiter
+    const app = view.offsetParent || view.parentElement;
+    view.style.setProperty('--cv-left', `${-(app?.offsetLeft || 0) - (app === view.parentElement ? view.offsetLeft : 0)}px`);
+    view.style.setProperty('--cv-w', `${document.body.clientWidth}px`);
+  }).observe(view);
   function drawCover() {
     const on = coversOn(), wide = coverWide.matches;
     view.classList.toggle('cover-look', on);
@@ -146,13 +165,14 @@ export async function showEditor(song, { mount, goHome, setlist = null, sidebar 
     if (key === coverKey) return;
     coverKey = key;
     coverCtl?.stop();
-    coverCtl = mountCover(song, [coverBg, navCover, coverArt], (hue) => {
+    coverCtl = mountCover(song, [coverBg, navCover, coverArt, backBox], (hue) => {
       // Am Wurzelelement: Der Streifen hinter der Uhrzeit (body::before) braucht dieselbe Farbe
       const root = document.documentElement.style;
       root.setProperty('--cv-h', hue ?? 220);
       root.setProperty('--cv-s', hue == null ? '5%' : '32%');
       window.dispatchEvent(new Event('covercolor')); // Fensterleiste der installierten App (js/app.js)
-    });
+      frameColor();
+    }, (src) => { coverSrc = src; frameColor(); });
   }
   function toggleCover() { setCoversOn(!coversOn()); render(); listCovers(); }
   const nav = h('header', { class: 'navbar song-nav' },

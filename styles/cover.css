@@ -6,6 +6,7 @@
 .cover-bg-in { position: absolute; top: 0; left: 0; right: 0; height: var(--cv-bgh, 100vh); overflow: hidden; isolation: isolate; background: #d2d2d2; }
 .cover-bg-in img { position: absolute; inset: -25%; width: 150%; height: 150%; object-fit: cover; filter: blur(44px) saturate(var(--cv-sat, 1.1)); mix-blend-mode: var(--cv-blend, color); }
 .cover-bg-in::after { content: ""; position: absolute; inset: 0; background: linear-gradient(var(--cv-top) calc(var(--sat, 0px) + 56px), transparent calc(var(--sat, 0px) + 190px)), var(--cv-veil); }
+.cover-back { position: fixed; inset: 0; z-index: 0; display: none; pointer-events: none; }
 .cv-in { animation: cv-in .6s ease; }
 @keyframes cv-in { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .cv-in { animation: none; } }
@@ -15,16 +16,16 @@
 :root { --cv-h: 220; --cv-s: 30%; --cv-top: hsl(var(--cv-h) var(--cv-s) 90%); }
 :root[data-theme="dark"] { --cv-top: hsl(var(--cv-h) var(--cv-s) 9%); }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --cv-top: hsl(var(--cv-h) var(--cv-s) 9%); } }
-:root[data-design] .view.cover-look.viewing {
+:root[data-design] :is(.view.cover-look.viewing, .cover-back) {
   --cv-veil: hsl(var(--cv-h) var(--cv-s) 95% / .3); --surface: hsl(var(--cv-h) var(--cv-s) 98%); --surface-2: hsl(var(--cv-h) var(--cv-s) 91%);
   --card-line: hsl(var(--cv-h) var(--cv-s) 40% / .16); --line: hsl(var(--cv-h) var(--cv-s) 88%); --bar: hsl(var(--cv-h) var(--cv-s) 94% / .55); --bar-paper: var(--bar);
   background: hsl(var(--cv-h) var(--cv-s) 92%); }
-:root[data-design][data-theme="dark"] .view.cover-look.viewing {
+:root[data-design][data-theme="dark"] :is(.view.cover-look.viewing, .cover-back) {
   --cv-blend: normal; --cv-sat: 1.4; --cv-veil: hsl(var(--cv-h) var(--cv-s) 6% / .6); --surface: hsl(var(--cv-h) var(--cv-s) 13%); --surface-2: hsl(var(--cv-h) var(--cv-s) 22%);
   --card-line: rgba(255,255,255,.1); --line: hsl(var(--cv-h) var(--cv-s) 22%); --bar: hsl(var(--cv-h) var(--cv-s) 8% / .55); --muted: #C2C2CA; --chord-grid: rgba(255,255,255,.34);
   background: hsl(var(--cv-h) var(--cv-s) 8%); }
 @media (prefers-color-scheme: dark) {
-  :root[data-design]:not([data-theme="light"]) .view.cover-look.viewing {
+  :root[data-design]:not([data-theme="light"]) :is(.view.cover-look.viewing, .cover-back) {
     --cv-blend: normal; --cv-sat: 1.4; --cv-veil: hsl(var(--cv-h) var(--cv-s) 6% / .6); --surface: hsl(var(--cv-h) var(--cv-s) 13%); --surface-2: hsl(var(--cv-h) var(--cv-s) 22%);
     --card-line: rgba(255,255,255,.1); --line: hsl(var(--cv-h) var(--cv-s) 22%); --bar: hsl(var(--cv-h) var(--cv-s) 8% / .55); --muted: #C2C2CA; --chord-grid: rgba(255,255,255,.34);
     background: hsl(var(--cv-h) var(--cv-s) 8%); }
@@ -48,7 +49,14 @@
    Unschärfe: So laufen die Farben gleichmäßig durch, und schwarze Ränder mancher Cover machen die Seiten nicht grau */
 @media (min-width: 1000px) and (hover: hover) {
   .cover-bg-in img { inset: -60%; width: 220%; height: 220%; filter: blur(120px) saturate(var(--cv-sat, 1.1)); }
-  .cover-bg-in::after { background: var(--cv-veil); }
+  :root[data-design][data-design][data-design] .view.cover-look.viewing { background: var(--cv-top); } /* daraus nimmt js/app.js die Farbe der Fensterleiste */
+  .cover-bg > .cover-bg-in { left: var(--cv-left, 0px); right: auto; width: var(--cv-w, 100%); }
+  .cover-back > .cover-bg-in { height: 100%; }
+  body:has(.view.cover-look.viewing) > .cover-back { display: block; }
+  /* Seitenleiste: durchscheinend über dem Verlauf */
+  :root[data-design][data-design] body.split:has(.view.cover-look.viewing) .sidebar { background: color-mix(in srgb, var(--side, var(--surface)) 58%, transparent); }
+  /* Mit eigener Fensterleiste darüber: oben weich aus deren Farbe heraus, statt hart abgeschnitten */
+  .cover-bg-in::after { background: linear-gradient(var(--cv-top), transparent 150px), var(--cv-veil); }
   :root[data-design][data-design][data-design][data-design] .view.cover-look.viewing > .navbar.song-nav { background: none !important; }
   .view.cover-look.lyr-side .sv-lyrics .lyr-cap:not(.stuck) { box-shadow: none !important; }
 }
@@ -57,7 +65,7 @@
 body:has(.view.cover-look.viewing):not(:has(.sheet-backdrop.open, .chord-zoom:not(.closing), .dlg-wrap))::before { background: var(--cv-top) !important; }
 body:has(.view.cover-look.viewing):has(.sheet-backdrop.open, .chord-zoom:not(.closing), .dlg-wrap)::before { background: color-mix(in srgb, #111112 32%, var(--cv-top)) !important; }
 :root[data-theme="dark"] body:has(.view.cover-look.viewing):has(.sheet-backdrop.open, .chord-zoom:not(.closing), .dlg-wrap)::before { background: color-mix(in srgb, #000 50%, var(--cv-top)) !important; }
-@media (max-width: 999px) { html:has(.view.cover-look.viewing), body:has(.view.cover-look.viewing) { background: var(--cv-top); } }
+html:has(.view.cover-look.viewing), body:has(.view.cover-look.viewing) { background: var(--cv-top); }
 /* Steht das große Cover mit Titel im Bild, braucht die Leiste den Titel nicht noch einmal */
 :root[data-pad][data-design] .view.cover-look.viewing.hero-top:not(.cols-quer) .song-nav:not(.scrolled) .nav-title { opacity: 0 !important; }
 .pad-tile.pad-cover { display: grid; grid-template-columns: auto 1fr; column-gap: 12px; align-items: center; margin-bottom: var(--pad-gap); }
@@ -95,3 +103,13 @@ body:has(.view.cover-look.viewing):has(.sheet-backdrop.open, .chord-zoom:not(.cl
 .cp-dots { display: flex; flex-wrap: wrap; gap: 12px; margin: 16px 2px 4px; }
 .cp-dot { width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%; }
 .cp .btn.block { margin-top: 18px; }
+
+/* PC-App ohne Titelleiste (manifest: window-controls-overlay, in Chrome/Edge am kleinen Pfeil neben den Fensterknöpfen einzuschalten):
+   Der Hintergrund läuft bis zum oberen Fensterrand, der Inhalt beginnt darunter. --app-zoom gleicht die App-Größe aus */
+.win-drag { display: none; }
+@media (display-mode: window-controls-overlay) {
+  :root { --sat: calc(env(titlebar-area-height, 0px) / var(--app-zoom, 1)); }
+  .win-drag { display: block; position: fixed; inset: 0 0 auto; height: var(--sat); z-index: 2147483001; -webkit-app-region: drag; app-region: drag; }
+  .cover-bg-in::after { background: var(--cv-veil); }
+  :root[data-design][data-design][data-design][data-design] body:has(.view.cover-look.viewing)::before { background: none !important; }
+}
