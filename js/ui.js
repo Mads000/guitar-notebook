@@ -54,9 +54,17 @@ export const wideQuer = () => { try { return localStorage.getItem('gn-wide-quer'
 export const setWideQuer = (on) => { try { localStorage.setItem('gn-wide-quer', on ? 'on' : 'off'); } catch { /* egal */ } };
 export const setWideMode = (on) => { try { localStorage.setItem('gn-wide', on ? 'on' : 'off'); } catch { /* egal */ } };
 export const deviceScale = () => (Math.min(window.innerWidth, window.innerHeight) >= 700 ? 1.2 : 1);
-// Akkordfolgen im Song: untereinander (Standard) oder nebeneinander. Ein Song kann davon abweichen (song.chordLayout).
-export const chordLayoutPref = () => { try { return localStorage.getItem('gn-chord-layout') === 'inline' ? 'inline' : 'rows'; } catch { return 'rows'; } };
-export const setChordLayoutPref = (v) => { try { localStorage.setItem('gn-chord-layout', v === 'rows' ? 'rows' : 'inline'); } catch { /* egal */ } };
+// Akkordfolgen im Song: 'auto' (Standard) = untereinander nur, wo Anschlagmuster an den Akkorden stehen, sonst nebeneinander
+// (blockLayout in progression.js), 'rows' = immer untereinander, 'inline' = immer nebeneinander. Ein Song kann davon abweichen.
+// Versuch seit 1.59.112: Wer vorher „Untereinander“ hatte, bekommt einmal 'auto'; eine neue Wahl (Merker „-set“) gilt fest.
+// Rückgängig: hier wieder 'rows' als Standard zurückgeben.
+export const chordLayoutPref = () => {
+  try {
+    const v = localStorage.getItem('gn-chord-layout');
+    return v === 'inline' || (v === 'rows' && localStorage.getItem('gn-chord-layout-set')) ? v : 'auto';
+  } catch { return 'auto'; }
+};
+export const setChordLayoutPref = (v) => { try { localStorage.setItem('gn-chord-layout', v); localStorage.setItem('gn-chord-layout-set', '1'); } catch { /* egal */ } };
 export const chordLayoutOf = (song) => song?.chordLayout || chordLayoutPref();
 export function setHaptics(on) {
   hapticsOn = !!on;

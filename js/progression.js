@@ -14,15 +14,19 @@ export function durLabel(d) {
   return d.n === 1 ? tr("1 Schlag") : tr("{0} Schläge", d.n);
 }
 
+// Layout einer Folge: 'auto' wird je Folge entschieden. Mit Anschlagmuster an einem Akkord untereinander, sonst nebeneinander
+export const blockLayout = (block, layout) => (layout !== 'auto' ? layout : block.items.some((it) => String(it.note || '').trim()) ? 'rows' : 'inline');
+
 // Eine Zeile je Akkord: Name links, daneben die Spielweise und ggf. „×2“ (Wiederholung dieses Akkords).
 // Über der Liste steht die Spielweise für die ganze Folge (block.play), z. B. das Anschlagmuster.
 // labels: optional Map(Griff-ID → „C#m (2)“), damit mehrere Varianten unterscheidbar sind
-// layout: 'inline' = Akkorde nebeneinander, 'rows' = jeder Akkord auf einer eigenen Zeile
+// wish: 'inline' = Akkorde nebeneinander, 'rows' = jeder Akkord auf einer eigenen Zeile, 'auto' = siehe blockLayout
 // viewing: Song-Ansicht. Im Plekto-Design steht „×2“ (Wiederholung der ganzen Folge) im Abschnittskopf neben dem Strumming
 // (repInHead, siehe songview.js). Geht das nicht (mehrere Folgen im Abschnitt), steht „×2“ hinter dem letzten Akkord.
 // Keine Klammern mehr (seit 1.58.5).
-export function progressionView(block, inst = 'guitar', labels = null, layout = 'rows', { viewing = false, repInHead = false } = {}) {
+export function progressionView(block, inst = 'guitar', labels = null, wish = 'rows', { viewing = false, repInHead = false } = {}) {
   if (!block.items.length) return h('div', { class: 'prog empty-hint' }, tr("Tippen, um Akkorde hinzuzufügen"));
+  const layout = blockLayout(block, wish);
   const badge = () => h('span', { class: 'repeat-badge', title: tr("Ganze Folge wiederholen") }, '×' + block.repeat);
   const near = isSorell() && block.repeat > 1 && !repInHead;
   // Song-Ansicht mit mehreren Folgen im Abschnitt: „×n“ steht oben neben dem Strumming der Folge (oder an dessen Stelle)

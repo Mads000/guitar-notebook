@@ -186,7 +186,7 @@ export async function openSettings() {
   const songPart = () => [
     label(tr("Songs")),
     h('div', { class: 'form-group' },
-      formRow(tr("Akkorde"), segmented([{ value: 'inline', label: tr("Nebeneinander") }, { value: 'rows', label: tr("Untereinander") }], chordLayoutPref(), (v) => setChordLayoutPref(v)), null, 'guitar')),
+      formRow(tr("Akkorde"), segmented([{ value: 'auto', label: tr("Automatisch") }, { value: 'inline', label: tr("Nebeneinander") }, { value: 'rows', label: tr("Untereinander") }], chordLayoutPref(), (v) => setChordLayoutPref(v)), tr("Automatisch: untereinander nur mit Anschlag am Akkord"), 'guitar')),
     note(tr("Ein einzelner Song kann abweichen: im Song unter ••• → Darstellung."), tr("Pro Song änderbar unter •••."), { tag: 'p', cls: 'form-foot' }),
     label(tr("Beim Spielen")),
     h('div', { class: 'form-group' },
@@ -223,7 +223,7 @@ export async function openSettings() {
       label(tr("Aussehen")), lookCard(),
       label(tr("Song-Ansicht")),
       h('div', { class: 'form-group' },
-        formRow(tr("Akkorde"), segmented([{ value: 'inline', label: tr("Nebeneinander") }, { value: 'rows', label: tr("Untereinander") }], chordLayoutPref(), (v) => { setChordLayoutPref(v); drawDemo(); }), null, 'guitar'),
+        formRow(tr("Akkorde"), segmented([{ value: 'auto', label: tr("Automatisch") }, { value: 'inline', label: tr("Nebeneinander") }, { value: 'rows', label: tr("Untereinander") }], chordLayoutPref(), (v) => { setChordLayoutPref(v); drawDemo(); }), tr("Automatisch: untereinander nur mit Anschlag am Akkord"), 'guitar'),
         sizeRow(tr("Griffbilder"), 'chordScale', 'chord', 0.8, 2.2, 0.1),
         sizeRow(tr("Schrift"), 'viewScale', 'view', 0.8, 1.6, 0.05)),
       label(tr("Beim Spielen")),

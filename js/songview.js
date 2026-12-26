@@ -5,7 +5,7 @@ import { tr } from './i18n.js';
 import { h, icon, toast, deviceScale, wideMode, wideQuer, chordLayoutOf, isSorell, sx, scrollX } from './ui.js';
 import { metaParts, songChordItems, instrumentOf, sectionKind, INSTRUMENTS } from './songs.js';
 import { findChord, diagramSVG, isChordName, chordsShownInText, songChordList, chordLabels } from './chords.js';
-import { progressionView } from './progression.js';
+import { progressionView, blockLayout } from './progression.js';
 import { strumView } from './strumming.js';
 import { tabView, isEmptyTab } from './tabs.js';
 import { openPlayer } from './tabplayer.js';
@@ -22,7 +22,7 @@ export const byKind = (blocks) => blocks.slice().sort((a, b) => (ORDER[a.type] ?
 const AUTO_BESIDE = false;
 export function autoBeside(prev, b, { tabs, layout }) {
   if (!AUTO_BESIDE) return false;
-  if (!prev || prev.type !== 'chords' || layout === 'inline' || !prev.items.length || prev.items.length > 12) return false;
+  if (!prev || prev.type !== 'chords' || blockLayout(prev, layout) === 'inline' || !prev.items.length || prev.items.length > 12) return false;
   if (b.type === 'tab') { const t = tabs.get(b.tabId); return !!t && t.measures.length <= 2; }
   if (b.type === 'chords') return b.items.length > 0 && b.items.length <= 12;
   if (b.type === 'notes') { const text = String(b.text || '').trim(); return !!text && text.length <= 400 && !text.split('\n').some(hasInlineChords); }
