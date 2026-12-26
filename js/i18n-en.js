@@ -2208,4 +2208,5 @@ export default {
   "App und Updates": "App and updates",
   "Plekto wird über GitHub Pages geladen.": "Plekto is loaded from GitHub Pages.",
   "PC-App ohne Titelleiste: Überschrift, Suche und „Neuer Song“ in der Songliste liegen nicht mehr unter den Fensterknöpfen.": "Computer app without title bar: the heading, search and “New song” in the song list no longer sit under the window buttons.",
+  "Songs mit nur einem Abschnitt: Am PC stehen Notizen und Abschnitt jetzt untereinander, die Griffe rechts daneben. Am Handy quer nutzt der Abschnitt die ganze Breite.": "Songs with a single section: on a computer, notes and section now sit below each other with the chord diagrams on the right. In landscape on a phone, the section uses the full width.",
 };

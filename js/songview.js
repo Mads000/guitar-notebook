@@ -152,7 +152,9 @@ function masonry(box, lyrics = false, { forced = 0, hasWide = false } = {}) {
     // Pro Song einstellbar (song.cols: 1 oder 2).
     let n = lyrQuer ? 1 : !two ? 0 : 2; // höchstens zwei Spalten, auch am PC (drei war zu viel)
     if (two && isSorell()) {
-      if (forced === 1) n = quer ? 1 : 0;
+      // Nur ein Abschnitt: Notizen und Abschnitt untereinander, sonst stünden links nur die Notizen
+      const single = secs.filter((x) => x.classList.contains('sv-sec')).length < 2;
+      if (forced === 1 || single) n = quer ? 1 : 0;
       else if (forced === 2) n = 2;
       else if (hasWide) n = quer ? 1 : 0;
     }

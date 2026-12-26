@@ -7,6 +7,7 @@ import { h, sheet, icon } from './ui.js';
 
 export const NEWS = [
   { v: '1.59', date: tr("Dezember 2026"), title: tr("QR-Sync & Handbuch"), items: [
+    tr("Songs mit nur einem Abschnitt: Am PC stehen Notizen und Abschnitt jetzt untereinander, die Griffe rechts daneben. Am Handy quer nutzt der Abschnitt die ganze Breite."),
     tr("PC-App ohne Titelleiste: Überschrift, Suche und „Neuer Song“ in der Songliste liegen nicht mehr unter den Fensterknöpfen."),
     tr("Coverbilder sind jetzt von Anfang an da, in der Songliste und neben dem Titel. Plekto sucht dafür online nach Titel und Künstler. Abschalten geht unter Einstellungen → Darstellung. Was dabei wohin geht, steht unter Über Plekto → Datenschutz. „Cover-Design“ schaltet nur noch den Farbverlauf hinter dem Song."),
     tr("Plekto als App am PC: Der Farbverlauf läuft jetzt auch hinter der linken Leiste und geht oben weich in die Fensterleiste über statt hart abgeschnitten. Blendest du die Titelleiste mit dem kleinen Pfeil neben den Fensterknöpfen aus, läuft er bis ganz nach oben."),
