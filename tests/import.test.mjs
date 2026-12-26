@@ -41,5 +41,12 @@ const { sections } = buildSections(parsed, 'x', { lyrics: false });
 const chordsOf = (s) => s.blocks.filter((b) => b.type === 'chords').map((b) => b.items.map((x) => x.name + (x.rep > 1 ? '×' + x.rep : '')).join(' ') + (b.repeat > 1 ? ' |×' + b.repeat : '')).join(' / ');
 ok(chordsOf(sections[0]) === 'G D Em C |×2 / G D C C', 'Akkordblatt: ' + chordsOf(sections[0]));
 ok(sections[1]?.name === 'Solo' && sections[1].blocks.some((b) => b.type === 'tab'), 'Solo mit Tab erkannt');
+// Akkordnamen mit „sus“ ohne Zahl, auch nach 7 und im Basston, samt eigenen Griffen
+const sus = parseText('Titel – Band\nGriff Em7sus: 0 2 2 0 3 3\nGriff F/Dsus: 2 x 0 2 3 3\n\n[Verse 1]\nAnschlag: D D D D\nEm7sus G F/Dsus Em7sus\n\nTipp: ruhig spielen.');
+const susSec = buildSections(sus, 'x', { lyrics: true }).sections[0];
+ok(chordsOf(susSec) === 'Em7sus G F/Dsus Em7sus', 'sus-Akkorde: ' + chordsOf(susSec));
+ok(sus.shapes.map((x) => x.name).join(' ') === 'Em7sus F/Dsus' && !sus.notes.length, 'sus-Griffe übernommen');
+const { transposeChord } = await import('../js/transpose.js');
+ok(transposeChord('F/Dsus', 2) === 'G/Esus' && transposeChord('G/B', 2) === 'A/C#', 'Basston mit sus transponiert');
 console.log(fails ? `\n${fails} Fehler` : '\nAlle Tests bestanden');
 process.exit(fails ? 1 : 0);

@@ -23,7 +23,7 @@ function pitch(root) {
   return (p + 12) % 12;
 }
 
-const ROOT_RE = /^([A-H][#b♯♭]?)(.*?)(?:\/([A-H][#b♯♭]?))?$/;
+const ROOT_RE = /^([A-H][#b♯♭]?)(.*?)(?:\/([A-H][#b♯♭]?)(sus\d{0,2})?)?$/;
 
 // Ein Akkordname um n Halbtöne verschieben (Grundton und Bass), Typ bleibt erhalten.
 export function transposeChord(name, n, flats = false) {
@@ -31,7 +31,7 @@ export function transposeChord(name, n, flats = false) {
   if (!m || !isChordName(name)) return name;
   const scale = flats ? FLAT : SHARP;
   const mv = (r) => { const p = pitch(r); return p == null ? r : scale[(p + n + 120) % 12]; };
-  return mv(m[1]) + m[2] + (m[3] ? '/' + mv(m[3]) : '');
+  return mv(m[1]) + m[2] + (m[3] ? '/' + mv(m[3]) + (m[4] || '') : '');
 }
 
 // Vorzeichen-Wahl: Ziel-Tonart mit b (F, Bb, Eb, Ab, Db, Dm, Gm, Cm, Fm …) → b-Schreibweise

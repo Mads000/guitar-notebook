@@ -67,8 +67,8 @@ const isGlobal = (c) => !c.songId;
 export const getUserChords = (inst) => (inst ? userChords.filter((c) => isGlobal(c) && fits(inst)(c)) : userChords.filter(isGlobal));
 export const allChords = (inst = 'guitar') => [...getUserChords(inst).sort((a, b) => a.name.localeCompare(b.name, 'de')), ...builtinFor(inst)];
 
-// Erkennt Akkordnamen wie G, Am, F#m7, Bb, Cmaj7, Dsus4, Cadd9, G/B, Em7b5, C#m7(b5), Hm.
-const CHORD_RE = /^[A-H][#b♯♭]?(?:m(?!aj)|min|maj|M|dim|aug|sus|add|°|ø|\+)?(?:maj|sus|add|dim|aug)?\d{0,2}(?:(?:sus|add|maj|no|b|#)\d{1,2})*(?:\([^()]{1,12}\))?(?:\/[A-H][#b♯♭]?)?$/;
+// Erkennt Akkordnamen wie G, Am, F#m7, Bb, Cmaj7, Dsus4, Cadd9, G/B, Em7b5, C#m7(b5), Hm, Em7sus, F/Dsus.
+const CHORD_RE = /^[A-H][#b♯♭]?(?:m(?!aj)|min|maj|M|dim|aug|sus|add|°|ø|\+)?(?:maj|sus|add|dim|aug)?\d{0,2}(?:sus\d{0,2}|(?:add|maj|no|b|#)\d{1,2})*(?:\([^()]{1,12}\))?(?:\/[A-H][#b♯♭]?(?:sus\d{0,2})?)?$/;
 export const isChordName = (t) => CHORD_RE.test(String(t || '').trim());
 // Enthält ein Text Akkorde im Stil „[G]Liedtext“?
 export const hasInlineChords = (text) => [...String(text || '').matchAll(/\[([^\]\s]{1,14})\]/g)].some((m) => isChordName(m[1]));

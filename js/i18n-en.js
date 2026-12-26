@@ -2219,4 +2219,5 @@ export default {
   "Zum Ausprobieren: Akkorde stehen nur noch dort untereinander, wo Anschlagmuster an den einzelnen Akkorden stehen, sonst nebeneinander. Zurück geht es unter Einstellungen → Darstellung → Akkorde.": "To try out: chords are only listed below each other where single chords have their own strumming pattern, otherwise side by side. Switch back under Settings → Appearance → Chords.",
   "Automatisch: untereinander nur mit Anschlag am Akkord": "Automatic: below each other only with strumming on a chord",
   "Akkorde nebeneinander: Alle Akkorde sind gleich groß, jeder zweite ist fett gedruckt, damit man lange Reihen schneller überblickt.": "Chords side by side: all chords are the same size and every second one is bold, so long rows are easier to follow.",
+  "Import: Akkorde wie Em7sus, A7sus oder F/Dsus werden jetzt erkannt. Bisher landeten solche Zeilen samt Griffen als Text in den Notizen.": "Import: chords such as Em7sus, A7sus or F/Dsus are now recognised. Previously these lines and their shapes ended up as text in the notes.",
 };
