@@ -7,6 +7,7 @@ import { h, sheet, icon } from './ui.js';
 
 export const NEWS = [
   { v: '1.59', date: tr("Dezember 2026"), title: tr("QR-Sync & Handbuch"), items: [
+    tr("Akkorde nebeneinander: Alle Akkorde sind gleich groß, jeder zweite ist fett gedruckt, damit man lange Reihen schneller überblickt."),
     tr("Zum Ausprobieren: Akkorde stehen nur noch dort untereinander, wo Anschlagmuster an den einzelnen Akkorden stehen, sonst nebeneinander. Zurück geht es unter Einstellungen → Darstellung → Akkorde."),
     tr("Zweiter Griff: Die kleine Nummer am Akkord gehört jetzt fest zum Griff. Bisher tauschten die Nummern beim Umstellen, dadurch sah es so aus, als würde der andere Griff nicht übernommen."),
     tr("Griffe für den Song sammeln: „+ Griff“ beim Bearbeiten öffnet jetzt die Akkord-Bibliothek. Tippe alle Griffe an, die du brauchst, auch bestehende, oder zeichne neue. In der Akkord-Tastatur stehen sie dann oben zum Antippen."),
@@ -21,7 +22,6 @@ export const NEWS = [
     tr("Startet Plekto einmal nicht, bleibt der Bildschirm nicht mehr weiß: Du siehst einen Hinweis und kannst neu laden oder die App-Dateien neu holen. Deine Songs bleiben dabei unberührt."),
     tr("Neuigkeiten: Nach einem Update siehst du nur noch die neuen Punkte, höchstens fünf. Alles Ältere steht hinter „Alle Neuigkeiten“."),
     tr("Cover-Editor: Tippe im Song auf das Cover oder halte einen Song in der Liste gedrückt → „Cover ändern“. Du wählst ein gefundenes Albumcover, ein eigenes Design aus acht Mustern und zehn Farbreihen oder ein eigenes Foto. Songs ohne Albumcover haben schönere Muster. Oben am iPhone ist die Leiste jetzt deckend statt verschwommen, und die Cover in der Liste sind kleiner."),
-    tr("Akkorde nebeneinander: Jeder zweite Akkord steht jetzt etwas größer, damit man lange Reihen schneller überblickt."),
     tr("Am PC sind Griffe und Cover jetzt auch bei Songs ohne Schlagworte rechts zu sehen."),
     tr("Cover-Design: Der farbige Cover-Hintergrund ist jetzt auch hochkant am Handy da, bis ganz an den Rand. Beim Laden erscheint kein falsches Cover mehr, das richtige blendet weich ein und ist beim nächsten Öffnen schneller da. Neu: Die Songliste zeigt vor jedem Titel das Cover."),
     tr("Cover-Design am Handy: Hochkant sieht der Song wieder aus wie gewohnt, das Cover steht klein neben dem Titel. Quer und am PC liegen die Farben des Covers dahinter, die grauen Streifen am Rand sind weg."),
