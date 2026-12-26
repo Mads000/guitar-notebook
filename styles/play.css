@@ -338,9 +338,9 @@
 :root[data-design="sorell"][data-design][data-design] .song-view .prog-play { font-size: calc(14px * var(--ts, 1)); font-weight: 600; }
 
 /* PC: Notizen in Abschnitten gut lesbar – Größe unabhängig von der App-Größe (--app-zoom),
-   dunklere Schrift und eine feine graue Linie links statt nur blassem Kleintext */
+   dunklere Schrift statt nur blassem Kleintext */
 @media (min-width: 1100px) and (hover: hover) {
-  :root[data-design="sorell"][data-design] .song-view .sv-text.note { margin: 2px 12px 8px; padding: 2px 0 2px 10px; border-left: 2px solid var(--border); }
+  :root[data-design="sorell"][data-design] .song-view .sv-text.note { margin: 0; padding: 4px 15px 10px; }
   :root[data-design="sorell"][data-design] .song-view .sv-text.note,
   :root[data-design="sorell"][data-design] .song-view .sv-text.note .cl-line { font-size: calc(15.5px * var(--ts, 1) / var(--app-zoom, 1)); line-height: 1.5; color: var(--text); }
 }
@@ -459,9 +459,8 @@
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .song-view .tap-next { background-color: color-mix(in srgb, #4f8ff7 55%, transparent) !important; box-shadow: -6px 0 0 color-mix(in srgb, #4f8ff7 55%, transparent), 6px 0 0 color-mix(in srgb, #4f8ff7 55%, transparent) !important; color: #fff; } }
 :root .song-view .tap-next.gone { background-color: transparent !important; box-shadow: none !important; color: inherit; }
 
-/* Akkorde nebeneinander: alle gleich groß, jeder zweite fett (immer der ganze Akkord), damit man sie in langen Reihen auseinanderhält */
-:root[data-design] .song-view .prog-list.inline .pl-row .pl-chord b { font-weight: 400; }
-:root[data-design] .song-view .prog-list.inline .pl-row:nth-child(even) .pl-chord b { font-weight: 800; }
+/* Notizen in Abschnitten: keine Trennlinien darüber oder darunter, der Text steht frei (1.59.115) */
+:root[data-design="sorell"] .song-view :is(.sv-block, .sv-duo) + .sv-text.note, :root[data-design="sorell"] .song-view .sv-text.note + :is(.sv-block, .sv-duo) { border-top: 0; }
 /* Anschlag im Kopf: Unterlängen (g, p, [ ]) nicht abschneiden */
 :root[data-design="sorell"][data-design] .song-view .sv-sec-name .sec-info { line-height: 1.35; }
 
