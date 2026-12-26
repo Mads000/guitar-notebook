@@ -90,7 +90,10 @@
 .pad-cp-show .pad-chip.last { background: var(--accent); color: var(--bg); border-color: var(--accent); }
 .pad-cp-grip { width: 80px; flex: none; display: grid; place-items: center; color: var(--text); }
 .pad-cp-grip svg { width: 100%; height: auto; }
-.pad-cp-grip:empty { display: none; }
+.pad-cp-grip { padding: 0; border: 0; background: none; font: inherit; align-content: center; gap: 2px; cursor: pointer; }
+.pad-cp-grip[hidden] { display: none; }
+.pad-cp-griplbl { font-size: 11px; font-weight: 600; color: var(--text-2); text-decoration: underline; text-underline-offset: 2px; }
+.pad-chip .prog-var, .pad-chip.last .prog-var { color: inherit; opacity: .75; }
 .pad-keys { display: grid; gap: 6px; }
 .pad-roots { grid-template-columns: repeat(4, 1fr); }
 .pad-quals { grid-template-columns: repeat(5, 1fr); }

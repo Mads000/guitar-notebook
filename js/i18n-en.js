@@ -2109,7 +2109,6 @@ export default {
   "Akkorde, Tabs, Notizen": "Chords, tabs, notes",
   "Teilen, Theorie …": "Share, theory …",
   "Ändern": "Change",
-  "Länge, Griff & mehr …": "Length, shape & more …",
   "Akkordfolge: Optionen": "Chord progression: options",
   "Tab": "Tab",
   "Akkorde, Tab oder Notiz": "Chords, tab or note",
@@ -2209,4 +2208,7 @@ export default {
   "Plekto wird über GitHub Pages geladen.": "Plekto is loaded from GitHub Pages.",
   "PC-App ohne Titelleiste: Überschrift, Suche und „Neuer Song“ in der Songliste liegen nicht mehr unter den Fensterknöpfen.": "Computer app without title bar: the heading, search and “New song” in the song list no longer sit under the window buttons.",
   "Songs mit nur einem Abschnitt: Am PC stehen Notizen und Abschnitt jetzt untereinander, die Griffe rechts daneben. Am Handy quer nutzt der Abschnitt die ganze Breite.": "Songs with a single section: on a computer, notes and section now sit below each other with the chord diagrams on the right. In landscape on a phone, the section uses the full width.",
+  "Griff wählen": "Choose shape",
+  "Länge, Spielweise & mehr …": "Length, strumming & more …",
+  "Zweiter Griff für einen Akkord: Tippe beim Bearbeiten auf den Akkord → „Griff wählen“, oder in der Akkord-Tastatur auf das Griffbild. Dort legst du auch eine neue Variante an. Hat ein Akkord mehrere Griffe, zeigt eine kleine Nummer, welcher gemeint ist.": "Second shape for a chord: while editing, tap the chord → “Choose shape”, or tap the chord diagram in the chord keyboard. You can also create a new variant there. If a chord has several shapes, a small number shows which one is used.",
 };

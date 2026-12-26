@@ -6,7 +6,7 @@
 import { tr } from './i18n.js';
 import { h, sheet, segmented, stepper, icon, clone, haptic, helpHint, isSorell, removeAnimated, sx } from './ui.js';
 import { newChordItem, uid, instrumentOf } from './songs.js';
-import { findChord, openChordLibrary, openDiagramEditor, commonNames, songChordList, chordLabels, linkChord, diagramSVG } from './chords.js';
+import { findChord, openChordLibrary, openDiagramEditor, commonNames, songChordList, chordLabels, linkChord, diagramSVG, allChords, sameGrip } from './chords.js';
 
 export function durLabel(d) {
   if (!d || !d.n) return '';
@@ -50,11 +50,13 @@ const splitChords = (text) => text.split(/[\s,;|→]+/).map((t) => t.trim()).fil
 const songItems = (song) => song.sections.flatMap((sec) => sec.blocks.filter((b) => b.type === 'chords').flatMap((b) => b.items));
 
 // Variante für einen Akkord wählen (Standard oder einer der Song-Griffe mit gleichem Namen) oder neu anlegen
-function pickVariant(it, song, inst, changed) {
+export function pickVariant(it, song, inst, changed) {
   const cur = findChord(it.name, it.chordId, inst);
   const list = songChordList(song, inst).filter((x) => x.name === it.name);
   const def = findChord(it.name, null, inst);
   if (def && !list.some((x) => x.ch.id === def.id)) list.unshift({ ch: def, label: it.name + ' (Standard)' });
+  // Eigene Bibliotheks-Griffe und der mitgelieferte Griff gleichen Namens stehen auch zur Wahl
+  for (const c of allChords(inst)) if (c.name === it.name && !list.some((x) => x.ch.id === c.id || sameGrip(x.ch, c))) list.push({ ch: c, label: it.name });
   const card = (x) => h('button', {
     class: 'chord-card variant-card' + (cur && x.ch.id === cur.id ? ' on' : ''), html: diagramSVG({ ...x.ch, name: x.label }), 'aria-label': `${x.label} verwenden`,
     onClick: () => { linkChord(it, x.ch); vs.close(); changed(); },

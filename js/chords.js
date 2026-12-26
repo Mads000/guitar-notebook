@@ -141,8 +141,13 @@ export function findSameGrips(work, songId = null) {
   return out.slice(0, 3);
 }
 
-// Griff für einen Akkord in einer Folge setzen: mitgelieferte Griffe brauchen keine chordId
-export function linkChord(item, ch) { if (!ch || ch.builtin) delete item.chordId; else item.chordId = ch.id; item.name = ch?.name || item.name; }
+// Griff für einen Akkord in einer Folge setzen: mitgelieferte Griffe brauchen keine chordId,
+// außer ein eigener Akkord gleichen Namens würde sie sonst verdrängen
+export function linkChord(item, ch) {
+  item.name = ch?.name || item.name;
+  const hidden = ch?.builtin && findChord(ch.name, null, chordInstrument(ch))?.id !== ch.id;
+  if (!ch || (ch.builtin && !hidden)) delete item.chordId; else item.chordId = ch.id;
+}
 
 export async function saveUserChord(ch) {
   ch.updatedAt = now();

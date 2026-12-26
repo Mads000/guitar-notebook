@@ -7,7 +7,8 @@ import { tr } from './i18n.js';
 import { h, icon, sheet, actionSheet, haptic } from './ui.js';
 import { newBlock, newChordItem, sectionKind, instrumentOf, metaParts } from './songs.js';
 import { coverLookOn } from './cover.js';
-import { findChord, diagramSVG } from './chords.js';
+import { findChord, diagramSVG, chordLabels } from './chords.js';
+import { pickVariant } from './progression.js';
 
 const KEY = 'gn-pad';
 try { localStorage.removeItem('gn-playmode'); } catch { /* alter Test (Spielmodus) ist vorbei */ }
@@ -108,13 +109,15 @@ const QUALS = [['', 'Dur'], ['m', 'm'], ['7', '7'], ['m7', 'm7'], ['maj7', 'maj7
 
 export function padSections(E) {
   const { song, save, render } = E;
+  const inst = instrumentOf(song), labels = chordLabels(song, inst);
   const chipMenu = (sec, b, j) => {
     const it = b.items[j];
     actionSheet(it.name, [
       { label: tr("Ändern"), quick: tr("Ändern"), icon: 'pencil', onClick: () => openChordPad({ song, block: b, title: sec.name, save, onClose: render, replace: j }) },
+      { label: tr("Griff wählen"), quick: tr("Griff"), icon: 'grid', onClick: () => pickVariant(it, song, inst, () => { save(); render(); }) },
       j > 0 && { label: tr("Nach links"), quick: tr("Links"), icon: 'left', onClick: () => { b.items.splice(j - 1, 0, ...b.items.splice(j, 1)); save(); render(); } },
       j < b.items.length - 1 && { label: tr("Nach rechts"), quick: tr("Rechts"), icon: 'right', onClick: () => { b.items.splice(j + 1, 0, ...b.items.splice(j, 1)); save(); render(); } },
-      { label: tr("Länge, Griff & mehr …"), icon: 'grid', onClick: () => E.editBlock(b) },
+      { label: tr("Länge, Spielweise & mehr …"), icon: 'clock', onClick: () => E.editBlock(b) },
       { label: tr("Akkord löschen"), icon: 'trash', destructive: true, onClick: () => { b.items.splice(j, 1); save(); render(); } },
     ]);
   };
@@ -126,7 +129,7 @@ export function padSections(E) {
     return h('div', { class: 'pad-blk', 'data-block': b.id },
       b.name && h('div', { class: 'pad-blk-name' }, b.name),
       h('div', { class: 'pad-chips' },
-        ...b.items.map((it, j) => h('button', { class: 'pad-chip', onClick: () => chipMenu(sec, b, j) }, it.name)),
+        ...b.items.map((it, j) => h('button', { class: 'pad-chip', onClick: () => chipMenu(sec, b, j) }, ...chipName(it, labels, inst))),
         h('button', { class: 'pad-chip pad-chip-add', onClick: () => openChordPad({ song, block: b, title: sec.name, save, onClose: render }) }, icon('plus', 'small'), tr("Akkorde"))),
       h('div', { class: 'pad-blk-row' }, play,
         h('button', { class: 'pad-rep' + (rep > 1 ? ' on' : ''), 'aria-label': tr("Wiederholen"), onClick: () => { const n = rep >= 4 ? 1 : rep + 1; if (n > 1) b.repeat = n; else delete b.repeat; save(); render(); } }, '×' + rep),
@@ -152,21 +155,34 @@ export function padSections(E) {
   return h('div', { class: 'pad-secs' }, secs);
 }
 
+// Akkordname auf dem Chip; bei mehreren Griffen gleichen Namens mit kleiner Nummer wie in der Song-Ansicht
+function chipName(it, labels, inst) {
+  const ch = findChord(it.name, it.chordId, inst);
+  const m = ((ch && labels.get(ch.id)) || '').match(/ \((\d+)\)$/);
+  return m ? [it.name, h('sup', { class: 'prog-var', 'aria-label': tr("Variante {0}", m[1]) }, m[1])] : [it.name];
+}
+
 // Akkord-Tastatur: Grundton tippen fügt ihn an, danach macht m, 7 … daraus Am, A7 …
 // Mit replace: ersetzt genau diesen Akkord und schließt sich danach.
 export function openChordPad({ song, block: b, title, save, onClose, replace = null }) {
   const inst = instrumentOf(song);
   let lastRoot = null, cur = replace;
   const show = h('div', { class: 'pad-cp-show' });
-  const grip = h('div', { class: 'pad-cp-grip' });
+  const grip = h('button', { class: 'pad-cp-grip', 'aria-label': tr("Griff wählen"), title: tr("Griff wählen"), onClick: () => {
+    const it = b.items[curIdx()];
+    if (it) pickVariant(it, song, inst, () => { save(); drawShow(); });
+  } });
   const curIdx = () => (cur != null ? cur : b.items.length - 1);
   const drawShow = () => {
-    show.replaceChildren(...b.items.map((it, j) => h('span', { class: 'pad-chip' + (j === curIdx() ? ' last' : '') }, it.name)));
+    const labels = chordLabels(song, inst);
+    show.replaceChildren(...b.items.map((it, j) => h('span', { class: 'pad-chip' + (j === curIdx() ? ' last' : '') }, ...chipName(it, labels, inst))));
     if (!b.items.length) show.append(h('span', { class: 'pad-hint' }, tr("Tippe Grundtöne, z. B. G, dann D …")));
     show.scrollTop = show.scrollHeight;
     const it = b.items[curIdx()];
     const ch = it && findChord(it.name, it.chordId, inst);
     grip.innerHTML = ch ? diagramSVG(ch) : '';
+    grip.append(h('span', { class: 'pad-cp-griplbl' }, tr("Griff wählen")));
+    grip.hidden = !it;
   };
   const add = (r) => {
     if (cur != null) { const it = b.items[cur]; it.name = r; delete it.chordId; }
