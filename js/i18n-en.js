@@ -2216,4 +2216,5 @@ export default {
   "Tippe alle Griffe an, die du im Song brauchst. Nochmal tippen entfernt sie.": "Tap every shape you need in this song. Tap again to remove it.",
   "{0} wird in der Akkordfolge benutzt.": "{0} is used in the chord progression.",
   "Griffe für den Song sammeln: „+ Griff“ beim Bearbeiten öffnet jetzt die Akkord-Bibliothek. Tippe alle Griffe an, die du brauchst, auch bestehende, oder zeichne neue. In der Akkord-Tastatur stehen sie dann oben zum Antippen.": "Collect shapes for a song: “+ Shape” now opens the chord library while editing. Tap every shape you need, including existing ones, or draw new ones. They then appear at the top of the chord keyboard, ready to tap.",
+  "Zweiter Griff: Die kleine Nummer am Akkord gehört jetzt fest zum Griff. Bisher tauschten die Nummern beim Umstellen, dadurch sah es so aus, als würde der andere Griff nicht übernommen.": "Second shape: the small number on a chord now always belongs to the same shape. Previously the numbers swapped when you switched, so it looked as if the other shape had not been applied.",
 };

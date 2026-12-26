@@ -109,6 +109,8 @@ export const songChords = (songId, inst = 'guitar') => userChords.filter((c) => 
 
 // Alle Griffe eines Songs: zuerst die in Akkordfolgen verwendeten (in Reihenfolge des Auftretens), dann angelegte,
 // aber noch nicht verwendete. Gibt es mehrere Griffe mit gleichem Namen, werden sie nummeriert: „C#m (1)“, „C#m (2)“.
+// Die Nummer (x.no) hängt nicht davon ab, wo der Griff im Song vorkommt: Standardgriff zuerst, dann nach Anlegen.
+// Sonst tauschten die Nummern beim Umstellen, und es sähe aus, als wäre der andere Griff nicht übernommen worden.
 export function songChordList(song, inst = 'guitar', { unused = true } = {}) {
   const seen = new Map();
   for (const sec of song.sections) for (const b of sec.blocks) if (b.type === 'chords') for (const it of b.items) {
@@ -118,9 +120,14 @@ export function songChordList(song, inst = 'guitar', { unused = true } = {}) {
   // Unbenutzte Song-Griffe, die genau einem schon gelisteten Griff gleichen Namens entsprechen, nicht doppelt zeigen
   const dup = (c) => [...seen.values()].some((x) => x.name === c.name && sameGrip(x.ch, c));
   if (unused) for (const c of songChords(song.id, inst)) if (!seen.has(c.id) && !dup(c)) seen.set(c.id, { ch: c, name: c.name, used: false });
-  const list = [...seen.values()], count = {}, idx = {};
-  list.forEach((x) => { count[x.name] = (count[x.name] || 0) + 1; });
-  list.forEach((x) => { idx[x.name] = (idx[x.name] || 0) + 1; x.label = count[x.name] > 1 ? `${x.name} (${idx[x.name]})` : x.name; });
+  const list = [...seen.values()], groups = new Map();
+  for (const x of list) groups.set(x.name, [...(groups.get(x.name) || []), x]);
+  for (const [name, g] of groups) {
+    const std = builtinFor(inst).find((c) => nameVariants(name).includes(c.name));
+    const rank = (x) => (x.ch.builtin ? 0 : std && sameGrip(std, x.ch) ? 1 : 2);
+    g.sort((a, b) => rank(a) - rank(b) || (a.ch.createdAt || '').localeCompare(b.ch.createdAt || '') || String(a.ch.id).localeCompare(String(b.ch.id)));
+    g.forEach((x, i) => { x.no = i + 1; x.label = g.length > 1 ? `${name} (${i + 1})` : name; });
+  }
   return list;
 }
 export const chordLabels = (song, inst) => new Map(songChordList(song, inst).map((x) => [x.ch.id, x.label]));

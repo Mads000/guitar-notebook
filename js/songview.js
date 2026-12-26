@@ -267,8 +267,8 @@ export function songView(song, tabs, { tapScroll = false, media, pinned = false,
   const meta = [song.artist, ...metaParts(song)].filter(Boolean);
   const inst = instrumentOf(song);
   const used = songChordList(song, inst, { unused: false });
-  const chords = used.map((x) => ({ it: { name: x.label }, ch: x.ch }));
-  const labels = chordLabels(song, inst);
+  const labels = chordLabels(song, inst); // gleiche Nummern über den Griffen wie in den Akkordfolgen
+  const chords = used.map((x) => ({ it: { name: labels.get(x.ch.id) || x.label }, ch: x.ch }));
   const layout = chordLayoutOf(song);
   // Akkorde ohne Griff: Platzhalter statt stillem Fehlen
   const missing = [...new Set(songChordItems(song).filter((it) => isChordName(it.name) && !findChord(it.name, it.chordId, inst)).map((it) => it.name))];

@@ -52,7 +52,7 @@ const songItems = (song) => song.sections.flatMap((sec) => sec.blocks.filter((b)
 // Variante für einen Akkord wählen (Standard oder einer der Song-Griffe mit gleichem Namen) oder neu anlegen
 export function pickVariant(it, song, inst, changed) {
   const cur = findChord(it.name, it.chordId, inst);
-  const list = songChordList(song, inst).filter((x) => x.name === it.name);
+  const list = songChordList(song, inst).filter((x) => x.name === it.name).sort((a, b) => a.no - b.no);
   const def = findChord(it.name, null, inst);
   if (def && !list.some((x) => x.ch.id === def.id)) list.unshift({ ch: def, label: it.name + ' (Standard)' });
   // Eigene Bibliotheks-Griffe und der mitgelieferte Griff gleichen Namens stehen auch zur Wahl
