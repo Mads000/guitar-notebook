@@ -262,7 +262,6 @@ body, .view, .navbar, .toolbar { transition: background-color 0.3s ease, color 0
 }
 
 /* Griff-Varianten */
-.chord-card.unused { opacity: 0.6; }
 .chord-card.add-grip, .chord-card.variant-card.add {
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
   min-height: 84px; color: var(--text-2); font-size: var(--fs-xs); border: 1px dashed var(--sep);

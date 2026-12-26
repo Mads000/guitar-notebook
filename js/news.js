@@ -7,6 +7,7 @@ import { h, sheet, icon } from './ui.js';
 
 export const NEWS = [
   { v: '1.59', date: tr("Dezember 2026"), title: tr("QR-Sync & Handbuch"), items: [
+    tr("Griffe für den Song sammeln: „+ Griff“ beim Bearbeiten öffnet jetzt die Akkord-Bibliothek. Tippe alle Griffe an, die du brauchst, auch bestehende, oder zeichne neue. In der Akkord-Tastatur stehen sie dann oben zum Antippen."),
     tr("Zweiter Griff für einen Akkord: Tippe beim Bearbeiten auf den Akkord → „Griff wählen“, oder in der Akkord-Tastatur auf das Griffbild. Dort legst du auch eine neue Variante an. Hat ein Akkord mehrere Griffe, zeigt eine kleine Nummer, welcher gemeint ist."),
     tr("Songs mit nur einem Abschnitt: Am PC stehen Notizen und Abschnitt jetzt untereinander, die Griffe rechts daneben. Am Handy quer nutzt der Abschnitt die ganze Breite."),
     tr("PC-App ohne Titelleiste: Überschrift, Suche und „Neuer Song“ in der Songliste liegen nicht mehr unter den Fensterknöpfen."),

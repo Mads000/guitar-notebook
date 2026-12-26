@@ -7,7 +7,7 @@ import { tr } from './i18n.js';
 import { h, icon, sheet, actionSheet, haptic } from './ui.js';
 import { newBlock, newChordItem, sectionKind, instrumentOf, metaParts } from './songs.js';
 import { coverLookOn } from './cover.js';
-import { findChord, diagramSVG, chordLabels } from './chords.js';
+import { findChord, diagramSVG, chordLabels, songChordList, linkChord } from './chords.js';
 import { pickVariant } from './progression.js';
 
 const KEY = 'gn-pad';
@@ -173,8 +173,26 @@ export function openChordPad({ song, block: b, title, save, onClose, replace = n
     if (it) pickVariant(it, song, inst, () => { save(); drawShow(); });
   } });
   const curIdx = () => (cur != null ? cur : b.items.length - 1);
+  // Griffe des Songs zum direkten Antippen; Reihenfolge bleibt stehen, solange die Tastatur offen ist
+  const own = h('div', { class: 'pad-cp-own', role: 'group', 'aria-label': tr("Griffe im Song") });
+  const order = songChordList(song, inst).map((x) => x.ch.id);
+  const drawOwn = (labels) => {
+    const list = songChordList(song, inst);
+    for (const x of list) if (!order.includes(x.ch.id)) order.push(x.ch.id);
+    own.replaceChildren(...order.map((id) => list.find((x) => x.ch.id === id)).filter(Boolean).map((x) => h('button', {
+      class: 'pad-chip', onClick: () => { haptic(); addGrip(x.ch); },
+    }, ...chipName({ name: x.name, chordId: x.ch.id }, labels, inst))));
+    own.hidden = !own.childElementCount;
+  };
+  const addGrip = (ch) => {
+    let it = b.items[cur];
+    if (cur == null) b.items.push(it = newChordItem(ch.name));
+    linkChord(it, ch);
+    lastRoot = null; save(); drawShow();
+  };
   const drawShow = () => {
     const labels = chordLabels(song, inst);
+    drawOwn(labels);
     show.replaceChildren(...b.items.map((it, j) => h('span', { class: 'pad-chip' + (j === curIdx() ? ' last' : '') }, ...chipName(it, labels, inst))));
     if (!b.items.length) show.append(h('span', { class: 'pad-hint' }, tr("Tippe Grundtöne, z. B. G, dann D …")));
     show.scrollTop = show.scrollHeight;
@@ -198,6 +216,7 @@ export function openChordPad({ song, block: b, title, save, onClose, replace = n
   const key = (l, fn, cls = '') => h('button', { class: 'pad-key ' + cls, onClick: () => { haptic(); fn(); } }, l);
   const body = h('div', { class: 'pad-cp' },
     h('div', { class: 'pad-cp-top' }, show, grip),
+    own,
     h('div', { class: 'pad-keys pad-roots' }, ROOTS.map((r) => key(r, () => add(r), r.length > 1 ? 'acc' : ''))),
     h('div', { class: 'pad-keys pad-quals' }, QUALS.map(([q, l]) => key(q ? l : tr("Dur"), () => qual(q), 'q'))),
     h('div', { class: 'pad-keys pad-cp-act' },

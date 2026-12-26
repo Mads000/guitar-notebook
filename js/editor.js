@@ -10,7 +10,7 @@ import { progressionView, progressionEditor } from './progression.js';
 import { strumView, openStrumEditor } from './strumming.js';
 import { tabView, newTab, cloneTab, loadTabsOf, saveTab, isEmptyTab, tabStrings } from './tabs.js';
 import { openTabEditor } from './tabeditor.js';
-import { findChord, diagramSVG, openDiagramEditor, songChordList, chordLabels, linkChord, sameGrip, saveUserChord, isChordName } from './chords.js';
+import { findChord, diagramSVG, openDiagramEditor, openChordLibrary, songChords, deleteUserChord, songChordList, chordLabels, linkChord, sameGrip, saveUserChord, isChordName } from './chords.js';
 import { exportSongsPDF } from './pdf.js';
 import { songView, byKind, wantsBeside, autoBeside } from './songview.js';
 import { padActive, padSections, padMore, padHead, padPeek } from './pad.js';
@@ -796,7 +796,19 @@ export async function showEditor(song, { mount, goHome, setlist = null, sidebar 
       }
       render();
     };
-    const add = h('button', { class: 'chord-card small add-grip', 'aria-label': tr("Griff hinzufügen"), onClick: () => openDiagramEditor({ name: '', instrument: inst(), songId: song.id, onSave: added }) },
+    // Bibliothek zum Antippen: vorhandene Griffe in den Song übernehmen oder wieder entfernen, neue zeichnen
+    const inSong = (c) => songChordList(song, inst()).find((x) => x.name === c.name && sameGrip(x.ch, c));
+    const pickGripsForSong = () => openChordLibrary({ instrument: inst(), collect: {
+      songId: song.id, added, has: (c) => !!inSong(c),
+      toggle: async (c) => {
+        const x = inSong(c);
+        if (!x) return added(c);
+        if (x.used) { toast(tr("{0} wird in der Akkordfolge benutzt.", c.name)); return; }
+        for (const y of songChords(song.id, inst())) if (y.name === c.name && sameGrip(y, c)) await deleteUserChord(y.id);
+        render();
+      },
+    } });
+    const add = h('button', { class: 'chord-card small add-grip', 'aria-label': tr("Griff hinzufügen"), onClick: pickGripsForSong },
       icon('plus'), h('span', null, tr("Griff")));
     const gap = (name) => h('button', { class: 'chord-missing', 'aria-label': tr("Griff für {0} fehlt, jetzt anlegen", name), onClick: () => addMissingGrip(name) }, h('b', null, name), h('small', null, tr("Griff fehlt")), icon('plus', 'small'));
     return h('div', { class: 'chord-strip-wrap' + (list.length || missing.length ? '' : ' no-grips') }, scrollX(h('div', { class: 'chord-strip' }, list.map(card), missing.map(gap), add)));

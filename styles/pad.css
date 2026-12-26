@@ -94,6 +94,10 @@
 .pad-cp-grip[hidden] { display: none; }
 .pad-cp-griplbl { font-size: 11px; font-weight: 600; color: var(--text-2); text-decoration: underline; text-underline-offset: 2px; }
 .pad-chip .prog-var, .pad-chip.last .prog-var { color: inherit; opacity: .75; }
+.pad-cp-own { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+.pad-cp-own[hidden] { display: none; }
+.pad-cp-own .pad-chip { flex: none; height: 44px; min-width: 48px; font-size: 16px; border-color: var(--text-2); }
+.chord-grid .chord-card.on { box-shadow: inset 0 0 0 2px var(--accent); }
 .pad-keys { display: grid; gap: 6px; }
 .pad-roots { grid-template-columns: repeat(4, 1fr); }
 .pad-quals { grid-template-columns: repeat(5, 1fr); }

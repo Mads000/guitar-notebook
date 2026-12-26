@@ -2211,4 +2211,9 @@ export default {
   "Griff wählen": "Choose shape",
   "Länge, Spielweise & mehr …": "Length, strumming & more …",
   "Zweiter Griff für einen Akkord: Tippe beim Bearbeiten auf den Akkord → „Griff wählen“, oder in der Akkord-Tastatur auf das Griffbild. Dort legst du auch eine neue Variante an. Hat ein Akkord mehrere Griffe, zeigt eine kleine Nummer, welcher gemeint ist.": "Second shape for a chord: while editing, tap the chord → “Choose shape”, or tap the chord diagram in the chord keyboard. You can also create a new variant there. If a chord has several shapes, a small number shows which one is used.",
+  "Griffe für den Song": "Shapes for this song",
+  "Griffe im Song": "Shapes in this song",
+  "Tippe alle Griffe an, die du im Song brauchst. Nochmal tippen entfernt sie.": "Tap every shape you need in this song. Tap again to remove it.",
+  "{0} wird in der Akkordfolge benutzt.": "{0} is used in the chord progression.",
+  "Griffe für den Song sammeln: „+ Griff“ beim Bearbeiten öffnet jetzt die Akkord-Bibliothek. Tippe alle Griffe an, die du brauchst, auch bestehende, oder zeichne neue. In der Akkord-Tastatur stehen sie dann oben zum Antippen.": "Collect shapes for a song: “+ Shape” now opens the chord library while editing. Tap every shape you need, including existing ones, or draw new ones. They then appear at the top of the chord keyboard, ready to tap.",
 };

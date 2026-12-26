@@ -145,6 +145,9 @@ export function findSameGrips(work, songId = null) {
 // außer ein eigener Akkord gleichen Namens würde sie sonst verdrängen
 export function linkChord(item, ch) {
   item.name = ch?.name || item.name;
+  // Unveränderte Kopie des Standardgriffs (über „Griffe für den Song“ hinzugefügt): wie der Standard behandeln, sonst stünde er doppelt da
+  const std = ch && !ch.builtin && ch.songId ? findChord(ch.name, null, chordInstrument(ch)) : null;
+  if (std && sameGrip(std, ch) && String(std.fingers) === String(ch.fingers)) { linkChord(item, std); return; }
   const hidden = ch?.builtin && findChord(ch.name, null, chordInstrument(ch))?.id !== ch.id;
   if (!ch || (ch.builtin && !hidden)) delete item.chordId; else item.chordId = ch.id;
 }
@@ -361,7 +364,8 @@ export function openDiagramEditor({ chord = null, name = '', instrument = 'guita
 // ---------- Akkordbibliothek / Auswahl ----------
 // Mit onPick wird die Bibliothek zur Auswahl (Tippen übernimmt den Akkord).
 // instrument: Gitarre oder Ukulele; ohne Auswahl (Einstellungen) lässt sich das Instrument oben umschalten.
-export function openChordLibrary({ onPick, initial = '', instrument = null } = {}) {
+// collect: { has(c), toggle(c), added(c), songId } – mehrere Griffe für einen Song antippen, das Blatt bleibt dabei offen.
+export function openChordLibrary({ onPick, initial = '', instrument = null, collect = null } = {}) {
   let q = initial, filter = 'all';
   let inst = instrument || 'guitar';
   const search = h('input', { class: 'field', type: 'search', placeholder: onPick ? tr("Akkord suchen oder eingeben") : tr("Akkord suchen"), value: q, autocapitalize: 'off', autocomplete: 'off', spellcheck: 'false' });
@@ -374,8 +378,9 @@ export function openChordLibrary({ onPick, initial = '', instrument = null } = {
     if (query) list = list.filter((c) => c.name.toLowerCase().includes(query));
     grid.replaceChildren(...list.map((c) => {
       const card = chordCard(c, () => {
-        if (onPick) { s.close(); onPick(c); } else openDiagramEditor({ chord: c, instrument: inst, onSave: render, onDelete: render });
-      });
+        if (collect) collect.toggle(c).then(render); else if (onPick) { s.close(); onPick(c); } else openDiagramEditor({ chord: c, instrument: inst, onSave: render, onDelete: render });
+      }, collect?.has(c) ? 'on' : '');
+      if (collect) card.setAttribute('aria-pressed', String(collect.has(c)));
       if (!c.builtin) card.append(h('span', { class: 'chord-card-tag' }, tr("Eigen")));
       return card;
     }));
@@ -392,17 +397,18 @@ export function openChordLibrary({ onPick, initial = '', instrument = null } = {
 
   const body = h('div', null,
     !instrument && h('div', { style: 'margin-bottom:12px' }, segmented(Object.entries(INSTRUMENTS).map(([value, i]) => ({ value, label: i.label })), inst, (v) => { inst = v; render(); })),
+    collect && h('p', { class: 'hint', style: 'margin:0 0 10px' }, tr("Tippe alle Griffe an, die du im Song brauchst. Nochmal tippen entfernt sie.")),
     search,
     h('div', { style: 'margin:12px 0' }, segmented([{ value: 'all', label: tr("Alle") }, { value: 'mine', label: tr("Eigene") }], filter, (v) => { filter = v; render(); })),
     extra,
     grid,
     h('button', {
       class: 'btn block', style: 'margin-top:16px',
-      onClick: () => openDiagramEditor({ name: q.trim(), instrument: inst, onSave: (c) => { if (onPick) { s.close(); onPick(c); } else render(); } }),
+      onClick: () => openDiagramEditor({ name: q.trim(), instrument: inst, songId: collect?.songId || null, onSave: async (c) => { if (collect) { await collect.added(c); render(); } else if (onPick) { s.close(); onPick(c); } else render(); } }),
     }, icon('plus', 'small'), tr("Neuer Akkord mit Diagramm")),
-    !onPick && note(tr("Tippe auf einen eingebauten Akkord, um eine eigene Variante zu erstellen. Eigene Akkorde lassen sich bearbeiten, kopieren und löschen."), tr("Eingebauten Akkord antippen für eine eigene Variante."), { tag: 'p', cls: 'hint', style: 'margin-top:12px' }));
+    !onPick && !collect && note(tr("Tippe auf einen eingebauten Akkord, um eine eigene Variante zu erstellen. Eigene Akkorde lassen sich bearbeiten, kopieren und löschen."), tr("Eingebauten Akkord antippen für eine eigene Variante."), { tag: 'p', cls: 'hint', style: 'margin-top:12px' }));
 
-  const s = sheet({ title: onPick ? (inst === 'ukulele' ? tr("Ukulele-Akkord wählen") : tr("Akkord wählen")) : tr("Akkorde"), body, full: true, right: { label: onPick ? tr("Abbrechen") : tr("Fertig"), bold: !onPick } });
+  const s = sheet({ title: collect ? tr("Griffe für den Song") : onPick ? (inst === 'ukulele' ? tr("Ukulele-Akkord wählen") : tr("Akkord wählen")) : tr("Akkorde"), body, full: true, right: { label: onPick ? tr("Abbrechen") : tr("Fertig"), bold: !onPick } });
   render();
   return s;
 }
