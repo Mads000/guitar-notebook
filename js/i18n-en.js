@@ -2207,4 +2207,5 @@ export default {
   "Ein Vermittlungsserver (PeerJS) bringt die Geräte zusammen, die Daten gehen verschlüsselt von Gerät zu Gerät.": "A broker server (PeerJS) connects the devices; the data goes encrypted from device to device.",
   "App und Updates": "App and updates",
   "Plekto wird über GitHub Pages geladen.": "Plekto is loaded from GitHub Pages.",
+  "PC-App ohne Titelleiste: Überschrift, Suche und „Neuer Song“ in der Songliste liegen nicht mehr unter den Fensterknöpfen.": "Computer app without title bar: the heading, search and “New song” in the song list no longer sit under the window buttons.",
 };

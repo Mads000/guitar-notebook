@@ -109,6 +109,10 @@ html:has(.view.cover-look.viewing), body:has(.view.cover-look.viewing) { backgro
 .win-drag { display: none; }
 @media (display-mode: window-controls-overlay) {
   :root { --sat: calc(env(titlebar-area-height, 0px) / var(--app-zoom, 1)); }
+  :root[data-design][data-design] { --nav-extra: 0px; }
+  /* Songliste mit Seitenleiste: Die Kopfleiste rechnet sonst ohne Abstand nach oben (sorell.css) und rutscht unter die Fensterknöpfe */
+  :root[data-design][data-design] body .library-view .lib-nav, :root[data-design][data-design] body.split .library-view .lib-nav:not(.scrolled) { padding-top: var(--sat); }
+  :root[data-design][data-design] body:has(.sheet.settings-desk)::before { background: var(--bg) !important; } /* Einstellungen füllen das Fenster, kein grauer Streifen */
   .win-drag { display: block; position: fixed; inset: 0 0 auto; height: var(--sat); z-index: 2147483001; -webkit-app-region: drag; app-region: drag; }
   .cover-bg-in::after { background: var(--cv-veil); }
   :root[data-design][data-design][data-design][data-design] body:has(.view.cover-look.viewing)::before { background: none !important; }
