@@ -381,11 +381,12 @@ export function setupPlayAids({ view, main, nav, jump, isViewing, tapNext, jumpO
     view.style.setProperty('--lyr-top', `${Math.round(nav.getBoundingClientRect().bottom + 6)}px`);
     view.style.setProperty('--lyr-bottom', `${Math.round(vpH() - jumpTop + 12)}px`);
     let right = Math.round(Math.max(16, sar + 12)), pad = null;
-    // PC mit Akkorden untereinander: Akkord-Spalte und Songtext teilen sich den ganzen Bildschirm
+    // PC: Akkord-Spalte und Songtext teilen sich den ganzen Bildschirm
     // (Akkorde ca. 55 %, Songtext den Rest bis zum rechten Rand) – keine Lücke, kein leerer Rand.
-    const rows = main.querySelector('.song-view .prog-list:not(.inline)') && !main.querySelector('.song-view .prog-list.inline');
+    // Nur lange Tabs behalten links mehr Platz.
+    const share = !main.querySelector('.song-view [data-wide]');
     view.style.removeProperty('--lyr-col');
-    if (!landscape && rows) {
+    if (!landscape && share) {
       const padL = parseFloat(getComputedStyle(main).paddingLeft) || 16;
       const gap = 24;
       const avail = width - padL - gap - right;
