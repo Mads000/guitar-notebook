@@ -304,6 +304,8 @@
   :root[data-design="sorell"][data-design] .view.cols-fixed.lyr-side:not(.cols-quer) .song-view:has(> .sv-top) { grid-template-columns: minmax(0, 1fr) clamp(170px, 13vw, 220px); column-gap: 14px; }
   /* Abschnitte volle Breite, nur der Inhalt (Akkorde, Text) etwas kleiner */
   :root[data-design="sorell"][data-design] :is(.view.cols-fixed:not(.cols-quer):not(.lyr-side) .song-view:not(.has-lyrics), .view.cols-fixed.lyr-side:not(.cols-quer) .song-view):has(> .sv-top) .sv-sec { zoom: 0.9; }
+  /* Song passt in eine Spalte: Griffe direkt daneben, nicht am Fensterrand (Klasse solo: masonry in songview.js) */
+  :root[data-design="sorell"][data-design][data-design] .view.cols-fixed:not(.cols-quer):not(.lyr-side) .song-view:not(.has-lyrics):has(> .sv-top):has(> .sv-secs.solo) { grid-template-columns: minmax(0, 860px) clamp(236px, 17vw, 272px); justify-content: start; column-gap: 12px; }
   /* Eine Spalte Abschnitte darf jetzt die ganze Breite links nutzen */
   :root[data-design="sorell"][data-design] :is(.view.cols-fixed:not(.cols-quer):not(.lyr-side) .song-view:not(.has-lyrics), .view.cols-fixed.lyr-side:not(.cols-quer) .song-view):has(> .sv-top) .sv-secs.cols > .sv-colscroll:only-child { max-width: none; }
 }
@@ -487,3 +489,17 @@
 .privacy dl { margin: 0; }
 .privacy dt { margin-top: 14px; font-family: var(--font-head); font-weight: 700; }
 .privacy dd { margin: 2px 0 0; color: var(--text-2); }
+
+/* Handy hochkant: dezente Springleiste unten. Nur Text ohne Knöpfe, aktueller Abschnitt in seiner Farbe */
+@media (orientation: portrait) and (max-width: 999.98px) {
+  :root[data-pad][data-design][data-design] .pad-song.viewing .sec-jump:not(:empty) { display: flex; width: fit-content; height: 34px; min-height: 0; padding: 0 4px; border-radius: 17px; bottom: max(10px, calc(var(--sab) - 8px)); background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: 0 0 0 1px var(--line), 0 2px 10px rgba(0,0,0,.08); }
+  :root[data-pad][data-design][data-design] .pad-song.viewing .sec-jump .sj-btn:not(.sj-song) { display: none; }
+  :root[data-pad][data-design][data-design] .pad-song.viewing .sec-jump .sj-chips { min-height: 34px; gap: 0; }
+  /* Viele Abschnitte: volle Namen, die Leiste lässt sich seitlich wischen */
+  :root[data-pad][data-design][data-design] .pad-song.viewing .sec-jump .sj-chips.short { display: flex; padding: 0; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; -webkit-mask-image: linear-gradient(90deg, transparent, #000 14px, #000 calc(100% - 14px), transparent); mask-image: linear-gradient(90deg, transparent, #000 14px, #000 calc(100% - 14px), transparent); }
+  :root[data-pad][data-design][data-design] .pad-song.viewing .sec-jump .sj-chips.short .sj-l { display: inline; }
+  :root[data-pad][data-design][data-design] .pad-song.viewing .sec-jump .sj-chips.short .sj-s { display: none; }
+  :root[data-pad][data-design][data-design] .pad-song.viewing .sec-jump .sj-chip { flex: 0 0 auto; height: 34px; padding: 0 10px; font-size: 12px; font-weight: 500; color: var(--muted); }
+  :root[data-pad][data-design][data-design] .pad-song.viewing .sec-jump .sj-chip::before, :root[data-pad][data-design][data-design] .pad-song.viewing .sec-jump .sel-indicator { display: none; }
+  :root[data-pad][data-design][data-design] .pad-song.viewing .sec-jump .sj-chip.on { background: none; color: var(--k, var(--text)); font-weight: 700; }
+}

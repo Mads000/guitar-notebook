@@ -119,7 +119,7 @@ export function openChordZoom(list, start = 0) {
 // bekommen die volle Breite, damit der Tab nicht so klein wird wie auf dem Handy; davor und danach geht es zweispaltig weiter.
 function masonry(box, lyrics = false, { forced = 0, hasWide = false } = {}) {
   const secs = [...box.children];
-  let cols = null;
+  let cols = null, seen = '';
   // Ein Block aus zwei ausgeglichenen Spalten
   const pair = (run) => {
     const wrap = h('div', { class: 'sv-pair' });
@@ -145,22 +145,46 @@ function masonry(box, lyrics = false, { forced = 0, hasWide = false } = {}) {
     // Handy quer mit Songtext: eine Spalte Abschnitte (scrollt für sich), daneben Griffe links und Songtext rechts
     // Mit Songtext: eine Spalte Abschnitte, die für sich scrollt (quer: Griffe links, PC: Kopf oben), Songtext rechts
     const lyrQuer = lyrics && isSorell() && (quer ? wideQuer() : wideMode() && box.clientWidth >= 420);
+    // Plekto entscheidet nach Platz (siehe unten); gleicher Platz = nichts tun, sonst verlören die Spalten ihre Scroll-Position
+    const view = box.closest('.view');
+    const ready = !!view?.classList.contains('cols-fixed'); // Spaltenhöhe steht erst nach layoutCols (playaids.js)
+    const sig = `${view?.clientWidth}:${view?.style.getPropertyValue('--cols-h')}:${ready}:${quer}`;
+    if (isSorell() && cols && !lyrics && sig === seen) return;
+    seen = sig;
+    box.classList.remove('solo'); // in voller Breite messen
     const two = !lyrics && (quer ? wideQuer() : wideMode()) && (box.clientWidth >= 760 || (box.clientWidth >= 560 && quer));
     // Plekto: Spalten wie in der Zeitung (erst links runter, dann rechts weiter), jede Spalte scrollt für sich.
     // Sehr breit drei Spalten. Die Höhe der Spalten setzt playaids.js (layoutCols).
     // Lange Tabs brauchen Breite: dann automatisch eine breite Spalte (quer) bzw. untereinander (PC).
     // Pro Song einstellbar (song.cols: 1 oder 2).
     let n = lyrQuer ? 1 : !two ? 0 : 2; // höchstens zwei Spalten, auch am PC (drei war zu viel)
+    let auto = false; // so wenig Spalten wie möglich: die zweite kommt erst, wenn der Song in einer nicht ins Bild passt
     if (two && isSorell()) {
       // Nur ein Abschnitt: Notizen und Abschnitt untereinander, sonst stünden links nur die Notizen
       const single = secs.filter((x) => x.classList.contains('sv-sec')).length < 2;
       if (forced === 1 || single) n = quer ? 1 : 0;
       else if (forced === 2) n = 2;
       else if (hasWide) n = quer ? 1 : 0;
+      else auto = ready;
     }
     // Am PC steht die Seite immer fest: ohne Spalten wird es eine einzelne Spalte, die für sich scrollt
     if (!n && isSorell() && !quer && matchMedia('(min-width: 900px) and (hover: hover)').matches) n = 1;
-    if (n === cols && cols !== null) return;
+    // Eine Spalte ohne lange Tabs: Griffe stehen direkt daneben statt am Fensterrand (play.css)
+    const solo = (k) => box.classList.toggle('solo', k === 1 && !quer && !lyrics && !hasWide);
+    if (n === cols && cols !== null && !auto) { solo(n); return; }
+    // Passt x[0…] in die Spalte? Gemessen wird in echten Pixeln, weil die Abschnitte am PC einen eigenen zoom haben
+    const fitCount = (col) => {
+      const lim = col.getBoundingClientRect().bottom - (quer ? 0 : 24);
+      return secs.filter((x) => x.getBoundingClientRect().bottom <= lim).length;
+    };
+    const scrolled = [...box.querySelectorAll(':scope > .sv-colscroll')].map((c) => c.scrollTop);
+    if (auto) {
+      const one = h('div', { class: 'sv-colscroll' }, secs);
+      box.classList.add('cols');
+      box.replaceChildren(one);
+      solo(1);
+      if (fitCount(one) === secs.length) n = 1; else box.classList.remove('solo');
+    } else solo(n);
     cols = n;
     box.classList.toggle('two', isSorell() ? n > 1 : two);
     if (isSorell()) {
@@ -169,7 +193,7 @@ function masonry(box, lyrics = false, { forced = 0, hasWide = false } = {}) {
       const colEls = Array.from({ length: n }, () => h('div', { class: 'sv-colscroll' }));
       box.replaceChildren(...colEls);
       colEls[0].append(...secs); // in Spaltenbreite messen
-      const hs = secs.map((x) => x.offsetHeight + 10);
+      const hs = secs.map((x) => x.getBoundingClientRect().height + 10);
       // Zusammenhängend auf n Spalten verteilen, so dass die längste Spalte möglichst kurz ist
       const total = hs.reduce((a, b) => a + b, 0);
       const cuts = [];
@@ -178,6 +202,14 @@ function masonry(box, lyrics = false, { forced = 0, hasWide = false } = {}) {
         if (part < n && acc + v / 2 > (total * part) / n && i > (cuts[cuts.length - 1] ?? 0)) { cuts.push(i); part++; }
         acc += v;
       });
+      // Zweite Spalte nur mit dem, was links nicht mehr passt.
+      // Reicht auch das nicht, bleibt es bei zwei gleich langen Spalten.
+      if (auto && n === 2) {
+        const room = colEls[0].getBoundingClientRect().height - (quer ? 0 : 24);
+        let k = 0, sum = 0;
+        while (k < hs.length - 1 && sum + hs[k] - 10 <= room) sum += hs[k++];
+        if (secs.slice(0, k).some((x) => x.classList.contains('sv-sec')) && total - sum - 10 <= room) cuts.splice(0, cuts.length, k);
+      }
       const bounds = [0, ...cuts, secs.length];
       colEls.forEach((c, k) => c.replaceChildren(...secs.slice(bounds[k], bounds[k + 1] ?? bounds[k])));
       // Am Ende einer Spalte ein kleiner Hinweis, wo es weitergeht (Antippen: nächste Spalte nach oben)
@@ -187,7 +219,11 @@ function masonry(box, lyrics = false, { forced = 0, hasWide = false } = {}) {
         const name = next.querySelector('.sec-label')?.textContent || '';
         c.append(h('button', { class: 'col-next', onClick: () => { colEls[k + 1].scrollTo({ top: 0, behavior: 'smooth' }); next.classList.remove('flash'); void next.offsetWidth; next.classList.add('flash'); setTimeout(() => next.classList.remove('flash'), 1100); } },
           tr("Weiter rechts mit {0}", name), ' →'));
+        // Passt die Spalte nur ohne den Hinweis ins Bild, lieber keiner als ein Scrollbalken
+        const hint = c.lastElementChild, end = c.getBoundingClientRect().bottom - (quer ? 0 : 24);
+        if (hint.getBoundingClientRect().bottom > end && hint.previousElementSibling.getBoundingClientRect().bottom <= end) hint.remove();
       });
+      if (scrolled.length === n) colEls.forEach((c, k) => { c.scrollTop = scrolled[k]; });
       box.dispatchEvent(new CustomEvent('cols', { bubbles: true }));
       return;
     }
@@ -207,6 +243,8 @@ function masonry(box, lyrics = false, { forced = 0, hasWide = false } = {}) {
   if (typeof ResizeObserver === 'function') {
     const ro = new ResizeObserver(() => { if (!box.isConnected) { ro.disconnect(); return; } if (box.clientWidth) layout(); });
     ro.observe(box);
+    // Mit der richtigen Schrift noch einmal messen
+    if (document.fonts?.status === 'loading') document.fonts.ready.then(() => { seen = ''; if (box.isConnected && box.clientWidth) layout(); });
   }
   return box;
 }

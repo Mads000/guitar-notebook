@@ -278,7 +278,9 @@ export function setupPlayAids({ view, main, nav, jump, isViewing, tapNext, jumpO
     const room = quer ? 0 : view.classList.contains('has-jump') ? jump.offsetHeight + 24 : 12; // unten schwebt die Abschnittsleiste
     for (const col of box.children) {
       const end = col.lastElementChild;
-      col.classList.toggle('fits', !!end && end.offsetTop + end.offsetHeight + room <= col.clientHeight);
+      // In echten Pixeln messen: Die Abschnitte haben am PC einen eigenen zoom, offsetTop zählt dann anders
+      const cr = col.getBoundingClientRect();
+      col.classList.toggle('fits', !!end && end.getBoundingClientRect().bottom + col.scrollTop - cr.top + room <= cr.height);
     }
   }
   // Auf- und Zuklappen ändert die Höhe der Abschnitte

@@ -352,6 +352,8 @@ export async function showEditor(song, { mount, goHome, setlist = null, sidebar 
       const on = Number(c.dataset.i) === jumpCur;
       c.classList.toggle('on', on);
       if (on) c.setAttribute('aria-current', 'true'); else c.removeAttribute('aria-current');
+      // Wischbare Leiste (Handy hochkant): aktueller Abschnitt bleibt in der Mitte sichtbar
+      if (on && sjChips.scrollWidth > sjChips.clientWidth) sjChips.scrollTo({ left: c.offsetLeft - (sjChips.clientWidth - c.offsetWidth) / 2, behavior: 'smooth' });
     }
   }
   view.addEventListener('scroll', () => { if (!jumpRaf && view.classList.contains('has-jump')) jumpRaf = requestAnimationFrame(markJump); }, { passive: true });

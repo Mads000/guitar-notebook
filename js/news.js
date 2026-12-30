@@ -7,6 +7,7 @@ import { h, sheet, icon } from './ui.js';
 
 export const NEWS = [
   { v: '1.59', date: tr("Dezember 2026"), title: tr("QR-Sync & Handbuch"), items: [
+    tr("Song-Ansicht nach Platz: Passt ein Song in eine Spalte, bleibt es bei einer, mit den Griffen direkt daneben. Eine zweite Spalte kommt erst dazu, wenn es nicht mehr passt, und nur mit dem Rest. Am Handy hochkant gibt es unten wieder eine dezente Leiste, mit der du schnell zu Vers oder Chorus springst."),
     tr("Akkorde sehen wieder aus wie früher: alle gleich groß und gleich dick. Notizen in den Abschnitten stehen jetzt ohne Linien links und oben."),
     tr("Import: Akkorde wie Em7sus, A7sus oder F/Dsus werden jetzt erkannt. Bisher landeten solche Zeilen samt Griffen als Text in den Notizen."),
     tr("Zum Ausprobieren: Akkorde stehen nur noch dort untereinander, wo Anschlagmuster an den einzelnen Akkorden stehen, sonst nebeneinander. Zurück geht es unter Einstellungen → Darstellung → Akkorde."),
